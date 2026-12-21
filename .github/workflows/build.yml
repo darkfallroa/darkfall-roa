@@ -1,0 +1,22 @@
+name: Windows
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.422
+      - run: dotnet restore src/launcher/Roa.csproj --source https://api.nuget.org/v3/index.json
+      - run: dotnet build src/launcher/Roa.csproj --no-restore -c Release
+      # Java requires installed game jars.
+      - shell: pwsh
+        run: |
+          $exe = Get-ChildItem src/launcher/bin -Recurse -Filter 'Darkfall Roa.exe' | Select-Object -First 1
+          foreach ($test in '--test','--status-test','--maintenance-test') {
+            $process = Start-Process $exe.FullName -ArgumentList $test -Wait -PassThru
+            if ($process.ExitCode) { throw $test }
+          }

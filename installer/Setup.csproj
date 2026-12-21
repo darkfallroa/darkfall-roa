@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<TargetFramework>net8.0-windows</TargetFramework><OutputType>WinExe</OutputType><UseWPF>true</UseWPF>
+<ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><RuntimeIdentifier>win-x64</RuntimeIdentifier>
+<SelfContained>true</SelfContained><PublishSingleFile>true</PublishSingleFile><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+<DebugType>none</DebugType><PathMap>$(MSBuildProjectDirectory)=/installer</PathMap>
+<AssemblyName>DarkfallRoa-$(Role)-Setup</AssemblyName><ReleaseTag Condition="'$(ReleaseTag)'==''">v1.0.0-rc16c</ReleaseTag>
+<ApplicationIcon>$(Role).ico</ApplicationIcon><Product>Darkfall Roa $(Role) Setup</Product>
+<DefineConstants>$(DefineConstants);$(Role)</DefineConstants>
+</PropertyGroup>
+<ItemGroup><EmbeddedResource Include="../src/launcher/Assets/*.png" LogicalName="%(Filename)%(Extension)"/><EmbeddedResource Include="$(Role).delta" LogicalName="branding.delta" Condition="Exists('$(Role).delta')"/><AssemblyMetadata Include="ReleaseTag" Value="$(ReleaseTag)"/><Compile Include="../src/launcher/Distribution.cs" Link="Distribution.cs"/></ItemGroup>
+</Project>
