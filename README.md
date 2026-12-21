@@ -112,7 +112,7 @@ Darkfall Roa builds on the work of the **Darkfall Infinite** project: [github.co
 
 ## License
 
-License: not chosen yet
+Darkfall Roa's own code (launcher, host app, installers, tools and patches) is licensed under the [GNU General Public License v3.0](LICENSE). The original game's files and assets belong to their owners and are not covered by this license.
 
 
 [Archives](docs/ARCHIVES.md) · [Community prompts](docs/COMMUNITY-PROMPTS.md) · [Releasing](docs/RELEASING.md)
