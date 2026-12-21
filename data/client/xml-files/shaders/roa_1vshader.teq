@@ -1,0 +1,465 @@
+// vertex-lit shader with all features supporting 1 directional light
+// same capability as old shader(s), used on small items
+// does not support normal mapping or specular
+// can be used as reduced lod shader for far-away
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "light_constants.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+//#include "cloudground.frag"
+//#include "spenebump.frag"
+#ifndef PS1
+#include "alphaHDRL.frag"
+#endif
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+#include "snowocclusion.frag"
+#include "snowcoverage.frag"
+#include "shadowmap.frag"
+#include "ssao.frag"
+
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+float PowerMaterial : REPGlobalMaterialPower = 0.0f;
+
+#ifdef ALPHABLEND
+bool Transparent : REInfoTransparent = true;
+#endif
+
+// Gated on SNOW_FOLIAGE, NOT ALPHATEST (2026-09-17) -- see the matching block in roa_1pshader.teq.
+// On the ALPHATEST test every colour-keyed material opted out of the occluder map, so cutout roofs,
+// awnings and tents were never drawn into the zenith map and snow fell straight through them.
+#ifdef SNOW_FOLIAGE
+// Alpha-cutout foliage must NOT block the top-down snow-occlusion / sky-visibility map. roa_1pshader
+// has carried this opt-out since the snow polish; this shader (the 247 treepine-vp canopy configs,
+// roa_1p_treepineshadervp.teq) never got it, so the engine default (occluder = true, SFRenderEffect
+// ctor) applied and every such canopy was drawn into the zenith map while snowing: the ground under
+// it lost its snow in the canopy's top-down silhouette, quantized to the map's 0.375 m texels --
+// the "blocky shadows in the snow" under trees (2026-09-06 /env_snow playtest). Solid tree parts
+// (the _o opaque configs: trunks) keep the default and still occlude their own footprint, which the
+// trunk hides. Read by renderInstanceMeshObjectsShadow(true) / renderMeshObjectsShadow(true).
+bool SnowOccluder : REInfoSnowOccluder = false;
+#endif
+
+#ifdef ANIMATE_TREE
+#define NEED_COLOR0
+#endif
+
+#ifdef ANIMATE_SAIL
+#define NEED_COLOR0
+#endif
+
+#if defined(ANIMATE_TENT) || defined(ANIMATE_SAIL)
+#define NEED_COLOR0
+// animation in worldspace
+#define ANIMATE_WORLD
+#endif
+
+// #423: instance-aware animate helpers return WORLD-space output, the shape of the ANIMATE_WORLD arm, so INSTANCED
+// plus one of these macros takes that arm with the helper handed VS_WORLD (the instance matrix). The plain path is
+// untouched: without INSTANCED the selector below is inert. This master forks animateWind only, so the selector
+// covers ANIMATE_TREE alone; the guard below refuses every other ANIMATE_* with INSTANCED.
+#if defined(INSTANCED) && defined(ANIMATE_TREE)
+#define ANIMATE_WORLD
+#define ANIMATE_WORLD_INSTANCED
+#endif
+// #423: this master forks only animateWind (ANIMATE_TREE) to its *Instanced variant; every other animate helper it
+// can reach would read the object block's WORLD_MATRIX/phase under INSTANCED and animate the whole group from its
+// first object. Refuse those combinations here, as roa_1pshader.teq refuses the ones it has no variant for.
+#if defined(INSTANCED) && (defined(ANIMATE_TREE_VERTICAL) || defined(ANIMATE_SAIL) || defined(ANIMATE_SAIL_VERT) || defined(ANIMATE_TENT) || defined(ANIMATE_HANGBANNER) || defined(ANIMATE_WAVEBANNER) || defined(ANIMATE_CW) || defined(ANIMATE_CCW) || defined(ANIMATE_ROTATEY) || defined(ANIMATE_WATERFALL) || defined(ANIMATE_BONE))
+#error INSTANCED on roa_1vshader.teq supports ANIMATE_TREE only: animateWind is the one helper forked to its *Instanced variant in this master
+#endif
+
+// Phase 2 foliage lighting (wrap diffuse + backlight translucency). Enabled per-config by
+// #define FOLIAGE_LIGHTING, which only the treepine configs set. Deliberately restricted to the
+// ps_3_0 path: when the engine drops to shader model < 3 it injects SHADER_PS1 globally
+// (SFRenderShaderResourceManager.cpp), this shader compiles as vs_1_1/ps_1_1, and ps_1_1 cannot
+// express the additive transmission term at all, so the legacy tier is left at zero risk.
+// On the legacy path the shader stays exactly as before (plain Lambert, Diffuse.a = 0).
+#if defined(FOLIAGE_LIGHTING) && !defined(SHADER_PS1)
+#define FOLIAGE_LIGHTING_ACTIVE
+#endif
+
+#ifdef SHADER_SHADOW_ENABLE
+#define NEED_WORLDPOS
+#endif
+
+///////////////////// VS_INPUT //////////////////
+
+struct VS_INPUT
+{
+    float4 Position	: POSITION;
+
+	float4 Diff : COLOR0;
+    float3 Normal : Normal;
+    float2 Tex	: TEXCOORD0;
+#ifdef INSTANCED
+	// #423: per-instance world matrix rows, stream 1, the engine's INSTANCE_WORLDMAT layout
+	// (SFMeshRenderManager::buildVB). TEXCOORD5..8 are free in every prop vertex format.
+	float4 InstW0 : TEXCOORD5;
+	float4 InstW1 : TEXCOORD6;
+	float4 InstW2 : TEXCOORD7;
+	float4 InstW3 : TEXCOORD8;
+#endif
+};
+	
+
+//////////////////////// VS_OUTPUT0 ///////////////////
+struct VS_OUTPUT0
+{
+    float4 Position  : POSITION;
+	float4 Diffuse : COLOR0;
+    float2 Tex  : TEXCOORD0;	// color and normal map sampler
+	float3 WorldNormal  : TEXCOORD1;
+    float4 WorldPos   		: TEXCOORD2;
+#ifndef SHADER_PS1
+	float ZPos 				: TEXCOORD3;
+#endif
+    float Fog : FOG;
+};
+
+
+texture Texture0 : REPTexture0 = NULL;
+texture Texture1 : REPTexture1 = NULL;
+//texture Texture2 : REPTexture2 = NULL;
+//texture Texture3 : REPTexture3 = NULL;
+
+#define LIGHT_TEXT (Texture1)
+
+#ifdef NEED_UV1
+// TODO: used for both lightmap and AO map
+sampler LightMapSampler = sampler_state
+{
+	texture = LIGHT_TEXT;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+};
+#endif
+
+// include after every other
+#include "roa_graphics.frag"
+
+// snow weather (remmold): shared global env param (the same one terrain + objects consume); no native change.
+const shared float REEnvSnowAmount : REEnvSnowAmount;
+
+///////////////////////////////// VS0 //////////////////////////////
+
+// reduced vertex shader, vertex lit
+VS_OUTPUT0 VS0(VS_INPUT Input)
+{
+    VS_OUTPUT0 Out; 
+	Out = (VS_OUTPUT0)0;
+
+	// #423: the world matrix for every use in VS0's OWN body. Instanced materials read it from the
+	// instance stream; everything else from the object block (WORLD_MATRIX). Keep every world-matrix
+	// use in this function going through VS_WORLD. Same selector block as roa_1pshader.teq's VS1.
+	// The animate* helpers this function calls are handed VS_WORLD explicitly under
+	// ANIMATE_WORLD_INSTANCED (see the fork below); bounds and the object bounding block still come
+	// from the group's FIRST object, which is valid because a group shares a mesh.
+#ifdef INSTANCED
+	float4x4 InstWorld;
+	InstWorld[0] = Input.InstW0;
+	InstWorld[1] = Input.InstW1;
+	InstWorld[2] = Input.InstW2;
+	InstWorld[3] = Input.InstW3;
+#define VS_WORLD InstWorld
+#else
+#define VS_WORLD WORLD_MATRIX
+#endif
+
+	AnimVertex vert;
+	vert.Normal = Input.Normal;
+    vert.Position = Input.Position;
+	
+	// animations are still needed
+	
+	// animate in model space if needed
+#ifdef ANIMATE_SAIL
+	vert = animateSail(vert, Input.Diff);
+#endif
+#ifdef ANIMATE_TREE
+#ifdef ANIMATE_WORLD_INSTANCED
+	vert = animateWindInstanced(vert, Input.Diff, VS_WORLD);
+#else
+	vert = animateWind(vert, Input.Diff);
+#endif
+#endif
+#ifdef ANIMATE_TREE_VERTICAL
+	vert = animateTreeVertical(vert);
+#endif
+#ifdef ANIMATE_TENT
+	vert = animateTent(vert, Input.Diff);
+#endif
+
+#ifdef ANIMATE_WORLD
+	// animation was done in world-space
+	Out.Position  = mul(vert.WorldPosition, VIEW_PROJECTION_MATRIX);
+	float4 worldPos = vert.WorldPosition;
+	float3 worldNormal = vert.WorldNormal;
+	// worldnormal is the proper normal, not the one used for lighting here
+	Out.WorldNormal = worldNormal;
+	//mul(vert.Normal, (float3x3)WORLD_MATRIX);
+#else
+#ifdef INSTANCED
+	// #423: no object block product exists per instance; form the clip position from the instance
+	// matrix and the packet's view-projection, exactly as roa_1pshader.teq's INSTANCED arm does.
+	// This master declares no REInfoDepthPrePass, so no other effect has to reproduce this rounding.
+	float4 worldPos = mul(vert.Position, VS_WORLD);
+	Out.Position = mul(worldPos, VIEW_PROJECTION_MATRIX);
+	float3 worldNormal = mul(vert.Normal, (float3x3)VS_WORLD);
+	Out.WorldNormal = worldNormal;
+#else
+    SFMatrix WVP = OBJECT_WVP;
+	Out.Position  = mul(vert.Position, WVP);
+	float4 worldPos = mul(vert.Position,WORLD_MATRIX);
+	float3 worldNormal = mul(vert.Normal, (float3x3)WORLD_MATRIX);
+	Out.WorldNormal = worldNormal;
+#endif
+#endif
+
+#ifndef SHADER_PS1
+	Out.ZPos = Out.Position.z;
+#endif
+	Out.WorldPos = worldPos;
+	
+#ifdef FOLIAGE_LIGHTING_ACTIVE
+	// foliage: wrap lighting so card normals don't hard-flip, + backlight translucency factor
+	float3 fL = -PLANET_LIGHTDIR_COMMON;
+	float fNdL = dot(normalize(worldNormal), fL);
+	const float FOLIAGE_WRAP = 0.4;
+	float3 diffuse = saturate((fNdL + FOLIAGE_WRAP) / (1.0 + FOLIAGE_WRAP));
+	float3 fView = normalize(worldPos.xyz - EYE_POS.xyz);
+	// how directly the sun shines through the canopy toward the eye. fView is eye->surface and fL
+	// points TOWARD the sun (same convention as LambertWorldSpace -> Lambert(n, -PLANET_LIGHTDIR_COMMON),
+	// roa_graphics.frag), so transmission peaks when we look INTO the sun: dot(fView, fL). That is the
+	// same geometric term ApplyDistanceFog uses for sun inscatter.
+	float fBack = pow(saturate(dot(fView, fL)), 4.0);
+	const float FOLIAGE_TRANSLUCENCY = 0.25;
+#else
+	float3 diffuse =  LambertWorldSpace(worldNormal);
+#endif
+	//float3 specular = SpecularBlinnPhongWorldSpace(worldNormal, worldPos.xyz);
+	float3 ambient = ATMOSPHERE_AMBIENT.rgb;// * AMBIENT_FACTOR;
+
+	float3 lightColor = PLANET_LIGHTCOLOR_COMMON.rgb;//*(1+(1-AMBIENT_FACTOR));
+	
+	// vertex-lit diffuse and specular, combine in pixel shader
+	Out.Diffuse.rgb = saturate(ambient.rgb+diffuse.rgb)*lightColor*Input.Diff.rgb*DiffMaterial.rgb;
+	Out.Diffuse.a = 0;
+#ifdef FOLIAGE_LIGHTING_ACTIVE
+	Out.Diffuse.a = fBack * FOLIAGE_TRANSLUCENCY;
+#endif
+	//Out.Specular.rgb = defaultSpecularColor() * specular;
+	//Out.Specular.a = 0;
+
+    Out.Tex  = Input.Tex;
+
+#ifdef SHADER_PS1
+    Out.Fog = CalculateFog(Out.Position.z);
+#else
+    Out.Fog = CalculateFog_3_0(Out.Position.z);
+#endif
+
+    return Out;
+}
+// #423: VS_WORLD is scoped to VS0 -- under INSTANCED it names a VS0 local, so it must not leak past
+// the function that declares it.
+#undef VS_WORLD
+
+//////////////////////////////////////////////////// PS0 ///////////////////////////////////
+// reduced pixel shader for far objects
+
+#ifdef SHADER_PS1
+	float4 PS0(VS_OUTPUT0 Input) : COLOR {
+		float4 ReturnVal = 0;
+#else
+STD_PS_OUTPUT_3 PS0(VS_OUTPUT0 Input) {
+	STD_PS_OUTPUT_3 ReturnVal = (STD_PS_OUTPUT_3)0;
+#endif
+	
+	float4 diffuseColor = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+#ifdef ALPHATEST
+#ifndef SHADER_PS1	
+// in PS3 the alpha test is done explicitly with clip
+		clip(diffuseColor.a - ALPHA_TEST_VALUE);
+#endif 
+#endif
+
+	// snow weather (remmold): dust up-facing leaf/canopy cards (after the alpha clip so transparent gaps stay
+	// see-through; mirrors the trunk/terrain snow). Skipped on the legacy ps_1_1 LOD path.
+#ifndef SHADER_PS1
+	float snowLit = 0.0;                                       // snow coverage, reused for the light-tint neutralization below
+	[branch] if (REEnvSnowAmount > 0.0)
+	{
+		float3 wN   = normalize(Input.WorldNormal);            // per-leaf-card world normal
+		float  snow = snowCoverageUp(wN.y, REEnvSnowAmount);   // settles on up-facing canopy cards
+#ifdef SNOW_FOLIAGE
+		// Alpha-cutout foliage renders as near-vertical billboard cards, so the up-facing test above
+		// scores them ~0 and they never frosted on this path AT ALL -- while the same species going
+		// through roa_1pshader took its 0.6 floor and frosted solid. 283 assets render foliage here and
+		// 164 there, so two clumps of the same grass side by side disagreed (field report 2026-09-17).
+		// Same floor, same constant, from snowcoverage.frag.
+		snow = max(snow, REEnvSnowAmount * SNOW_FOLIAGE_FLOOR);
+#endif
+		snow = snowSoften(snow);
+		// suppress snow under roofs/overhangs via the top-down occlusion map (Input.WorldPos is camera-relative)
+		snow *= 1.0 - snowOcclusion(Input.WorldPos.xyz);
+		// This blend runs BEFORE the gamma->linear squaring below, so it takes the SQUARE ROOT form of
+		// the shared albedo: sqrt(0.80,0.83,0.88) -> (0.89,0.91,0.94). Both live in snowcoverage.frag.
+		const float3 SNOW_ALBEDO = SNOW_ALBEDO_GAMMA;
+		// Luma-modulated like terrain and the per-pixel path, so the leaf's own tonal detail survives
+		// the frost instead of the card blending to a flat white chip.
+		diffuseColor.rgb = lerp(diffuseColor.rgb, snowTintFor(SNOW_ALBEDO, diffuseColor.rgb), snow);
+		snowLit = snow;
+	}
+#endif
+
+	// to linear space
+	diffuseColor.rgb *= diffuseColor.rgb;
+
+	float4 finalColor = 0;
+
+// multiply with texture color
+	finalColor.rgb = Input.Diffuse*diffuseColor.rgb;
+#ifdef FOLIAGE_LIGHTING_ACTIVE
+	// backlit leaves transmit tinted sunlight (linear space; light color squared to match)
+	float3 fSun = PLANET_LIGHTCOLOR_COMMON.rgb * PLANET_LIGHTCOLOR_COMMON.rgb;
+	finalColor.rgb += Input.Diffuse.a * diffuseColor.rgb * fSun;
+#endif
+	
+#ifndef SHADER_PS1
+#ifdef SHADER_SHADOW_ENABLE
+	// for lightmap calculate the max of shadowed directional light and lightmap?
+	// for shadowmap calculate the min of shadow and AO map
+	float L;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos, Input.ZPos);
+	float RealShadowVal = saturate(L + SHADOW_AMBIENT);
+	
+	finalColor.rgb *= RealShadowVal;
+#endif
+#endif
+
+#ifndef SHADER_PS1
+	// Snow neutralizes the light's tint on snowy canopy cards too (same rule + constants as
+	// objects/terrain: snow reads near-white at every hour -- unneutralized cards glowed
+	// saturated blue at night). Scaled by the SAME coverage as the snow albedo above, so bare
+	// (snowless) foliage keeps its full plant colour untouched.
+	[branch] if (snowLit > 0.0)
+	{
+		float snowNeutLuma = dot(finalColor.rgb, float3(0.299, 0.587, 0.114));
+		finalColor.rgb = lerp(finalColor.rgb, float3(snowNeutLuma, snowNeutLuma, snowNeutLuma), 0.90 * saturate(snowLit * 1.3));   // 0.85 -> 0.90 with the terrain path (residual hue cast)
+		// time-of-day normalization -- SAME gain as terrain/objects so canopy frost tracks the ground
+		finalColor.rgb *= lerp(1.0, snowDayGain(), SNOW_NORM_STRENGTH * saturate(snowLit * 1.3));
+		// peak-sun soft ceiling (mirrors LightingPBRTerrain -- see roa_graphics.frag SNOW_CEIL comment)
+		float snowCeilLuma = dot(finalColor.rgb, float3(0.299, 0.587, 0.114));
+		if (snowCeilLuma > SNOW_CEIL) {
+			float snowCeilComp = SNOW_CEIL + (snowCeilLuma - SNOW_CEIL) / (1.0 + 4.0 * (snowCeilLuma - SNOW_CEIL));
+			finalColor.rgb *= lerp(1.0, snowCeilComp / snowCeilLuma, saturate(snowLit * 1.3));
+		}
+	}
+#endif
+
+	//finalColor += emissive;
+
+	// to gamma space
+	finalColor.rgb = sqrt(finalColor.rgb);
+	
+#ifndef SHADER_PS1
+// need to calculate fog on our own
+	// Finding 6: height-thinned, sun-inscattered fog (shared helper -- must match objects+terrain).
+	finalColor.rgb = ApplyDistanceFog(finalColor.rgb, Input.Fog, Input.WorldPos.xyz);
+#endif
+
+#ifndef ALPHATEST
+	#ifdef ALPHABLEND
+		finalColor.w = diffuseColor.a;
+	#else
+		finalColor.w = PowerMaterial;
+	#endif
+#else
+	#ifndef SHADER_PS1
+		finalColor.w = PowerMaterial;
+	#else
+		finalColor.w = getAlphaTestValHDR_One(diffuseColor.a);
+	#endif
+#endif
+
+#ifdef SHADER_PS1
+	ReturnVal = finalColor;
+#else
+	ReturnVal.Color = finalColor;
+	float3 viewVertNormal = normalize(mul(Input.WorldNormal, (float3x3)VIEW_MATRIX));
+	ReturnVal.Effect.xy = 0.5+viewVertNormal.xy*0.5;
+#ifdef SSAO_ENABLE
+	ReturnVal.Depth = length(EYE_POS.xyz-Input.WorldPos.xyz);
+#endif
+#endif
+
+	return ReturnVal;
+}
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+    
+		
+#ifdef ALPHABLEND
+		ColorWriteEnable = RED|BLUE|GREEN;
+		AlphaBlendEnable = true;
+		SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+#else
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+        AlphaBlendEnable = false;
+#endif
+#ifdef ALPHATEST
+#ifdef SHADER_PS1		
+        AlphaTestEnable = true;
+        ALPHAREF = 255;
+        ALPHAFUNC = NOTEQUAL;
+#else
+		AlphaTestEnable = false;
+#endif
+#else
+        AlphaTestEnable = false;
+#endif
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+#ifdef DOUBLESIDED
+		CullMode = NONE;
+#else
+        CullMode = CCW;
+#endif
+		
+	
+#ifdef SHADER_PS1
+		FogEnable = true;
+        VertexShader = compile vs_1_1 VS0();
+        PixelShader  = compile ps_1_1 PS0();
+#else
+		FogEnable = false;
+        VertexShader = compile vs_3_0 VS0();
+        PixelShader  = compile ps_3_0 PS0();
+#endif
+    }
+}
+
+
+// cache-buster: sky-occlusion enclosure test (snowocclusion.frag) 2026-08-22

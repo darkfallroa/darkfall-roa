@@ -1,0 +1,200 @@
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Generic Prop" />
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT" />
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<SFString Value="Normal" />
+<MultiSet>
+<SFBool Value="false" />
+</MultiSet>
+</ActiveVersion>
+<Low>
+<SFBool Value="FALSE" />
+<SFString Value="template.x" />
+</Low>
+<Normal>
+<SFBool Value="FALSE" />
+<SFString Value="all_stilt_shacks_02.sfm" />
+</Normal>
+<High>
+<SFBool Value="FALSE" />
+<SFString Value="template.lx" />
+</High>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="TRUE" />
+<SFString Value="shaderpropsckey.xml" />
+</GlobalShader>
+<SubsetShaders>
+<Shader1>
+<SFString Value="DefaultShader.XML" />
+<SFInteger Value="1" />
+</Shader1>
+<Shader2>
+<SFString Value="DefaultShader.XML" />
+<SFInteger Value="1" />
+</Shader2>
+</SubsetShaders>
+</Normal>
+<NumberOfSubsets>
+<SFInteger Value="5" />
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="woodfloor.bmp" />
+</Texture0>
+</Subset0>
+<Subset1>
+<Texture0>
+<SFString Value="woodfence.tga" />
+</Texture0>
+</Subset1>
+<Subset2>
+<Texture0>
+<SFString Value="stilthouse_wood.bmp" />
+</Texture0>
+</Subset2>
+<Subset3>
+<Texture0>
+<SFString Value="tex_clay_hut_thached_roof002.tga" />
+</Texture0>
+</Subset3>
+<Subset4>
+<Texture0>
+<SFString Value="reed_fence.tga" />
+</Texture0>
+</Subset4>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-4.072591782" Y="-7.09571743" Z="-5.012322426" />
+</Min>
+<Max>
+<SFVector3 X="3.573523521" Y="9.701046944" Z="5.91466713" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.3398097754" Y="5.735850811" Z="0.5795928836" />
+</Center>
+<Radius>
+<SFFloat Value="13.5690012" />
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.2898966968" Y="2.784377337" Z="0.3661433458" />
+</Center>
+<Radius>
+<SFFloat Value="6.246861458" />
+</Radius>
+</BoundingSphere>
+</Subset0>
+<Subset1>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.2175779343" Y="4.423333168" Z="0.2057022899" />
+</Center>
+<Radius>
+<SFFloat Value="5.125526428" />
+</Radius>
+</BoundingSphere>
+</Subset1>
+<Subset2>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.380639255" Y="5.91252327" Z="0.5968925953" />
+</Center>
+<Radius>
+<SFFloat Value="13.73692799" />
+</Radius>
+</BoundingSphere>
+</Subset2>
+<Subset3>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.2587833703" Y="8.175138474" Z="1.297059417" />
+</Center>
+<Radius>
+<SFFloat Value="5.382194519" />
+</Radius>
+</BoundingSphere>
+</Subset3>
+<Subset4>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.4328191876" Y="5.956552029" Z="1.086236715" />
+</Center>
+<Radius>
+<SFFloat Value="4.004794121" />
+</Radius>
+</BoundingSphere>
+</Subset4>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<PhysicsInformation>
+<PhysicsObjectType Value="Static" />
+<WaterTransition>
+<Submerged Value="-2.513527298" />
+<Surface Value="2.513527298" />
+<Touching Value="7.540581894" />
+<Floating Value="0.0" /></WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0" />
+</MassCenter>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-4.0725917816" Y="-7.0957159996" Z="-5.0123219490" />
+</Min>
+<Max>
+<SFVector3 X="3.5735230446" Y="9.7858152390" Z="5.9146661758" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.4830781519" Y="4.737263203" Z="0.9047142863" />
+</Center>
+<Radius>
+<SFFloat Value="12.56763649" />
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME" />
+<FileName Value="all_stilt_shacks_02.sfm.static.SFAABBTREECOLLISIONSCHEME.sfc" />
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+<VersionInformation Major="1" Minor="0" />
+</SFObject>

@@ -1,0 +1,200 @@
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_clan wall entrance dwarf d2" />
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT" />
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<SFString Value="Normal" />
+<MultiSet>
+<SFBool Value="false" />
+</MultiSet>
+</ActiveVersion>
+<Low>
+<SFBool Value="FALSE" />
+<SFString Value="template.x" />
+</Low>
+<Normal>
+<SFBool Value="FALSE" />
+<SFString Value="clan_building_dwarf_wall_entrance_01_c.sfm" />
+</Normal>
+<High>
+<SFBool Value="FALSE" />
+<SFString Value="template.lx" />
+</High>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="TRUE" />
+<SFString Value="shaderdefault.xml" />
+</GlobalShader>
+<SubsetShaders>
+<Shader1>
+<SFString Value="DefaultShader.XML" />
+<SFInteger Value="1" />
+</Shader1>
+<Shader2>
+<SFString Value="DefaultShader.XML" />
+<SFInteger Value="1" />
+</Shader2>
+</SubsetShaders>
+</Normal>
+<NumberOfSubsets>
+<SFInteger Value="5" />
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="tex_building_module_dwarf_floor001_51.bmp" />
+</Texture0>
+</Subset0>
+<Subset1>
+<Texture0>
+<SFString Value="tex_building_module_dwarf_keep001_51.bmp" />
+</Texture0>
+</Subset1>
+<Subset2>
+<Texture0>
+<SFString Value="tex_building_module_dwarf_house002_25.bmp" />
+</Texture0>
+</Subset2>
+<Subset3>
+<Texture0>
+<SFString Value="human_castle_cobbles01.bmp" />
+</Texture0>
+</Subset3>
+<Subset4>
+<Texture0>
+<SFString Value="tex_building_module_dwarf_keep002_51.bmp" />
+</Texture0>
+</Subset4>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-16.83504105" Y="-7.99788332" Z="-12.82035732" />
+</Min>
+<Max>
+<SFVector3 X="14.83458996" Y="14.35368824" Z="5.587477207" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-2.554955006" Y="4.951537609" Z="-3.147559404" />
+</Center>
+<Radius>
+<SFFloat Value="19.59855461" />
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-6.176743984" Y="4.365039825" Z="-2.594051123" />
+</Center>
+<Radius>
+<SFFloat Value="22.66482925" />
+</Radius>
+</BoundingSphere>
+</Subset0>
+<Subset1>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-2.749769211" Y="3.123822451" Z="-4.084925652" />
+</Center>
+<Radius>
+<SFFloat Value="18.72707176" />
+</Radius>
+</BoundingSphere>
+</Subset1>
+<Subset2>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-7.057813644" Y="1.519201398" Z="-5.142023087" />
+</Center>
+<Radius>
+<SFFloat Value="23.44648552" />
+</Radius>
+</BoundingSphere>
+</Subset2>
+<Subset3>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-1.086110711" Y="7.756732464" Z="-1.979494691" />
+</Center>
+<Radius>
+<SFFloat Value="20.28344154" />
+</Radius>
+</BoundingSphere>
+</Subset3>
+<Subset4>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.06315218657" Y="7.852546692" Z="-0.03978475928" />
+</Center>
+<Radius>
+<SFFloat Value="14.94924927" />
+</Radius>
+</BoundingSphere>
+</Subset4>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<PhysicsInformation>
+<PhysicsObjectType Value="SpawnableStructure" />
+<WaterTransition>
+<Submerged Value="15.712019352" />
+<Surface Value="7.856009676" />
+<Touching Value="-11.784014514" />
+<Floating Value="11.784014514" /></WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0" />
+</MassCenter>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-16.8350429535" Y="-7.9978837967" Z="-12.8203582764" />
+</Min>
+<Max>
+<SFVector3 X="14.8345909119" Y="14.3536891937" Z="5.5874776840" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-2.943864822" Y="4.414771557" Z="-3.349734783" />
+</Center>
+<Radius>
+<SFFloat Value="19.64002419" />
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME" />
+<FileName Value="clan_building_dwarf_wall_entrance_01_c.static.sfaabbtreecollisionscheme.sfc" />
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFOBB3COLLISIONSCHEME" />
+<FileName Value="clan_building_dwarf_wall_entrance_01_c.influence.sfobb3collisionscheme.sfc" />
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+<VersionInformation Major="1" Minor="0" />
+</SFObject>

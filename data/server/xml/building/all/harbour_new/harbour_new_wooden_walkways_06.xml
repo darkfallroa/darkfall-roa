@@ -1,0 +1,201 @@
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Generic Prop" />
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT" />
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<SFString Value="Normal" />
+<MultiSet>
+<SFBool Value="false" />
+</MultiSet>
+</ActiveVersion>
+<Low>
+<SFBool Value="FALSE" />
+<SFString Value="template.x" />
+</Low>
+<Normal>
+<SFBool Value="FALSE" />
+<SFString Value="harbour_new_wooden_walkways_06.sfm" />
+</Normal>
+<High>
+<SFBool Value="FALSE" />
+<SFString Value="template.lx" />
+</High>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="TRUE" />
+<SFString Value="shaderpropsckey.xml" />
+</GlobalShader>
+<SubsetShaders>
+<Shader1>
+<SFString Value="DefaultShader.XML" />
+<SFInteger Value="1" />
+</Shader1>
+<Shader2>
+<SFString Value="DefaultShader.XML" />
+<SFInteger Value="1" />
+</Shader2>
+</SubsetShaders>
+</Normal>
+<NumberOfSubsets>
+<SFInteger Value="5" />
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="harbour_detail01.tga" />
+</Texture0>
+</Subset0>
+<Subset1>
+<Texture0>
+<SFString Value="harbour_wood01.tga" />
+</Texture0>
+</Subset1>
+<Subset2>
+<Texture0>
+<SFString Value="harbour_planks01.bmp" />
+</Texture0>
+</Subset2>
+<Subset3>
+<Texture0>
+<SFString Value="harbour_roof01a.bmp" />
+</Texture0>
+</Subset3>
+<Subset4>
+<Texture0>
+<SFString Value="harbour_stone01.bmp" />
+</Texture0>
+</Subset4>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-9.151424408" Y="-60.00002289" Z="-8.685851097" />
+</Min>
+<Max>
+<SFVector3 X="9.151424408" Y="19.43120956" Z="8.819875717" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.3938286304" Y="11.46986771" Z="1.580668092" />
+</Center>
+<Radius>
+<SFFloat Value="72.7592392" />
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="1.236148357" Y="14.19211483" Z="1.624256134" />
+</Center>
+<Radius>
+<SFFloat Value="14.43754768" />
+</Radius>
+</BoundingSphere>
+</Subset0>
+<Subset1>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.4014202356" Y="12.72304726" Z="2.179116011" />
+</Center>
+<Radius>
+<SFFloat Value="14.77035427" />
+</Radius>
+</BoundingSphere>
+</Subset1>
+<Subset2>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.8771508336" Y="13.79324341" Z="-1.565315843" />
+</Center>
+<Radius>
+<SFFloat Value="13.14073086" />
+</Radius>
+</BoundingSphere>
+</Subset2>
+<Subset3>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-4.447397232" Y="18.15875053" Z="-0.3692642748" />
+</Center>
+<Radius>
+<SFFloat Value="9.86473465" />
+</Radius>
+</BoundingSphere>
+</Subset3>
+<Subset4>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.6503804922" Y="-3.338403463" Z="0.09796006978" />
+</Center>
+<Radius>
+<SFFloat Value="57.88661957" />
+</Radius>
+</BoundingSphere>
+</Subset4>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<PhysicsInformation>
+<PhysicsObjectType Value="static" />
+<WaterTransition>
+<Submerged Value="-14.346755982" />
+<Surface Value="14.346755982" />
+<Touching Value="43.040267946" />
+<Floating Value="0.0" />
+</WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0" />
+</MassCenter>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-9.1514253616" Y="-60.0000267029" Z="-8.6858520508" />
+</Min>
+<Max>
+<SFVector3 X="9.1514253616" Y="19.4312114716" Z="8.8198766708" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.6398474574" Y="11.78995705" Z="1.613894224" />
+</Center>
+<Radius>
+<SFFloat Value="73.120224" />
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME" />
+<FileName Value="harbour_new_wooden_walkways_06.sfm.static.SFAABBTREECOLLISIONSCHEME.sfc" />
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+<VersionInformation Major="1" Minor="0" />
+</SFObject>

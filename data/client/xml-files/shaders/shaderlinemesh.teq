@@ -1,0 +1,93 @@
+//Linemesh shader
+
+#include "shaderconfig.frag"
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "camera.frag"
+#include "lights.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+float4 AmbMaterial : REPGlobalMaterialAmbient = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float2 Tex	: TEXCOORD0;
+    float  Fog  : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+    Out.Pos = mul(Input.Pos,VIEW_PROJECTION_MATRIX); 
+    
+    Out.Tex = Input.Tex;
+
+	Out.Tex.x  = Input.Tex.x - frac(TOTAL_TIME* AmbMaterial.x ) + AmbMaterial.z ;
+	Out.Tex.y  = Input.Tex.y - frac(TOTAL_TIME* AmbMaterial.y ) + AmbMaterial.w ;
+    
+    Out.Fog = CalculateFog(Out.Pos.z);
+    
+    return Out;
+}
+
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	
+	return BaseTex* DiffMaterial;
+}
+
+
+
+technique T0
+{
+    pass P0
+    {
+    	FogEnable = TRUE;
+
+        AlphaTestEnable = FALSE;
+        
+        AlphaBlendEnable = TRUE;
+        SrcBlend = SRCALPHA;
+        DestBlend = INVSRCALPHA;
+
+        ZEnable = TRUE;
+		ZWriteEnable = FALSE;
+       	CullMode = NONE;
+        
+		ColorWriteEnable = RED|BLUE|GREEN; 
+        
+    
+    	VertexShader = compile vs_1_1 VS();
+        PixelShader = compile ps_1_1 PS();
+    }    
+    
+}
+
+

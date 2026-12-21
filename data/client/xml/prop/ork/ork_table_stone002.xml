@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Generic Prop" />
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+<PhysicsInformation>
+<PhysicsObjectType Value="Static" />
+<WaterTransition>
+<Submerged Value="-0.2948856354" />
+<Surface Value="0.2948856354" />
+<Touching Value="0.8846569062" />
+<Floating Value="0.0" />
+</WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0" />
+</MassCenter>
+<VersionInformation Major="1" Minor="0" />
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT" />
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<MultiSet>
+<SFBool Value="FALSE" />
+</MultiSet>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<SFString Value="ork_table_stone002.sfm" />
+<SFBool Value="FALSE" />
+</Normal>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="FALSE" />
+<SFString Value="ShaderDefault.xml" />
+</GlobalShader>
+<SubsetShaders>
+<Shader0>
+<SFString Value="tex_building_module_ork_rock001_51_roa_1pnm_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader0>
+<Shader1>
+<SFString Value="roa_1p_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader1>
+</SubsetShaders>
+</Normal>
+<TexturesFromModel>
+<SFBool Value="FALSE" />
+</TexturesFromModel>
+<NumberOfSubsets>
+<SFInteger Value="2" />
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="tex_building_module_ork_rock001_51.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="tex_building_module_ork_rock001_51_normal.dds" />
+</Texture1>
+</Subset0>
+<Subset1>
+<Texture0>
+<SFString Value="tex_building_module_ork_house_interior_common_ceiling001_51.dds" />
+</Texture0>
+</Subset1>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-1.344316959" Y="0" Z="-1.261880636" />
+</Min>
+<Max>
+<SFVector3 X="1.308842301" Y="0.9999998212" Z="1.312060237" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.02576836757" Y="0.6093724966" Z="0.03444298357" />
+</Center>
+<Radius>
+<SFFloat Value="1.459212542" />
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.008591392078" Y="0.9344475269" Z="0.04229269177" />
+</Center>
+<Radius>
+<SFFloat Value="1.424860001" />
+</Radius>
+</BoundingSphere>
+</Subset0>
+<Subset1>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.03946905956" Y="0.3500868678" Z="0.02818191051" />
+</Center>
+<Radius>
+<SFFloat Value="1.20628047" />
+</Radius>
+</BoundingSphere>
+</Subset1>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-1.3443169594" Y=".0000000000" Z="-1.2618806362" />
+</Min>
+<Max>
+<SFVector3 X="1.3088423014" Y=".9999998212" Z="1.3120602369" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.04697338119" Y="0.5433765054" Z="0.02398674376" />
+</Center>
+<Radius>
+<SFFloat Value="1.474428177" />
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME" />
+<FileName Value="ork_table_stone002.sfm.static.SFAABBTREECOLLISIONSCHEME.sfc" />
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+</SFObject>

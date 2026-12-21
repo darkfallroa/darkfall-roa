@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Generic Prop" />
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+<PhysicsInformation>
+<PhysicsObjectType Value="Static" />
+<WaterTransition>
+<Submerged Value="-2.363153648" />
+<Surface Value="2.363153648" />
+<Touching Value="7.089460944" />
+<Floating Value="0.0" />
+</WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0" />
+</MassCenter>
+<VersionInformation Major="1" Minor="0" />
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT" />
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<MultiSet>
+<SFBool Value="FALSE" />
+</MultiSet>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<SFString Value="roots_swamp001_p168.sfm" />
+<SFBool Value="FALSE" />
+</Normal>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="FALSE" />
+<SFString Value="ShaderPropsCKey.xml" />
+</GlobalShader>
+<SubsetShaders>
+<Shader0>
+<SFString Value="tex_prop_tree_trunk010_roa_1pnm_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader0>
+<Shader1>
+<SFString Value="tex_prop_tree_trunk009_roa_1pnm_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader1>
+<Shader2>
+<SFString Value="roa_1p_shaderpropsckey.xml" />
+<SFInteger Value="1" />
+</Shader2>
+</SubsetShaders>
+</Normal>
+<TexturesFromModel>
+<SFBool Value="FALSE" />
+</TexturesFromModel>
+<NumberOfSubsets>
+<SFInteger Value="3" />
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="tex_prop_tree_trunk010.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="tex_prop_tree_trunk010_normal.dds" />
+</Texture1>
+</Subset0>
+<Subset1>
+<Texture0>
+<SFString Value="tex_prop_tree_trunk009.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="tex_prop_tree_trunk009_normal.dds" />
+</Texture1>
+</Subset1>
+<Subset2>
+<Texture0>
+<SFString Value="tex_nature_tree_swamp_moss001.dds" />
+</Texture0>
+</Subset2>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-3.926226377" Y="-4.490154266" Z="-4.973954678" />
+</Min>
+<Max>
+<SFVector3 X="11.53737354" Y="8.209124565" Z="4.135251045" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="5.961391926" Y="3.566514969" Z="-0.6767833829" />
+</Center>
+<Radius>
+<SFFloat Value="11.69085789" />
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.9258294106" Y="1.992888451" Z="-0.9165021777" />
+</Center>
+<Radius>
+<SFFloat Value="6.976649761" />
+</Radius>
+</BoundingSphere>
+</Subset0>
+<Subset1>
+<BoundingSphere>
+<Center>
+<SFVector3 X="8.089739799" Y="4.249634266" Z="-0.6630367041" />
+</Center>
+<Radius>
+<SFFloat Value="7.850270748" />
+</Radius>
+</BoundingSphere>
+</Subset1>
+<Subset2>
+<BoundingSphere>
+<Center>
+<SFVector3 X="6.588639736" Y="3.692966461" Z="-0.3085720241" />
+</Center>
+<Radius>
+<SFFloat Value="7.101434708" />
+</Radius>
+</BoundingSphere>
+</Subset2>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-3.9262266159" Y="-4.4901547432" Z="-4.8563289642" />
+</Min>
+<Max>
+<SFVector3 X="11.5373744965" Y="8.3929977417" Z="4.1352515221" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="5.961139679" Y="3.846849442" Z="-0.7138574123" />
+</Center>
+<Radius>
+<SFFloat Value="11.84950542" />
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME" />
+<FileName Value="roots_swamp001_p168.sfm.static.SFAABBTREECOLLISIONSCHEME.sfc" />
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+</SFObject>

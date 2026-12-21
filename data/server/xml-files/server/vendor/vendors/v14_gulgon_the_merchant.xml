@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Ork Big Male"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Gulgon the Merchant"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Shopkeeper 01"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_merchant_basic.xml"/>
+      </InteractionBuySellInventoryFile>
+    <InteractionBuySellInventoryFile>
+                <SFString Value="inv_player_housing.xml" />
+            </InteractionBuySellInventoryFile>
+        </InteractionBuySellInventoryList>
+    <TrainingList/>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="v14_gulgons_stolen_merchandise.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="v14_gulgons_cooking_lesson.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="v14_caravan_report_for_bosork.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="7"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

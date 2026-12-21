@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Mining Spawn Rock" />
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+<PhysicsInformation>
+<PhysicsObjectType Value="static" />
+<WaterTransition>
+<Submerged Value="-2.332842826" />
+<Surface Value="2.332842826" />
+<Touching Value="6.998528478" />
+<Floating Value="0.0" />
+</WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0" />
+</MassCenter>
+<VersionInformation Major="1" Minor="0" />
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT" />
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<MultiSet>
+<SFBool Value="FALSE" />
+</MultiSet>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<SFString Value="rock_dark005_p192.sfm" />
+<SFBool Value="FALSE" />
+</Normal>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="FALSE" />
+<SFString Value="shaderdefault.xml" />
+</GlobalShader>
+<SubsetShaders>
+<Shader0>
+<SFString Value="rock_dark_01_roa_1pnm_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader0>
+</SubsetShaders>
+</Normal>
+<TexturesFromModel>
+<SFBool Value="FALSE" />
+</TexturesFromModel>
+<NumberOfSubsets>
+<SFInteger Value="1" />
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="rock_dark_01.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="rock_dark_01_normal.dds" />
+</Texture1>
+</Subset0>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-9.667299271" Y="-3.621907234" Z="-8.536616325" />
+</Min>
+<Max>
+<SFVector3 X="10.12736797" Y="16.35601425" Z="7.786487579" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.5398432016" Y="6.100904465" Z="0.5490382314" />
+</Center>
+<Radius>
+<SFFloat Value="11.65107822" />
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.5398432016" Y="6.100904465" Z="0.5490382314" />
+</Center>
+<Radius>
+<SFFloat Value="11.65107822" />
+</Radius>
+</BoundingSphere>
+</Subset0>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-9.6087932587" Y="-3.7639791965" Z="-8.5366172791" />
+</Min>
+<Max>
+<SFVector3 X="10.1273689270" Y="16.5301685333" Z="7.9448809624" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.5229361653" Y="6.035778999" Z="0.1533084363" />
+</Center>
+<Radius>
+<SFFloat Value="11.71743488" />
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME" />
+<FileName Value="rock_dark005_p192.sfm.static.SFAABBTREECOLLISIONSCHEME.sfc" />
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+</SFObject>

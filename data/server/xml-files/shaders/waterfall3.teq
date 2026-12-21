@@ -1,0 +1,182 @@
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "texture.frag"
+
+#include "texture.frag"
+#include "sampler.frag"
+#include "shadowmap.frag"
+
+
+#include "ssao.frag"
+#include "lighting.frag"
+
+//Tell that this one is transparent
+bool Transparent : REInfoTransparent = true;
+
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+    float2 Tex2  : TEXCOORD1;
+    float3 ViewNormal 		: TEXCOORD2;
+    float3 ViewEyeVec 		: TEXCOORD3;
+	float3 ViewLight		: TEXCOORD4;
+	float3 ViewNormal2		: TEXCOORD5;
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   : TEXCOORD6;
+#endif
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos : TEXCOORD7;
+#endif
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float4 Diff : COLOR0;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    SFMatrix WVP = mul(WORLD_MATRIX,VIEW_PROJECTION_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+   
+    Out.Pos  = mul(Input.Pos, WVP);             // position (projected)
+
+	
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    float4 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+
+#ifdef SHADER_SHADOW_ENABLE	
+	Out.WorldPos = WorldPos;
+#endif
+#ifdef DEPTH_WRITE_ENABLE	
+	Out.ZPos = Out.Pos.z;
+#endif
+    
+	Out.Diff = Input.Diff.r;
+    
+	Out.ViewNormal = normalize(mul(WorldNorm,(float3x3)VIEW_MATRIX));
+	Out.ViewEyeVec = normalize(mul(WorldPos,VIEW_MATRIX).xyz);
+	Out.ViewLight = normalize(mul(L,(float3x3)VIEW_MATRIX));
+	Out.ViewNormal2 = normalize(mul(float3(0,1,0),(float3x3)VIEW_MATRIX));
+    
+    Out.Tex.x  = Input.Tex.x;
+    Out.Tex.y  = Input.Tex.y - frac(TOTAL_TIME*WATERFALL_TEXTURE_ONE_SPEED);
+
+    Out.Tex2.x  = Input.Tex.x;
+    Out.Tex2.y  = Input.Tex.y - frac(TOTAL_TIME*WATERFALL_TEXTURE_TWO_SPEED);
+
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3	Out = (STD_PS_OUTPUT_3)0;
+
+	float4 Color;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	float4 BaseTex2 = tex2D(DEFAULT_SAMPLER_2,Input.Tex2);
+
+		
+	BaseTex = (BaseTex + BaseTex2)*0.5f;
+	Color = BaseTex;
+	
+	float3 RealNormal = normalize(Input.ViewNormal*0.5f + Input.ViewNormal2*0.5f);
+	
+	float3 Nn = normalize(Input.ViewNormal);
+	float3 Vn = normalize(Input.ViewEyeVec);
+	float3 Ln = normalize(Input.ViewLight);
+	
+	//float ldn = saturate(dot(Ln,Nn));
+	float ldrealn = saturate(abs(dot(Ln,RealNormal)));
+	
+	float3 Reflect = reflect(Vn,Nn);
+	
+	float tempdot = saturate(abs(dot(Ln,Reflect)));
+	
+	float Specular = pow(tempdot , WATERFALL_SPECULAR_EXPONENT);
+	
+	float3 DiffuseFactor = Color.xyz * saturate( (ldrealn * PLANET_LIGHTCOLOR_COMMON) + ATMOSPHERE_AMBIENT);
+	float3 SpecularFactor = Specular * WATERFALL_SPECULAR_CONTRIBUTION * PLANET_LIGHTCOLOR_COMMON;
+	
+	Color.xyz = DiffuseFactor + SpecularFactor;
+	
+	float2 RealEffect = (BaseTex.xz)*BaseTex.y;
+	RealEffect *= 0.15f;
+	
+	
+#ifdef 	SHADER_SHADOW_ENABLE
+	float L;
+	Input.WorldPos.xyz += Color.xyz/4;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	Color = GetShadowValue(Color,L);
+#endif
+	
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+	Color.w *= Input.Diff.r;
+
+	Out.Color = Color;
+	Out.Effect = RealEffect.xyxy;
+#ifdef SSAO_ENABLE
+	//Out.Depth = SSAO_NO_EFFECT; //SSAO_getZVal(Input.ZPos);
+	Out.Depth = SSAO_getZVal(Input.ZPos);
+#endif
+	
+	return Out;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = RED|BLUE|GREEN;
+
+        AlphaBlendEnable = TRUE;
+		AlphaTestEnable = false;
+
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+	
+		FogEnable = true;
+        CullMode = NONE;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+
+    }
+}

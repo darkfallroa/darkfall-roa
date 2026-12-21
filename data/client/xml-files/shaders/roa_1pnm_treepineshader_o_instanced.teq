@@ -1,0 +1,13 @@
+// #423 prop instancing: family 5, the normal-mapped treepine _o trunk material
+// (tex_prop_tree_trunk*_roa_1pnm_shadertreepine_o.xml), instanced. Plain twin:
+// roa_1pnm_treepineshader_o.teq -- the same single define; the world matrix comes from the per-instance
+// stream (INSTANCE_WORLDMAT, TEXCOORD5..8) instead of the object block, so roa_1pshader.teq takes its
+// ANIMATE_WORLD_INSTANCED arm (animateTreeVerticalInstanced). DF_INSTANCING=0 aliases this name back to
+// roa_1pnm_treepineshader_o.teq (SFRenderShaderResourceManager).
+// Caster already instanced: shader_s_treepinevp.xml -> s_treepineshadervp_instance.teq.
+#define ANIMATE_TREE_VERTICAL
+#define INSTANCED
+#include "instancing.frag"
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+#include "roa_1pshader.teq"

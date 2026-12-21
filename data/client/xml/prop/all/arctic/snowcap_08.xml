@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Generic Prop" />
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+<PhysicsInformation>
+<PhysicsObjectType Value="Static" />
+<WaterTransition>
+<Submerged Value="-1.9080142974" />
+<Surface Value="1.9080142974" />
+<Touching Value="5.7240428922" />
+<Floating Value="0.0" />
+</WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0" />
+</MassCenter>
+<VersionInformation Major="1" Minor="0" />
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT" />
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<MultiSet>
+<SFBool Value="FALSE" />
+</MultiSet>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<SFString Value="snowcap_08.sfm" />
+<SFBool Value="FALSE" />
+</Normal>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="FALSE" />
+<SFString Value="ShaderDefault.xml" />
+</GlobalShader>
+<SubsetShaders>
+<Shader0>
+<SFString Value="45_tex_terrain_snow-white01_roa_1pnm_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader0>
+</SubsetShaders>
+</Normal>
+<TexturesFromModel>
+<SFBool Value="FALSE" />
+</TexturesFromModel>
+<NumberOfSubsets>
+<SFInteger Value="1" />
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="45_tex_terrain_snow-white01.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="45_tex_terrain_snow-white01_normal.dds" />
+</Texture1>
+</Subset0>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-8.483817101" Y="-0.6412759423" Z="-8.021558762" />
+</Min>
+<Max>
+<SFVector3 X="8.783512115" Y="5.724278927" Z="6.360318661" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.6606471539" Y="1.566927791" Z="-0.9907544851" />
+</Center>
+<Radius>
+<SFFloat Value="9.618690491" />
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.6606471539" Y="1.566927791" Z="-0.9907544851" />
+</Center>
+<Radius>
+<SFFloat Value="9.618690491" />
+</Radius>
+</BoundingSphere>
+</Subset0>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-8.4353103638" Y="-.5695177317" Z="-8.1533241272" />
+</Min>
+<Max>
+<SFVector3 X="8.9350080490" Y="5.9539656639" Z="6.2422842979" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.5018417239" Y="1.815534353" Z="-1.159217834" />
+</Center>
+<Radius>
+<SFFloat Value="9.59897995" />
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME" />
+<FileName Value="snowcap_08.sfm.static.SFAABBTREECOLLISIONSCHEME.sfc" />
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+</SFObject>

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Generic Prop" />
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+<PhysicsInformation>
+<PhysicsObjectType Value="Static" />
+<WaterTransition>
+<Submerged Value="-1.9431783676" />
+<Surface Value="1.9431783676" />
+<Touching Value="5.8295351028" />
+<Floating Value="0.0" />
+</WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0" />
+</MassCenter>
+<VersionInformation Major="1" Minor="0" />
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT" />
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<MultiSet>
+<SFBool Value="FALSE" />
+</MultiSet>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<SFString Value="goblin_wall_02.sfm" />
+<SFBool Value="FALSE" />
+</Normal>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="FALSE" />
+<SFString Value="shaderdefault.xml" />
+</GlobalShader>
+<SubsetShaders>
+<Shader0>
+<SFString Value="goblin_stone_wall_02_roa_1pnmms_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader0>
+<Shader1>
+<SFString Value="tex_building_special_wood_planks012_25_roa_1pnm_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader1>
+<Shader2>
+<SFString Value="roa_1p_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader2>
+</SubsetShaders>
+</Normal>
+<TexturesFromModel>
+<SFBool Value="FALSE" />
+</TexturesFromModel>
+<NumberOfSubsets>
+<SFInteger Value="3" />
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="goblin_stone_wall_02.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="goblin_stone_wall_02_normal.dds" />
+</Texture1>
+<Texture2>
+<SFString Value="goblin_stone_wall_02_mads.dds" />
+</Texture2>
+</Subset0>
+<Subset1>
+<Texture0>
+<SFString Value="tex_building_special_wood_planks012_25.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="tex_building_special_wood_planks012_25_normal.dds" />
+</Texture1>
+</Subset1>
+<Subset2>
+<Texture0>
+<SFString Value="tex_prop_wood_end001_32.dds" />
+</Texture0>
+</Subset2>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-1.667587161" Y="-0.7913326621" Z="-7.569757462" />
+</Min>
+<Max>
+<SFVector3 X="14.3103981" Y="6.789732933" Z="1.433425069" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="6.522232056" Y="2.027583122" Z="-2.138071775" />
+</Center>
+<Radius>
+<SFFloat Value="9.11486721" />
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="6.840523243" Y="1.114534616" Z="-2.349275827" />
+</Center>
+<Radius>
+<SFFloat Value="9.007884979" />
+</Radius>
+</BoundingSphere>
+</Subset0>
+<Subset1>
+<BoundingSphere>
+<Center>
+<SFVector3 X="5.375120163" Y="4.97765255" Z="-1.380231857" />
+</Center>
+<Radius>
+<SFFloat Value="4.043961048" />
+</Radius>
+</BoundingSphere>
+</Subset1>
+<Subset2>
+<BoundingSphere>
+<Center>
+<SFVector3 X="5.264823437" Y="6.451830387" Z="-1.295720458" />
+</Center>
+<Radius>
+<SFFloat Value="3.125865459" />
+</Radius>
+</BoundingSphere>
+</Subset2>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-1.6675872803" Y="-.7913327217" Z="-7.5697579384" />
+</Min>
+<Max>
+<SFVector3 X="14.3103990555" Y="6.7897334099" Z="1.4334251881" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="6.66407156" Y="1.78269124" Z="-2.195263147" />
+</Center>
+<Radius>
+<SFFloat Value="8.981648445" />
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME" />
+<FileName Value="goblin_wall_02.sfm.static.SFAABBTREECOLLISIONSCHEME.sfc" />
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+</SFObject>

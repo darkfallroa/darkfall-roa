@@ -1,0 +1,39 @@
+<XML>
+	<VersionInformation Major="0" Minor="1" Incremental="0" />
+	<SFLootInventory>
+		<SFItem ResourceName="r_Natural Melee medium" Quantity="1" Probability="1.0" />
+		<SFItem ResourceName="r_neithal Chest Key" Quantity="1" Probability="0.01" />
+		<SFItem ResourceName="r_natural magic staff" Quantity="1" Probability="1.0" />
+		<SFItem ResourceName="r_gold" Quantity="50" Probability="1.0" />
+		<SFItem ResourceName="r_sarlid sword" Quantity="1" Probability="1.0" />
+		<SFRandomItem>
+			<SFItem ResourceName="r_sarlid sword" Quantity="1" Probability="0.99" />
+			<SFItem ResourceName="r_sarlid sword" Quantity="1" Probability="0.01" >
+				<SFEnchantment RecipeName="er_quickness bonus" MagnitudeMultiplier="50" />
+			</SFItem>
+		</SFRandomItem>
+		<SFRandomItem>
+			<SFItem ResourceName="r_armor studded torso" Quantity="1" Probability="0.01" >
+				<SFEnchantment RecipeName="er_infliction protection" MagnitudeMultiplier="50" />
+			</SFItem>
+			<SFItem ResourceName="r_armor studded torso" Quantity="1" Probability="0.1" />
+			<SFItem ResourceName="r_armor studded elbows" Quantity="1" Probability="0.1" />
+			<SFItem ResourceName="r_armor leather hands" Quantity="1" Probability="0.1" />
+			<SFItem ResourceName="r_armor studded girdle" Quantity="1" Probability="0.1" />
+			<SFItem ResourceName="r_armor studded legs" Quantity="1" Probability="0.1" />
+			<SFItem ResourceName="r_armor sarlid helmet" Quantity="1" Probability="0.2" />
+		</SFRandomItem>
+		<SFRandomItem>
+			<SFItem ResourceName="r_venom sac" Quantity="5" Probability="0.3" />
+			<SFItem ResourceName="r_arachnid darktaint" Quantity="3" Probability="0.25" />
+			<SFItem ResourceName="r_arachnid venom sac" Quantity="3" Probability="0.35" />
+			<SFItem ResourceName="r_gem amethyst" Quantity="1" Probability="0.05" />
+		</SFRandomItem>
+		<SFItem ResourceName="r_resin" Quantity="5" Probability="0.05" />
+		<SFItem ResourceName="r_sulfur" Quantity="5" Probability="0.05" />
+	</SFLootInventory>
+	<SFSkinningInventory>
+		<SFItem ResourceName="r_sarlid bile" Quantity="1" Probability="0.5" />
+		<SFItem ResourceName="r_numen" Quantity="1" Probability="0.2" />
+	</SFSkinningInventory>
+</XML>

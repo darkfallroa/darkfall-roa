@@ -1,0 +1,70 @@
+//Combiner
+
+#include "shaderconfig.frag"
+
+
+texture SourceColor : REPTextureSourceColor;
+texture PrevSample : REPTexturePrevBlendTex;
+
+
+sampler2D SrcColorSampler =
+sampler_state
+{
+    Texture = <SourceColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Linear;
+    MipFilter = Linear;
+#endif	
+};
+
+sampler2D SrcPrevBlendSampler =
+sampler_state
+{
+    Texture = <PrevSample>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Linear;
+    MipFilter = Linear;
+#endif	
+};
+
+
+
+float4 CombineSamples( in float2 Tex : TEXCOORD0 ) : COLOR0
+{
+
+    float4 CurSample = tex2D( SrcColorSampler, Tex);
+    float4 PrevSample = tex2D( SrcPrevBlendSampler, Tex);
+    
+    float4 Final = (CurSample*0.5f) + (PrevSample*0.5f);
+    
+
+    return Final;
+}
+
+
+
+
+//
+//
+
+technique Gauss
+{
+    pass P0
+    {
+    	Texture[1] = NULL;
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+   
+        VertexShader = null;
+        PixelShader = compile ps_2_0 CombineSamples();
+        ZEnable = false;
+    
+    }
+}

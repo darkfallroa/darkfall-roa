@@ -1,0 +1,84 @@
+//ShadowShader For TreePineShader
+
+#include "shaderconfig.frag"
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+
+#include "shadowmap.frag"
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float4 Diff : COLOR0;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_SHADOWMAP_OUTPUT VS(VS_INPUT Input)
+{
+    VS_SHADOWMAP_OUTPUT Out = (VS_SHADOWMAP_OUTPUT)0;
+
+    WindOutPut WOut;
+    
+    float3 NewNorm = float3(0,1,0);
+    
+    //float3 NewPos = CalculateWindPosObjectSpace(Input.Pos);
+    WOut = CalculateWindPosObjectSpace(Input.Pos,NewNorm);
+    //Extrude position along normal of surface 
+    if (Input.Diff.y < 0.95f)
+    {
+    	float Move = saturate(1.0f - Input.Diff.y);
+    	float3 NewPos = Input.Norm * sin((WORLD_MATRIX[3][0] + WORLD_MATRIX[3][2] + TOTAL_TIME) * (Input.Pos.y + Input.Pos.y)*0.02f) * 0.5f;
+    	NewPos *= Move;
+	    WOut.Pos += NewPos;
+	}
+
+    //Out.Pos  = mul(float4(WOut.Pos,1), WVP);             // position (projected)
+    float4 VPos = mul(float4(WOut.Pos,1),WORLD_MATRIX);
+    Out.Pos  = mul(VPos, SHADOW_VIEW_PROJECTION_MATRIX);             // position (projected)
+    
+    Out.Tex  = Input.Tex;
+    Out.ScreenPos = Out.Pos;
+
+    return Out;
+}
+
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+        
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN; 
+        
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+	
+		FogEnable = FALSE;
+        CullMode = CW;
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 ShadowMapPS();
+    }
+}

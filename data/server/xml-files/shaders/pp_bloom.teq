@@ -1,0 +1,123 @@
+//DownSample 4
+
+#include "shaderconfig.frag"
+
+
+texture SourceColor : REPTextureSourceColor;
+
+
+sampler2D SrcColorSampler =
+sampler_state
+{
+    Texture = <SourceColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Linear;
+    MipFilter = Linear;
+#endif	
+};
+
+
+/*
+static const int KernelSize = 13;
+
+
+float2 PixelCoordsFilter[KernelSize] =
+{
+    { -6, -6 },
+    { -5, -5 },
+    { -4, -4 },
+    { -3, -3 },
+    { -2, -2 },
+    { -1, -1 },
+    { 0,  0 },
+    { 1,  1 },
+    { 2,  2 },
+    { 3,  3 },
+    { 4,  4 },
+    { 5,  5 },
+    { 6,  6 },
+};
+
+
+float2 TexelCoordsFilter[KernelSize];
+
+
+static const float BlurWeights[KernelSize] = 
+{
+    0.002216,
+    0.008764,
+    0.026995,
+    0.064759,
+    0.120985,
+    0.176033,
+    0.199471,
+    0.176033,
+    0.120985,
+    0.064759,
+    0.026995,
+    0.008764,
+    0.002216,
+};
+*/
+
+static const int KernelSize = 4;
+
+
+float2 PixelCoordsFilter[KernelSize] =
+{
+    { -1, -1 },
+    {  1, -1 },
+    { -1, 1 },
+    {  1, 1 },
+};
+
+
+float2 TexelCoordsFilter[KernelSize];
+
+
+
+
+float BloomScale = 1.0f;
+
+
+
+float4 BloomFilter( in float2 Tex : TEXCOORD0 ) : COLOR0
+{
+    float4 Color = 0;
+
+    for (int i = 0; i < KernelSize; i++)
+    {    
+//        Color += tex2D( SrcColorSampler, Tex + TexelCoordsFilter[i].xy ) * BlurWeights[i];
+        Color += tex2D( SrcColorSampler, Tex + TexelCoordsFilter[i].xy ) * 0.25f;
+    }
+    Color = (Color*0.6f) + (tex2D(SrcColorSampler, Tex)*0.4f);
+
+    return Color * BloomScale;
+}
+
+
+
+
+//
+//
+
+technique DownSample
+{
+    pass P0
+    {
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+        ZEnable = TRUE;
+	ZWriteEnable = TRUE;
+        
+   
+        VertexShader = null;
+        PixelShader = compile ps_2_0 BloomFilter();
+        ZEnable = false;
+    
+    }
+}

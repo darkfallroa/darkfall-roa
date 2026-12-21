@@ -1,0 +1,524 @@
+//-----------------------------------------------------------------------------
+// Global variables
+//-----------------------------------------------------------------------------
+
+#include "shaderconfig.frag"
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+
+#include "SHPRTUtils.frag"
+#include "SHPRTVertexNoSpectral.frag"
+#include "camera.frag"
+ 
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "environment.frag"
+#include "mathconstants.frag"
+
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse;// = { 1.0f, 1.0f, 1.0f, 1.0f };
+float PowerMaterial : REPGlobalMaterialPower = 0.0f;
+
+
+texture Tex1: REPTextureDirect = NULL;
+texture BumpTex: REPTexture1 = NULL;
+float4 SkyColor : REEnvSkyColor;
+
+
+#include "fog.frag"
+
+
+sampler Bump_Sampler = sampler_state
+{ 
+    AddressU = WRAP;
+    AddressV = WRAP;
+    AddressW = WRAP;
+
+    Texture = (BumpTex);
+    MipFilter = LINEAR;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+};
+
+
+
+
+//-----------------------------------------------------------------------------
+// Vertex shader output structure
+//-----------------------------------------------------------------------------
+struct VS_OUTPUT
+{
+    float4 Pos  	: POSITION;    // position of the vertex
+    float4 Diff   	: COLOR0;      // diffuse color of the vertex
+    float4 Diff2	: COLOR1;	//Test
+    float2 Tex  	: TEXCOORD0;   // texcoord of the vertex    
+    float3 Tex2  	: TEXCOORD1;   // 
+    float3 Tex3 	: TEXCOORD2;   // 
+    float3 Reflect	: TEXCOORD3;
+    float Fog 		: FOG;
+};
+
+struct VS_OUTPUT_2_0
+{
+    float4 Pos  	: POSITION;    // position of the vertex
+    float4 Diff   	: COLOR0;      // diffuse color of the vertex
+    float4 Diff2	: COLOR1;	//Test
+    float2 Tex  	: TEXCOORD0;   // texcoord of the vertex    
+    float3 Tex2  	: TEXCOORD1;   // Envmap1
+    float3 Tex3 	: TEXCOORD2;   // Envmap2
+    float3 Reflect	: TEXCOORD3;
+    float2 Tex4 	: TEXCOORD4;   //BumpMap;
+    float2 Tex5 	: TEXCOORD5;   //BumpMap;
+    float Fog 		: FOG;
+};
+
+
+struct VS_OUTPUT_2
+{
+    float4 Position  	: POSITION;    // position of the vertex
+    float2 Tex  	: TEXCOORD0;   // texcoord of the vertex
+    float2 Tex2  	: TEXCOORD1;   // texcoord of the vertex
+    float4 View		: TEXCOORD2;
+    float4 BNorm	: TEXCOORD3;
+    float4 Tangent	: TEXCOORD4;
+    float4 Normal	: TEXCOORD5;
+    
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+
+
+
+
+float2 	WaveVector1 = {0.0f,1.0f};
+
+float 	Amplitude1 = 20.0f;
+float 	Frequency1 = 0.45f;
+float 	WaveLength1 = 4.0f;
+
+float2 	WaveVector2 = {-2.0f,1.5f};
+;float 	Amplitude2 = 0.1f;
+float 	Frequency2 = 1.0f;
+float 	WaveLength2 = 15.0f;
+
+
+float2 	WaveVector3  ={2.0f,2.0f}; 
+float 	Amplitude3 = 0.4f;
+float 	Frequency3 = 0.1f;
+float 	WaveLength3 = 3.0f;
+
+
+
+
+void calcWave(out float disp,
+              out float2 normal,
+              float dampening,
+              float3 viewPosition,
+              float waveTime,
+              float height,
+              float frequency,
+              float2 waveDirection)
+{
+    float   distance1 = dot(viewPosition.xz, waveDirection);
+
+    distance1 = frequency * distance1 + waveTime;
+
+    disp = height * sin(distance1) / dampening;
+    normal = -cos(distance1) * height * frequency * (waveDirection.xy) / (.4*dampening);
+}
+
+VS_OUTPUT alt_VS_1_1(VS_INPUT Input)
+{
+    	VS_OUTPUT Out = (VS_OUTPUT)0;
+	SFMatrix WV = mul(WORLD_MATRIX,VIEW_MATRIX);
+	SFMatrix WVP = mul(WORLD_MATRIX,VIEW_PROJECTION_MATRIX);
+	float3 L = -PLANET_LIGHTDIR_COMMON;
+
+	float4 position = float4(Input.Pos.x, Input.Pos.y, Input.Pos.z,1);
+	//position = mul(position,WV);
+	float4 normal = float4(0,1,0,0);
+	//normal = mul(normal,WV);
+	float dampening = (dot(position.xyz, position.xyz)/1000+1);
+	float disp;
+	float2 norm;
+
+
+	//float i;	
+	float waveTime  = TOTAL_TIME * Frequency1 * 3.0f;
+	float frequency = Frequency1;
+	float height    = Amplitude1;
+	//float2 waveDir  = mul(float3(WaveVector1,1.0f),VIEW_MATRIX);
+	float2 waveDir  = WaveVector1;
+	
+
+	//calcWave(disp, norm, dampening, Input.Pos.xyz, waveTime, height, frequency, waveDir);
+	calcWave(disp, norm, dampening, position, waveTime, height, frequency, waveDir);
+	position.y = position.y + disp*5;
+	normal.xz = normal.xz + norm;
+	
+	//position.y += Input.Pos.y;
+	
+	Out.Pos = mul(position,WVP);
+	//Out.Pos = mul(position,PROJECTION_MATRIX);
+	float3 WorldNorm = mul(normal,WORLD_MATRIX);
+	normal = mul(normal,WV);
+	normal.xyz = normalize(normal.xyz);
+	float3 EyeToVert = mul(position,WV).xyz;
+	EyeToVert = normalize(EyeToVert);
+	float3 ViewLight = mul(L,(float3x3)VIEW_MATRIX);
+	
+	float4 Reflected = reflect(EyeToVert,normal.xyz).xyzz;
+	float4 Refl2 = reflect(EyeToVert,-ViewLight).xyzz;
+	
+	Out.Tex = (Input.Tex*0.1f) + frac(TOTAL_TIME * Frequency1 * 0.01f);
+	Out.Tex2 = Reflected;
+	Out.Tex3 = Refl2;
+	float Diff = max(0,dot(WorldNorm, L));
+	Out.Diff = saturate((Diff * SkyColor * DiffMaterial)  + ATMOSPHERE_AMBIENT);
+	Out.Diff.w = min(0.7f,(1.0f - dot(-EyeToVert,normal.xyz)));
+	
+	// Calculate a fresnel term (note that f0 = 0)
+	float fres = dot(EyeToVert,-ViewLight);
+	fres = pow(fres, 2);
+	fres = saturate(fres);
+	fres = max(0.4f,fres);
+
+	// set the two color coefficients (the magic constants are arbitrary), 
+	// these two color coefficients are used to calculate the contribution from 
+	// each of the two environment cubemaps (one bright, one dark)
+	//Out.Diff = Diff;//(fres*1.4 + min(Reflected.y,0)).xxxx + float4(.2,.3,.3,0);
+	Out.Diff2 = fres * DiffMaterial;//(fres*1.26).xxxx;
+
+	Out.Fog = CalculateFog(Out.Pos.z);
+
+	return Out;
+}
+
+
+
+
+
+VS_OUTPUT VS_1_1(VS_INPUT Input)
+{
+    	VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+	SFMatrix WV = mul(WORLD_MATRIX,VIEW_MATRIX);
+	float3 L = -PLANET_LIGHTDIR_COMMON;
+	//const float4 TexDist  = ( 0.031f, 0.04f, -0.03f, 0.02f);
+	const float4 TexDist  = ( 0.31f, 0.4f, -0.3f, 0.2f);
+
+
+	float4 xvec=Input.Pos;
+	float SinDataO;
+	float CosDataO;
+	//
+	float SinDataO2;
+	float CosDataO2;
+	//
+	float SinDataO3;
+	float CosDataO3;
+	//
+	float SinDataI;
+	float SinDataI2;
+	float SinDataI3;
+
+
+	SinDataI=dot(WaveVector1,xvec.xz);
+	float dingleberry = SinDataI + TOTAL_TIME;
+	float2 NormAdd = -cos(dingleberry) * Amplitude1 * Frequency1 * WaveVector1/0.01f;
+	SinDataI=SinDataI-(Frequency1*TOTAL_TIME);
+
+	sincos(SinDataI,SinDataO, CosDataO);
+	NormAdd.x = SinDataO;
+	NormAdd.y = CosDataO;
+	SinDataO = SinDataO*Amplitude1;
+
+	float k=SF_TWOPI/WaveLength1;
+
+	float2 WVec = (WaveVector1/k) * SinDataO;
+
+	float WHeight = CosDataO*Amplitude1;
+
+	xvec = Input.Pos;
+	xvec.x -= WVec.x;
+	xvec.z -= WVec.y;
+	xvec.y += WHeight;
+	
+	float3 Normal = Input.Norm;	
+	//Normal.xy += SinDataI;
+	Normal.xz += normalize(NormAdd);
+	//Normal = normalize(Normal);
+	
+	float4 Tangent = float4(0.0f,1.0f,0.0f,1.0f);
+	//Tangent.z += 
+
+	float3 WorldNorm = normalize(mul(Normal,(float3x3)WORLD_MATRIX));
+	float3 ViewNorm = normalize(mul(WorldNorm,(float3x3)VIEW_MATRIX));
+	float3 ViewLight = normalize(mul(L,(float3x3)VIEW_MATRIX));
+	
+	float3 ViewPos = mul(xvec, WV);
+	
+    	float3 R = normalize(2 * dot(ViewNorm, ViewLight) * ViewNorm - ViewLight);  // reflection vector (view space)
+	float3 V = -normalize(ViewPos);
+    	float3 G = normalize( 2 * dot(ViewNorm,V) * ViewNorm - V );	 	//glance vector (view space)
+	
+	
+
+	float4 Reflected = reflect(V,ViewNorm).xyzz;
+	//float4 Reflected = reflect(V,float3(0,1.0f,0.0f)).xyzz;
+	//Reflected.w = 0.0f;
+	//Reflected.xyz = G;
+
+	// Calculate a fresnel term (note that f0 = 0)
+	float fres = 1+dot(normalize(ViewPos),-normalize(ViewLight));
+	fres = pow(fres, 5);
+
+
+	SFMatrix WVP = mul(WORLD_MATRIX,VIEW_PROJECTION_MATRIX);
+
+
+	Out.Pos  = mul(xvec, WVP);             // position (projected)
+	float Diff = max(0,dot(WorldNorm, L));
+	//Out.Diff = saturate((Diff * PLANET_LIGHTCOLOR_COMMON * DiffMaterial)  + ATMOSPHERE_AMBIENT);
+	//Out.Diff.w = 1.0f;
+	
+   	float4 Color0 = (fres*1.4 + min(Reflected.y,0)).xxxx + float4(0.2,0.3,0.3,0);
+    	float4 Color1 = (fres*1.26).xxxx;
+	
+	Out.Diff = Color0;// * Diff;
+	Out.Diff2 = Color1 * 0.001f;
+	
+	
+	Out.Tex  = Input.Tex*0.01;// + ( frac(TOTAL_TIME.xx*TexDist.yx) );
+	Out.Tex2 = Reflected;
+	Out.Tex3 = -Reflected;
+	//Out.Glance = G;
+	Out.Reflect = -V;
+
+	Out.Fog = CalculateFog(Out.Pos.z);
+
+	return Out;
+
+}
+
+
+
+
+float4 PS_1_1(VS_OUTPUT Input) : COLOR
+{
+	
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER,Input.Tex);
+	float4 EnvMap = texCUBE(Environment_Sampler,Input.Tex2);
+	float4 EnvMap2 = texCUBE(Environment_Sampler,Input.Tex3);
+	
+	//float4 BumpMap = tex2D(DEFAULT_SAMPLER, Input.Tex2);
+	//float4 BumpMap2 = tex2D(DEFAULT_SAMPLER, Input.Tex3);
+	
+	Out = BaseTex * Input.Diff;
+	Out *= Input.Diff2 * EnvMap + Input.Diff2 * EnvMap2;
+	Out.w = Input.Diff.w;
+	
+	return Out;
+}
+
+
+VS_OUTPUT_2_0 alt_VS_2_0(VS_INPUT Input)
+{
+    	VS_OUTPUT_2_0 Out = (VS_OUTPUT_2_0)0;
+	SFMatrix WV = mul(WORLD_MATRIX,VIEW_MATRIX);
+	SFMatrix WVP = mul(WORLD_MATRIX,VIEW_PROJECTION_MATRIX);
+	float3 L = -PLANET_LIGHTDIR_COMMON;
+
+	float4 position = float4(Input.Pos.x, Input.Pos.y, Input.Pos.z,1);
+	//position = mul(position,WV);
+	float4 normal = float4(0,1,0,0);
+	//normal = mul(normal,WV);
+	float dampening = (dot(position.xyz, position.xyz)/1000+1);
+	float disp;
+	float2 norm;
+
+
+	//float i;	
+	float waveTime  = TOTAL_TIME * Frequency1 * 3.0f;
+	float frequency = Frequency1;
+	float height    = Amplitude1;
+	//float2 waveDir  = mul(float3(WaveVector1,1.0f),VIEW_MATRIX);
+	float2 waveDir  = WaveVector1;
+	
+
+	//calcWave(disp, norm, dampening, Input.Pos.xyz, waveTime, height, frequency, waveDir);
+	calcWave(disp, norm, dampening, position, waveTime, height, frequency, waveDir);
+	position.y = position.y + disp*5;
+	normal.xz = normal.xz + norm;
+	
+	//position.y += Input.Pos.y;
+	
+	Out.Pos = mul(position,WVP);
+	//Out.Pos = mul(position,PROJECTION_MATRIX);
+	float3 WorldNorm = mul(normal,WORLD_MATRIX);
+	normal = mul(normal,WV);
+	normal.xyz = normalize(normal.xyz);
+	float3 EyeToVert = mul(position,WV).xyz;
+	EyeToVert = normalize(EyeToVert);
+	float3 ViewLight = mul(L,(float3x3)VIEW_MATRIX);
+	
+	float4 Reflected = reflect(EyeToVert,normal.xyz).xyzz;
+	float4 Refl2 = reflect(EyeToVert,-ViewLight).xyzz;
+	
+	Out.Tex = (Input.Tex*0.1f) + frac(TOTAL_TIME * Frequency1 * 0.01f);
+	Out.Tex4 = (Input.Tex*2) + frac(TOTAL_TIME * Frequency1*0.11f);
+	Out.Tex5 = (Input.Tex*2) - frac(TOTAL_TIME * Frequency1*0.13f);
+	Out.Tex5.x += 0.17f;
+	Out.Tex5.y += 0.23f;
+	Out.Tex2 = Reflected;
+	Out.Tex3 = Refl2;
+	float Diff = max(0,dot(WorldNorm, L));
+	Out.Diff = saturate((Diff * SkyColor * DiffMaterial)  + ATMOSPHERE_AMBIENT);
+	Out.Diff.w = min(0.7f,(1.0f - dot(-EyeToVert,normal.xyz)));
+	
+	// Calculate a fresnel term (note that f0 = 0)
+	float fres = dot(EyeToVert,-ViewLight);
+	fres = pow(fres, 2);
+	fres = saturate(fres);
+	fres = max(0.4f,fres);
+
+	// set the two color coefficients (the magic constants are arbitrary), 
+	// these two color coefficients are used to calculate the contribution from 
+	// each of the two environment cubemaps (one bright, one dark)
+	//Out.Diff = Diff;//(fres*1.4 + min(Reflected.y,0)).xxxx + float4(.2,.3,.3,0);
+	Out.Diff2 = fres * DiffMaterial;//(fres*1.26).xxxx;
+
+	Out.Fog = CalculateFog(Out.Pos.z);
+
+	return Out;
+}
+
+
+float4 PS_2_0(VS_OUTPUT_2_0 Input) : COLOR
+{
+	
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER,Input.Tex);
+	float4 EnvMap = texCUBE(Environment_Sampler,Input.Tex2);
+	float4 EnvMap2 = texCUBE(Environment_Sampler,Input.Tex3);
+	
+	float4 BumpMap = tex2D(Bump_Sampler, Input.Tex4);
+	float4 BumpMap2 = tex2D(Bump_Sampler, Input.Tex5);
+	
+	Out = BaseTex * Input.Diff;
+	float4 EnvRes = Input.Diff2 * EnvMap;// + Input.Diff2 * EnvMap2;
+	float DotRes = (0.2f + (1.0f - Input.Diff.w)) * dot(BumpMap.xyz,BumpMap2.xyz);
+	Out += EnvRes * DotRes * 0.5f;
+	//Out += dot(EnvRes.xyz,float3(DotRes,DotRes,DotRes));
+	Out.w = Input.Diff.w;
+	
+	return Out;
+}
+
+
+technique T0
+{
+    pass P0
+    {      
+    	Texture[0] = (Tex1);
+    	//Texture[1] = (BumpTex);
+    	Texture[1] = (ENVIRONMENT_MAP);
+    	Texture[2] = (ENVIRONMENT_MAP);
+    	//Texture[2] = (BumpTex);
+    	Texture[3] = NULL;
+//    	Texture[1] = (BumpTex);
+//    	Texture[2] = (EnvMap);
+//    	Texture[3] = (BaseTex);
+	TexCoordIndex[0] = 0;
+	TexCoordIndex[1] = 1;
+	TexCoordIndex[2] = 2;
+	TexCoordIndex[3] = 3;
+	TexCoordIndex[4] = 4;
+	TexCoordIndex[5] = 5;
+	TexCoordIndex[6] = 6;
+	ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+    	Lighting = FALSE;
+
+        AlphaTestEnable = false;
+        AlphaBlendEnable = true;
+        SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+
+        ZEnable = TRUE;
+	ZWriteEnable = TRUE;
+       	CullMode = CCW;
+        Shademode      = Gouraud;
+        FillMode       = Solid;
+	ADDRESSU[0] = Wrap;
+	ADDRESSV[0] = Wrap;
+
+
+   	FogEnable = TRUE;
+
+        VertexShader = compile vs_1_1 alt_VS_1_1();
+        PixelShader  = compile ps_1_1 PS_1_1();
+    }
+}
+
+
+technique T1
+{
+    pass P0
+    {      
+    	Texture[0] = (Tex1);
+    	Texture[1] = (ENVIRONMENT_MAP);
+    	Texture[2] = (ENVIRONMENT_MAP);
+    	Texture[3] = (BumpTex);
+    	Texture[4] = (BumpTex);
+    	Texture[5] = NULL;
+
+	TexCoordIndex[0] = 0;
+	TexCoordIndex[1] = 1;
+	TexCoordIndex[2] = 2;
+	TexCoordIndex[3] = 3;
+	TexCoordIndex[4] = 4;
+	TexCoordIndex[5] = 5;
+	TexCoordIndex[6] = 6;
+	ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+    	Lighting = FALSE;
+
+        AlphaTestEnable = false;
+        AlphaBlendEnable = true;
+        SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+
+        ZEnable = TRUE;
+	ZWriteEnable = TRUE;
+       	CullMode = NONE;
+        Shademode      = Gouraud;
+        FillMode       = Solid;
+	ADDRESSU[0] = Wrap;
+	ADDRESSV[0] = Wrap;
+
+
+   	FogEnable = TRUE;
+
+        VertexShader = compile vs_2_0 alt_VS_2_0();
+        PixelShader  = compile ps_2_0 PS_2_0();
+    }
+}

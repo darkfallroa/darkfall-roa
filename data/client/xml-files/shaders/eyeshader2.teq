@@ -1,0 +1,121 @@
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "environment.frag"
+#include "stdio.frag"
+#include "atmosphere.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+
+#include "texture.frag"
+#include "instancing.frag"
+#include "shadowmap.frag"
+#include "lighting.frag"
+
+
+struct VS_OUTPUT
+{
+    float4  Pos     : POSITION;
+    float2  Tex0    : TEXCOORD0;
+    float3 ViewNormal 		: TEXCOORD1;
+    float3 ViewEyeVec 		: TEXCOORD2;
+	float3 ViewLight		: TEXCOORD3;
+    float   Fog	    : FOG;
+};
+
+
+VS_OUTPUT VS(STD_VS_INSTANCE_INPUT Input)
+{
+   VS_OUTPUT Out = (VS_OUTPUT)0;
+   
+
+    float4x4 WorldView = mul(WORLD_MATRIX, VIEW_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+
+    float4 PView = mul(Input.Pos, WorldView);  // position (view space)
+    float3 NView = normalize(mul(Input.Norm, (float3x3)WorldView)); // normal (view space)
+    float3 LView = normalize(mul(Input.Norm, (float3x3)WorldView)); // light (view space)
+    float3 WorldNorm = normalize(mul(L,(float3x3)WORLD_MATRIX));
+
+
+	
+    Out.Pos  = mul(PView, PROJECTION_MATRIX);             // position (projected)
+
+   	Out.ViewLight = LView;
+	Out.ViewNormal = NView;
+	Out.ViewEyeVec = normalize(PView.xyz);
+
+    Out.Tex0  = Input.Tex;
+    Out.Fog = CalculateFog(Out.Pos.z);   
+    
+    return Out;
+}
+
+
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+	float4 Color = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex0);
+	
+	float ReflectionHint = BaseTex.a;
+
+	float3 Nn = normalize(Input.ViewNormal);
+	float3 Vn = normalize(Input.ViewEyeVec);
+	float3 Ln = normalize(Input.ViewLight);
+	
+	float3 Reflect = reflect(Vn,Nn);
+	
+	float ldn = lerp(1.0f,saturate(dot(Ln,Nn)),EYE_DIFFUSE_CONTRIBUTION);
+	
+	float tempdot = saturate(dot(Ln,Reflect));
+	
+	float Specular = pow(tempdot , EYE_SPECULAR_EXPONENT) * ReflectionHint;
+	
+	float3 DiffuseFactor = BaseTex.xyz * ldn;
+	float3 SpecularFactor = Specular * EYE_SPECULAR_CONTRIBUTION;
+	
+	Color.xyz = DiffuseFactor + SpecularFactor;
+	
+	Color.a = Specular/4;
+	
+	return Color;
+}
+
+
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+    
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+        
+        AlphaTestEnable = false;
+        AlphaBlendEnable = false;
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+    }
+}

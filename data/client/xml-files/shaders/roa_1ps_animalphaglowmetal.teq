@@ -1,0 +1,17 @@
+// shader version with only a normal map
+
+// no shadow, use version 1 shader
+#define SHADER_PS1
+
+#define ALPHA_GLOW
+#define ALPHA_GLOW_NOMETAL
+#define SPEC_ALPHA
+#define ENV_MAP_REFLECT
+
+// no normal map
+#define NO_NMMAP
+
+// bone animation
+#define ANIMATE_BONE
+
+#include "roa_1pshader.teq"

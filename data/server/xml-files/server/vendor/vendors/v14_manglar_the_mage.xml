@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Ork Robe Female"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Manglar the Mage"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Robe Wearing 01"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_mage_ork_basic.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList>
+      <TrainingItem>
+        <SFString Value="train_mage_basic.xml"/>
+      </TrainingItem>
+    </TrainingList>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="v14_mandrakes_for_manglar.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="v14_sulfur_for_manglar.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="v14_resin_for_manglar.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="v14_magic_destruction.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="15"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

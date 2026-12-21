@@ -1,0 +1,170 @@
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Elevator" />
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+<PhysicsInformation>
+<PhysicsObjectType Value="elevator" />
+<WaterTransition>
+<Submerged Value="3.5136917112" />
+<Surface Value="1.7568458556" />
+<Touching Value="-2.6352687834" />
+<Floating Value="2.6352687834" />
+</WaterTransition>
+<ElevatorData>
+      <Points>
+        <Point Index="0">
+          <Position>
+            <SFVector3 X="7509.2915" Y="214.73532" Z="-1737.3136" />
+          </Position>
+          <Rotation>
+            <SFVector3 X="-0.0" Y="1.6715916" Z="0.0" />
+          </Rotation>
+        </Point>
+        <Point Index="1">
+          <Position>
+            <SFVector3 X="7369.979" Y="214.64038" Z="-1724.6484" />
+          </Position>
+          <Rotation>
+            <SFVector3 X="-0.0" Y="1.6682961" Z="0.0" />
+          </Rotation>
+        </Point>
+      </Points>
+      <Looping Value="false" />
+      <MaxSpeed Value="4.0" />
+      <Acceleration Value="1.0" />
+      <PauseTime Value="4.0" />
+    </ElevatorData>
+  </PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0" />
+</MassCenter>
+<VersionInformation Major="1" Minor="0" />
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT" />
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<MultiSet>
+<SFBool Value="FALSE" />
+</MultiSet>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<SFString Value="elevator_ferry_small_01.sfm" />
+<SFBool Value="FALSE" />
+</Normal>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="FALSE" />
+<SFString Value="shaderdefault.xml" />
+</GlobalShader>
+<SubsetShaders>
+<Shader0>
+<SFString Value="roa_1p_shaderpropsckey.xml" />
+<SFInteger Value="1" />
+</Shader0>
+<Shader1>
+<SFString Value="harbour_planks01_roa_1pnm_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader1>
+</SubsetShaders>
+</Normal>
+<TexturesFromModel>
+<SFBool Value="FALSE" />
+</TexturesFromModel>
+<NumberOfSubsets>
+<SFInteger Value="2" />
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="harbour_wood01.dds" />
+</Texture0>
+</Subset0>
+<Subset1>
+<Texture0>
+<SFString Value="harbour_planks01.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="harbour_planks01_normal.dds" />
+</Texture1>
+</Subset1>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-3.763317823" Y="-1.206692696" Z="-3.175373554" />
+</Min>
+<Max>
+<SFVector3 X="2.991943598" Y="2.769277811" Z="3.22513032" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.237150684" Y="0.2453425676" Z="0.1476217359" />
+</Center>
+<Radius>
+<SFFloat Value="4.514359951" />
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.1144298911" Y="0.1656109095" Z="0.140555799" />
+</Center>
+<Radius>
+<SFFloat Value="4.166950226" />
+</Radius>
+</BoundingSphere>
+</Subset0>
+<Subset1>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.2780324221" Y="0.2719032466" Z="0.149975583" />
+</Center>
+<Radius>
+<SFFloat Value="4.55189085" />
+</Radius>
+</BoundingSphere>
+</Subset1>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.09952008724" Y="0.1389391869" Z="0.1231405139" />
+</Center>
+<Radius>
+<SFFloat Value="4.392114639" />
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME" />
+<FileName Value="elevator_ferry_small_01.sfm.static.SFAABBTREECOLLISIONSCHEME.sfc" />
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFSPHERECOLLISIONSCHEME" />
+<FileName Value="elevator_ferry_small_01.sfm.influence.SFSPHERECOLLISIONSCHEME.sfc" />
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+</SFObject>

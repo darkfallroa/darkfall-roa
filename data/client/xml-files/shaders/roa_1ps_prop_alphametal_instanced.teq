@@ -1,0 +1,13 @@
+// #423 prop instancing: the shaderprop_alphametal family (specular in colour alpha, environment
+// reflection), instanced. Same material as roa_1ps_prop_alphametal.teq; the world matrix comes from the
+// per-instance stream (INSTANCE_WORLDMAT, TEXCOORD5..8) instead of the object block. DF_INSTANCING=0
+// aliases this name back to roa_1ps_prop_alphametal.teq (SFRenderShaderResourceManager). Caster:
+// shader_s_standard_instanced.xml (the family-1 instanced caster definition).
+#define SPEC_ALPHA
+#define ENV_MAP_REFLECT
+#define NO_NMMAP
+#define INSTANCED
+#include "instancing.frag"
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+#include "roa_1pshader.teq"

@@ -1,0 +1,187 @@
+<SFObject>
+    <GameInfo>
+        <ResourceType Value="r_Props" />
+    </GameInfo>
+    <OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+    <RenderInformation>
+        <ObjectType>
+            <SFString Value="MESHOBJECT" />
+        </ObjectType>
+        <FileName>
+            <ActiveVersion>
+                <SFString Value="Normal" />
+                <MultiSet>
+                    <SFBool Value="false" />
+                </MultiSet>
+            </ActiveVersion>
+            <Low>
+                <SFBool Value="FALSE" />
+                <SFString Value="template.x" />
+            </Low>
+            <Normal>
+                <SFBool Value="FALSE" />
+                <SFString Value="elevator_ferry_small_01.sfm" />
+            </Normal>
+            <High>
+                <SFBool Value="FALSE" />
+                <SFString Value="template.lx" />
+            </High>
+        </FileName>
+        <Shaders>
+            <ActiveVersion>
+                <SFString Value="Normal" />
+            </ActiveVersion>
+            <Normal>
+                <GlobalShader>
+                    <SFBool Value="TRUE" />
+                    <SFString Value="shaderdefault.xml" />
+                </GlobalShader>
+                <SubsetShaders>
+                    <Shader1>
+                        <SFString Value="DefaultShader.XML" />
+                        <SFInteger Value="1" />
+                    </Shader1>
+                    <Shader2>
+                        <SFString Value="DefaultShader.XML" />
+                        <SFInteger Value="1" />
+                    </Shader2>
+                </SubsetShaders>
+            </Normal>
+            <NumberOfSubsets>
+                <SFInteger Value="2" />
+            </NumberOfSubsets>
+            <DefaultTextures>
+                <Subset0>
+                    <Texture0>
+                        <SFString Value="harbour_wood01.tga" />
+                    </Texture0>
+                </Subset0>
+                <Subset1>
+                    <Texture0>
+                        <SFString Value="harbour_planks01.bmp" />
+                    </Texture0>
+                </Subset1>
+            </DefaultTextures>
+        </Shaders>
+        <VisibilityInformation>
+            <BoundingInformation>
+                <BoundingBox>
+                    <Min>
+                        <SFVector3 X="-3.7633178234" Y="-1.2066926956" Z="-3.1753735542" />
+                    </Min>
+                    <Max>
+                        <SFVector3 X="2.9919435978" Y="2.7692778111" Z="3.2251303196" />
+                    </Max>
+                </BoundingBox>
+                <BoundingSphere>
+                    <Center>
+                        <SFVector3 X=".2371518314" Y=".2453428805" Z=".1476217955" />
+                    </Center>
+                    <Radius>
+                        <SFFloat Value="4.5143609047" />
+                    </Radius>
+                </BoundingSphere>
+                <SubsetInformation>
+                    <Subset0>
+                        <BoundingBox>
+                            <Min>
+                                <SFVector3 X="-3.2658777237" Y="-1.2066926956" Z="-3.1753735542" />
+                            </Min>
+                            <Max>
+                                <SFVector3 X="2.7618150711" Y="2.7692778111" Z="3.2251303196" />
+                            </Max>
+                        </BoundingBox>
+                        <BoundingSphere>
+                            <Center>
+                                <SFVector3 X=".3255501091" Y=".2575854957" Z=".1764205843" />
+                            </Center>
+                            <Radius>
+                                <SFFloat Value="4.3580985069" />
+                            </Radius>
+                        </BoundingSphere>
+                    </Subset0>
+                    <Subset1>
+                        <BoundingBox>
+                            <Min>
+                                <SFVector3 X="-3.7633178234" Y="-1.2066926956" Z="-3.1753735542" />
+                            </Min>
+                            <Max>
+                                <SFVector3 X="2.9919435978" Y="2.7692778111" Z="3.2251303196" />
+                            </Max>
+                        </BoundingBox>
+                        <BoundingSphere>
+                            <Center>
+                                <SFVector3 X=".2371518314" Y=".2453428805" Z=".1476217955" />
+                            </Center>
+                            <Radius>
+                                <SFFloat Value="4.5143609047" />
+                            </Radius>
+                        </BoundingSphere>
+                    </Subset1>
+                </SubsetInformation>
+            </BoundingInformation>
+        </VisibilityInformation>
+    </RenderInformation>
+    <PhysicsInformation>
+        <PhysicsObjectType Value="elevator" />
+        <WaterTransition>
+            <Submerged Value="3.68220863344" />
+            <Surface Value="1.84110431672" />
+            <Touching Value="-2.76165647508" />
+        <Floating Value="2.76165647508" /></WaterTransition>
+        <ElevatorData>
+            <Points>
+                <Point Index="0">
+                    <Position>
+                        <SFVector3 X="-2675.3623" Y="214.7039" Z="-4692.4214" />
+                    </Position>
+                    <Rotation>
+                        <SFVector3 X="0.0" Y="-1.3581859" Z="0.0" />
+                    </Rotation>
+                </Point>
+                <Point Index="1">
+                    <Position>
+                        <SFVector3 X="-2711.2847" Y="215.28166" Z="-4789.7197" />
+                    </Position>
+                    <Rotation>
+                        <SFVector3 X="-0.0" Y="0.0" Z="0.0" />
+                    </Rotation>
+                </Point>
+            </Points>
+            <Looping Value="false" />
+            <MaxSpeed Value="4.0" />
+            <Acceleration Value="1.0" />
+            <PauseTime Value="4.0" />
+        </ElevatorData>
+    </PhysicsInformation>
+    <VersionInformation Major="1" Minor="0" />
+    <MassCenter>
+        <SFVector3 X=".0000000000" Y=".0000000000" Z=".0000000000" />
+    </MassCenter>
+    <CollisionInformation>
+<BoundingInformation>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.09952008724" Y="0.1389391869" Z="0.1231405139" />
+</Center>
+<Radius>
+<SFFloat Value="4.392114639" />
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME" />
+<FileName Value="elevator_ferry_small_01.sfm.static.SFAABBTREECOLLISIONSCHEME.sfc" />
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFSPHERECOLLISIONSCHEME" />
+<FileName Value="elevator_ferry_small_01.sfm.influence.SFSPHERECOLLISIONSCHEME.sfc" />
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+</SFObject>

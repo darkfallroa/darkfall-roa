@@ -1,0 +1,245 @@
+// Issue #283 -- deferred OBJECT dynamic-light pass (standalone fullscreen, screen blend).
+// SELF-CONTAINED light-pool shader compiled ONCE (loaded via roa_objlight.xml). NOT in the
+// material EffectFileList. REQUIRES post-processing/SSAO enabled (source of the G-buffer).
+//
+// Works entirely in VIEW space (camera-invariant): reconstructs the view-space surface position
+// from the projection matrix + the G-buffer linear eye-distance, decodes the view-space normal,
+// transforms each dynamic light (eye-relative world) into view space, accumulates point lighting,
+// and SCREEN-blends it onto the scene buffer: dest + light*(1-dest). This adds strongly on DARK
+// surfaces (so lights are visible at night) but rolls off as the surface brightens, so it neither
+// disappears on dark night buildings (the modulate failure) nor flat-washes lit areas (the additive failure).
+// NOTE: deliberately does NOT use REPFrustumCorners -- SFFrustum's corner directions are computed
+// against a mis-derived eye position, so they rotate wrongly with the camera.
+
+#include "shaderconfig.frag"
+
+texture NormalTexture : REPEffectTexture;
+sampler2D NormalSampler =
+sampler_state
+{
+    Texture = <NormalTexture>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+    MinFilter = Point;
+    MagFilter = Point;
+    BorderColor = 0;
+};
+
+texture ZBufferTexture : REPZBufferTexture;
+sampler2D ZBufferSampler =
+sampler_state
+{
+    Texture = <ZBufferTexture>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+    MinFilter = Point;
+    MagFilter = Point;
+    BorderColor = 0;
+};
+
+const shared float4x4 ViewMatrix       : REPViewMatrix;
+const shared float4x4 ProjectionMatrix : REPProjectionMatrix;
+
+// MAX_DYNAMIC_LIGHTS must match SFShaderPacket::MAX_DYNAMIC_LIGHTS and roa_graphics.frag. The light loop
+// below runs to DynamicLightCount (a real ps_3_0 [loop]), so the array bound costs constant registers only.
+#define MAX_DYNAMIC_LIGHTS 48
+const shared int    DynamicLightCount                    : REEnvDynamicLightCount;
+const shared float4 DynamicLightPos[MAX_DYNAMIC_LIGHTS]   : REEnvDynamicLightPos;   // xyz eye-relative WORLD, w = 1/range
+const shared float4 DynamicLightColor[MAX_DYNAMIC_LIGHTS] : REEnvDynamicLightColor; // rgb already baked
+// #835: on D3D11 the loop also stops at the array size (SM5 has no 255-iteration ceiling like ps_3_0, so a bad count
+// would hang the GPU into a TDR). DF_D3D11 is defined for the engine's SM5 compile only; D3D9 compiles as before.
+#ifdef DF_D3D11
+#define OBJLIGHT_LOOP_BOUND min(DynamicLightCount, MAX_DYNAMIC_LIGHTS)
+#else
+#define OBJLIGHT_LOOP_BOUND DynamicLightCount
+#endif
+
+// ---------------------------------------------------------------------------------------------
+// DEFERRED VEIL MASTER SWITCH.
+//
+// This whole pass was a STAND-IN. It existed only because the forward object shader had
+// DYNAMIC_LIGHTS compiled out (see the HISTORY block in roa_1pshader.teq): objects could not be lit
+// by the real path, so they were filmed by this one instead. That block is now re-enabled, so
+// objects take the same albedo/roughness/specular PBR lighting terrain takes.
+//
+// Leaving this on would not merely double-count the light. It would preserve the exact artifact the
+// change is meant to remove: this pass samples depth and normal but NEVER albedo, so it adds the
+// same light to black leather and white cloth -- a uniform film over the silhouette rather than
+// illumination of a material. That is the "washes the object" half of the field report, and it does
+// not go away just because a correct light is now added underneath it.
+//
+//   1 = pass contributes (previous behaviour)
+//   0 = pass outputs nothing   <-- ACTIVE
+//
+// The pass is still DISPATCHED by the engine (SFEffectRenderTargetManager::renderObjectDynamicLights),
+// so at 0 it still costs one fullscreen quad that writes zeros. Removing that dispatch is a NATIVE
+// change and is deliberately NOT bundled here, so this stays shader-only (no build; the shader cache
+// keys on a recursive source+include hash, so it invalidates itself on relaunch).
+//
+// TO REVERT the whole object-lighting change: set this back to 1 AND re-comment #define
+// DYNAMIC_LIGHTS in roa_1pshader.teq. Both, or objects end up lit twice / not at all.
+#define OBJLIGHT_DEFERRED_VEIL 0
+
+float3 UnpackGbufferNormal(float2 p)
+{
+    float3 n = float3(p.x * 2.0 - 1.0, p.y * 2.0 - 1.0, 0.0);
+    n.z = sqrt(saturate(1.0 - dot(n.xy, n.xy)));
+    return n;
+}
+
+struct VS_INPUT  { float4 Pos : POSITION; float2 Tex : TEXCOORD0; };
+struct VS_OUTPUT { float4 Pos : POSITION; float2 Tex : TEXCOORD0; };
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+    Out.Pos = Input.Pos;
+    Out.Tex = Input.Tex;
+    return Out;
+}
+
+float4 PS(VS_OUTPUT Input) : COLOR0
+{
+    float d = tex2D(ZBufferSampler, Input.Tex).r;
+    bool  isSky = (d <= 0.001);
+    // Sky/unwritten G-buffer = infinitely far: a light in front of the sky is never occluded BY the sky,
+    // so its source glow still shows there. Surface lighting is skipped on sky (no geometry to light).
+    float sceneDist = isSky ? 1e9 : d;
+
+    // view-space ray direction for this pixel (D3D LH: view looks down +Z). Independent of depth.
+    // NDC from texcoord: x in [-1,1], y flipped (texture y is top-down, NDC y is bottom-up).
+    float2 ndc = float2(Input.Tex.x * 2.0 - 1.0, 1.0 - Input.Tex.y * 2.0);
+    float3 viewDir = normalize(float3(ndc.x / ProjectionMatrix._11, ndc.y / ProjectionMatrix._22, 1.0));
+
+    // view-space surface (eye at origin) + its world form; only meaningful on geometry.
+    float3 surfView  = viewDir * d;
+    float3 surfWorld = mul((float3x3)ViewMatrix, surfView); // view -> eye-relative world surface
+    float3 N_world   = (float3)0;
+    if (!isSky)
+    {
+        float3 N = UnpackGbufferNormal(tex2D(NormalSampler, Input.Tex).xy); // view-space normal (xy from G-buffer)
+        if (dot(N, normalize(surfView)) > 0.0)                              // orient reconstructed z toward the eye
+            N.z = -N.z;
+        N_world = mul((float3x3)ViewMatrix, N);
+    }
+
+    // --- #283 source-glow tunables (the light itself, visible as a corona) ---
+    const float GLOW_RADIUS_FRAC = 0.60;  // glow-sphere radius as a fraction of the light's range
+    const float GLOW_MIN_RADIUS  = 1.50;  // ...but never smaller than this (world units) so short-range torches still glow
+    const float GLOW_INTENSITY   = 0.60;  // peak glow brightness (user tune: 1.00->0.60, object corona too intense)
+    const float GLOW_WHITE       = 0.40;  // how far the centre lightens toward white (0 = pure warm flame colour)
+    // Global light-footprint scale: shrinks the WHOLE lit sphere -- surface illumination AND glow together --
+    // without touching the per-light range in the level data. <1 = smaller overall light. (#283 dynamic lights
+    // read a bit too large.)
+    const float LIGHT_RANGE_SCALE = 0.80;
+    // #283: spell/effect lights are tuned SEPARATELY from static-world (torch/hearth) lights. The native packs a
+    // flag into DynamicLightColor[i].a (1 = static torch, 0 = spell). Spells get an x8 range in native so they read
+    // too big + overly bright -- these pull them back on their own. (Builds without the flag send a=1 for every
+    // light, so all lights fall through to the torch values -> no behaviour change until the native flag ships.)
+    const float SPELL_RANGE_SCALE = 0.20;  // spell footprint scale (torches use LIGHT_RANGE_SCALE)
+    const float SPELL_LIGHT_MULT  = 0.30;  // spell surface brightness multiplier (torches = 1.0)
+    const float SPELL_GLOW_MULT   = 0.35;  // spell glow-corona brightness (torches use GLOW_INTENSITY)
+
+    float3 lit      = 0.0;   // surface light (screen-blended below)
+    float3 glow     = 0.0;   // source corona (additive on top)
+    float  coreness = 0.0;   // strongest single-light atten*N.L -> drives the surface hot-core whitening
+
+    [loop] for (int i = 0; i < OBJLIGHT_LOOP_BOUND; ++i)
+    {
+        float3 Lw        = DynamicLightPos[i].xyz;   // eye-relative WORLD position
+        // #283 spell/torch split: native packs 1 = static torch, 0 = spell into DynamicLightColor.a.
+        float  isStatic  = DynamicLightColor[i].a;
+        float  rangeScl  = lerp(SPELL_RANGE_SCALE, LIGHT_RANGE_SCALE, isStatic);  // spells shrink harder
+        float  lightMult = lerp(SPELL_LIGHT_MULT,  1.0,             isStatic);  // spells dimmer on surfaces
+        float  glowMult  = lerp(SPELL_GLOW_MULT,   GLOW_INTENSITY,  isStatic);  // spells dimmer corona
+        float  invRange  = DynamicLightPos[i].w / rangeScl;  // 1/range, per-light footprint scale (surface + glow)
+
+        // --- SOURCE GLOW: a 3D glow sphere around the light, drawn where the view ray passes near it.
+        //     Shown against sky, HARD-occluded by any nearer scene geometry (t > sceneDist) so it never
+        //     bleeds through walls. ---
+        float3 Lview = mul(Lw, (float3x3)ViewMatrix);   // world -> view (eye at origin)
+        float  t = dot(Lview, viewDir);                 // light's depth along this pixel's ray
+        if (t > 0.0 && t <= sceneDist)                  // in front of camera AND not behind scene geometry
+        {
+            float perp   = length(Lview - t * viewDir);            // 3D distance from light to the ray
+            float radius = max(GLOW_RADIUS_FRAC / max(invRange, 1e-4), GLOW_MIN_RADIUS); // range-scaled, floored
+            float g = saturate(1.0 - perp / radius);
+            g = g * g;                                              // soft, wide halo (g^3 was too tight/pointy)
+            float3 lc   = DynamicLightColor[i].rgb;
+            float3 hue  = lc / max(max(max(lc.r, lc.g), lc.b), 1e-4);                 // normalized colour (drop baked boost)
+            float3 gcol = lerp(hue, float3(1.0, 1.0, 1.0), saturate(g * GLOW_WHITE)); // warm rim -> white centre
+            glow += gcol * (g * glowMult);
+        }
+
+        // --- SURFACE LIGHTING (geometry only) ---
+        if (!isSky)
+        {
+            float3 dWorld = Lw - surfWorld;
+            float  d2 = dot(dWorld, dWorld);
+            float  invLen = rsqrt(max(d2, 1e-8));
+            float  distLight = d2 * invLen;
+            float  atten = saturate(1.0 - distLight * invRange);
+            atten = atten * atten;
+            float  ndl = saturate(dot(N_world, dWorld) * invLen);
+            float  an  = atten * ndl;
+            lit += DynamicLightColor[i].rgb * (an * lightMult);
+            coreness = max(coreness, an);
+        }
+    }
+
+    // --- surface hot-core desaturation (geometry only): luminance Reinhard cap, then bleach chroma toward the
+    //     brightest channel where coreness is high, so the centre reads white-hot and the falloff stays warm. ---
+    if (!isSky)
+    {
+        float Lum = dot(lit, float3(0.299, 0.587, 0.114));
+        lit *= 1.0 / (1.0 + Lum);
+        const float DL_BLEACH_KNEE  = 0.55;  // coreness (0..1) where whitening begins
+        const float DL_BLEACH_SLOPE = 2.5;   // sharpness of the core -> white transition
+        const float DL_BLEACH_MAX   = 0.60;  // 1.0 = pure white core; <1 keeps a faint warm tint
+        float maxC   = max(lit.r, max(lit.g, lit.b));
+        float bleach = saturate((coreness - DL_BLEACH_KNEE) * DL_BLEACH_SLOPE);
+        lit = lerp(lit, maxC.xxx, bleach * DL_BLEACH_MAX);
+    }
+
+    // Hue-preserving (luminance) Reinhard BEFORE the blend. The dynamic-light colour carries a ~3x boost baked
+    // in for the terrain PBR path, far too hot for this simple object pass. Tonemapping each channel separately
+    // (lit/(1+lit)) caps the wash but DESATURATES a hot light toward yellow (red and green both clamp), so
+    // objects read yellower than the terrain/legacy light pass. Instead scale ALL channels by one Reinhard
+    // factor on LUMINANCE -> brightness is still capped (no wash) but the warm orange hue is preserved and
+    // matches the terrain.
+    float Lum = dot(lit, float3(0.299, 0.587, 0.114));
+    // Stronger Reinhard (1.5x) so hot cores cap sooner -- at 1.0 a bright light saturated every material
+    // toward the same flat warm value ("clay"). Paired with the lower strength below.
+    lit *= 1.0 / (1.0 + 1.5 * Lum);
+    // Screen-blend strength: src = lit*OBJ_LIGHT_STRENGTH, blended as dest + src*(1-dest). Tunable.
+    // 0.55 flat-washed object materials near lights (clay look) -- 0.35 keeps the surface's own shading dominant.
+    const float OBJ_LIGHT_STRENGTH = 0.35;
+    // #283 companion: the source corona is now drawn by the FORWARD glow-sprite pass (roa_lightglow.teq), so it
+    // reads consistently across terrain, objects, sky AND water. This deferred pass keeps ONLY surface illumination
+    // (lighting object/terrain faces) -- the `glow` term above is left computed but no longer added here, so lights
+    // no longer double up (deferred corona + forward sprite) on solid geometry. To restore the old object-anchored
+    // corona, add `+ glow` back and clear this shader's cache.
+    return float4(lit * (OBJ_LIGHT_STRENGTH * OBJLIGHT_DEFERRED_VEIL), 0.0);
+}
+
+technique T0
+{
+    pass P0
+    {
+        ZEnable          = false;
+        ZWriteEnable     = false;
+        CullMode         = CCW;
+        Lighting         = false;
+        FogEnable        = false;
+        AlphaTestEnable  = false;
+        AlphaBlendEnable = true;
+        // Screen: result = src*INVDESTCOLOR + dest*ONE = dest + src*(1-dest). Adds strongly where the
+        // surface is dark (lights show at night) and rolls off as it brightens (no flat additive wash).
+        SrcBlend         = INVDESTCOLOR;
+        DestBlend        = ONE;
+        ColorWriteEnable = RED | GREEN | BLUE;
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+    }
+}
+// cache-buster: sky-occlusion enclosure test (snowocclusion.frag) 2026-08-22

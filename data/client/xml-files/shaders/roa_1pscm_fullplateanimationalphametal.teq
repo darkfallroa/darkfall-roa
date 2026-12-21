@@ -1,0 +1,15 @@
+
+
+// armor tinting with color mask
+#define TINTCOLOR
+#define TINTCOLOR_V2
+
+#define ANIMATE_BONE
+
+#define SMOOTH_RANGE float2(0.4, 0.8)
+#define METAL_RANGE float2(0.8, 1)
+// dark-dye fix: route through the FULLPLATE_DYE path so dark dyes render (Alfar-only teq: arm + foot)
+#define FULLPLATE_DYE
+#define ALFAR_DYE
+
+#include "roa_1ps_prop_alphametal.teq"

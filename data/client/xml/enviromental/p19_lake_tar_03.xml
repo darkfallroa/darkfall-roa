@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Tar"/>
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK"/>
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT"/>
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<SFString Value="Normal"/>
+<MultiSet>
+<SFBool Value="false"/>
+</MultiSet>
+</ActiveVersion>
+<Low>
+<SFBool Value="FALSE"/>
+<SFString Value="template.x"/>
+</Low>
+<Normal>
+<SFBool Value="FALSE"/>
+<SFString Value="p19_lake_tar_03.sfm"/>
+</Normal>
+<High>
+<SFBool Value="FALSE"/>
+<SFString Value="template.lx"/>
+</High>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal"/>
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="TRUE"/>
+<SFString Value="shadertar.xml"/>
+</GlobalShader>
+<SubsetShaders>
+<Shader1>
+<SFString Value="DefaultShader.XML"/>
+<SFInteger Value="1"/>
+</Shader1>
+<Shader2>
+<SFString Value="DefaultShader.XML"/>
+<SFInteger Value="1"/>
+</Shader2>
+</SubsetShaders>
+</Normal>
+<NumberOfSubsets>
+<SFInteger Value="1"/>
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="WATER_tar.bmp"/>
+</Texture0>
+</Subset0>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-91.07041168" Y="270.5961914" Z="-43.88581467"/>
+</Min>
+<Max>
+<SFVector3 X="190.1713409" Y="271.045166" Z="160.9141693"/>
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="53.2032547" Y="271.0252686" Z="36.55350876"/>
+</Center>
+<Radius>
+<SFFloat Value="160.9875183"/>
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="53.2032547" Y="271.0252686" Z="36.55350876"/>
+</Center>
+<Radius>
+<SFFloat Value="160.9875183"/>
+</Radius>
+</BoundingSphere>
+</Subset0>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<PhysicsInformation>
+<PhysicsObjectType Value="Liquid"/>
+<WaterTransition>
+<Submerged Value="131.99470216"/>
+<Surface Value="65.99735108"/>
+<Touching Value="-98.99602662"/>
+<Floating Value="98.99602662"/>
+    </WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0"/>
+</MassCenter>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingSphere>
+<Center>
+<SFVector3 X="56.2954216" Y="271.0256042" Z="39.1955719"/>
+</Center>
+<Radius>
+<SFFloat Value="164.9933777"/>
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME"/>
+<FileName Value="p19_lake_tar_03.sfm.static.SFAABBTREECOLLISIONSCHEME.sfc"/>
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME"/>
+<FileName Value="dummy.sfc"/>
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME"/>
+<FileName Value="dummy.sfc"/>
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME"/>
+<FileName Value="q20_lake_tar_03.static.sfaabbtreecollisionscheme.sfc"/>
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME"/>
+<FileName Value="dummy.sfc"/>
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME"/>
+<FileName Value="dummy.sfc"/>
+</AnimatedInfluenceScheme>
+<VersionInformation Major="1" Minor="0"/>
+</SFObject>

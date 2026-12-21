@@ -1,0 +1,186 @@
+<XML>
+    <VersionInformation Incremental="0" Major="0" Minor="3"/>
+
+    <!-- 1 -->
+    <!-- ~24 -->
+	<SFRecipe Difficulty="0.05" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_module ship">
+        <SFIngredient FractionLoss="0.0" Quantity="250" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="1.0" Quantity="75" ResourceName="r_wood"/>
+        <SFIngredient FractionLoss="1.0" Quantity="30" ResourceName="r_iron ingot"/>
+        <SFIngredient FractionLoss="1.0" Quantity="30" ResourceName="r_sailcloth"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="1.0"
+            SkillName="s_shipbuilding" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+    <!-- ~24 -->
+	<SFRecipe Difficulty="0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine raft_01">
+        <SFIngredient FractionLoss="0.01" Quantity="1" ResourceName="r_module ship"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="1.0"
+            SkillName="s_shipbuilding" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+    <!-- launch ~14 -->
+	<SFRecipe Difficulty="0.03" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_Figurine Small Ship_01">
+        <SFIngredient FractionLoss="0.2" Quantity="10" ResourceName="r_module ship"/>
+        <SFRequiredSkill InheritancePortion="7.0" SkillLevel="25.0"
+            SkillName="s_shipbuilding" UseInCraftingCheck="true"/>
+    </SFRecipe>	
+    
+    <!-- 25 -->
+    <!-- ship strongbox ~105 -->
+	<SFRecipe ResourceName="r_deployable ship strongbox item" Quantity="1" Difficulty="0.0" 
+		DurationMultiplier="1.0" RequiredResourceName="r_living creatures">
+		<SFIngredient ResourceName="r_gold" Quantity="125" FractionLoss="0.0" />
+		<SFIngredient ResourceName="r_module building" Quantity="1" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_shipbuilding" SkillLevel="25.0" 
+			InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+
+    <!-- ~6 -->
+	<SFRecipe Difficulty="0.04" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine ship_01">
+        <SFIngredient FractionLoss="0.2" Quantity="15" ResourceName="r_module ship"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_astrolabe"/>
+        <SFRequiredSkill InheritancePortion="8.0" SkillLevel="25.0"
+            SkillName="s_shipbuilding" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+    <!-- sloop ~12 -->
+	<SFRecipe Difficulty="0.02" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine ship_02">
+        <SFIngredient FractionLoss="0.2" Quantity="20" ResourceName="r_module ship"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_astrolabe"/>
+        <SFRequiredSkill InheritancePortion="11.0" SkillLevel="50.0"
+            SkillName="s_shipbuilding" UseInCraftingCheck="true"/>
+    </SFRecipe>	
+
+    <!-- 50 -->
+    <!-- composite raft ~25 -->
+	<SFRecipe Difficulty="0.01" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine ship_06">
+        <SFIngredient FractionLoss="0.2" Quantity="25" ResourceName="r_module ship"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_astrolabe"/>
+        <SFRequiredSkill InheritancePortion="16.0" SkillLevel="75.0"
+            SkillName="s_shipbuilding" UseInCraftingCheck="true"/>
+    </SFRecipe>		
+	
+    <!-- large raft ~25 -->
+	<SFRecipe Difficulty="0.0" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine ship_07">
+        <SFIngredient FractionLoss="0.2" Quantity="25" ResourceName="r_module ship"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_astrolabe"/>
+        <SFRequiredSkill InheritancePortion="27.0" SkillLevel="75.0"
+            SkillName="s_shipbuilding" UseInCraftingCheck="true"/>
+    </SFRecipe>	
+    
+    <SFRecipe Difficulty="0.1" DurationMultiplier="0.5" Quantity="10"
+	    RequiredResourceName="r_living creatures" ResourceName="r_shock charge">
+		<SFIngredient ResourceName="r_gold" Quantity="250" FractionLoss="0.0" />
+	    <SFIngredient FractionLoss="10.0"  Quantity="5" ResourceName="r_iron ingot"/>
+	    <SFIngredient FractionLoss="1.0" Quantity="25" ResourceName="r_black powder"/>
+	    <SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+	        SkillName="s_shipbuilding" UseInCraftingCheck="true"/>
+	</SFRecipe>
+
+    <!-- ship fishing box ~620 -->
+	<SFRecipe ResourceName="r_Deployable Ship FishBox Item" Quantity="1" Difficulty="0.01" 
+		DurationMultiplier="0.5" RequiredResourceName="r_living creatures">
+		<SFIngredient ResourceName="r_gold" Quantity="250" FractionLoss="0.0" />
+		<SFIngredient ResourceName="r_module building" Quantity="1" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_shipbuilding" SkillLevel="50.0" 
+			InheritancePortion="0.45" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+
+    <!-- ~120 -->
+	<SFRecipe ResourceName="r_deployable depth charger item" Quantity="1" Difficulty="0.01" 
+		DurationMultiplier="0.5" RequiredResourceName="r_living creatures">
+		<SFIngredient ResourceName="r_gold" Quantity="700" FractionLoss="0.0" />
+		<SFIngredient ResourceName="r_module building" Quantity="5" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_shipbuilding" SkillLevel="50.0" 
+			InheritancePortion="2.5" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+    
+    <!-- 75 ~450 -->
+	<SFRecipe ResourceName="r_deployable ship clan strongbox item" Quantity="1" Difficulty="0.0" 
+		DurationMultiplier="1.0" RequiredResourceName="r_living creatures">
+		<SFIngredient ResourceName="r_gold" Quantity="550" FractionLoss="0.0" />
+		<SFIngredient ResourceName="r_module building" Quantity="5" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_shipbuilding" SkillLevel="75.0" 
+			InheritancePortion="1.25" UseInCraftingCheck="TRUE" />
+	</SFRecipe>	
+    
+    <!-- reed boat ~30 -->
+	<SFRecipe Difficulty="0.0" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine ship_05">
+        <SFIngredient FractionLoss="0.2" Quantity="20" ResourceName="r_module ship"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_astrolabe"/>
+        <SFRequiredSkill InheritancePortion="30.0" SkillLevel="100.0"
+            SkillName="s_shipbuilding" UseInCraftingCheck="true"/>
+    </SFRecipe>	
+    
+    <!-- 100 -->
+	<SFRecipe Difficulty="0.0" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine ship_04">
+        <SFIngredient FractionLoss="0.2" Quantity="30" ResourceName="r_module ship"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_astrolabe"/>
+        <SFRequiredSkill InheritancePortion="10.0" SkillLevel="100.0"
+            SkillName="s_shipbuilding" UseInCraftingCheck="true"/>
+    </SFRecipe>		
+    
+    <!-- Mastery -->
+    <!-- schooner -->
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine ship_03">
+        <SFIngredient FractionLoss="0.2" Quantity="35" ResourceName="r_module ship"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_astrolabe mariners"/>
+        <SFRequiredSkill InheritancePortion="5.0" SkillLevel="1.0"
+            SkillName="s_shipbuilding mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>	
+    <!-- 25 junk -->
+    <SFRecipe Difficulty="-0.02" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_Figurine Medium Ship_01">
+        <SFIngredient FractionLoss="0.2" Quantity="50" ResourceName="r_module ship"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_astrolabe mariners"/>
+        <SFRequiredSkill InheritancePortion="15.0" SkillLevel="25.0"
+            SkillName="s_shipbuilding mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    <!-- 50 barque -->
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_Figurine Warship_01">
+        <SFIngredient FractionLoss="0.2" Quantity="75" ResourceName="r_module ship"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_astrolabe"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_astrolabe mariners"/>
+        <SFRequiredSkill InheritancePortion="25.0" SkillLevel="50.0"
+            SkillName="s_shipbuilding mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>		
+    <!-- 75 SOTL -->
+	<SFRecipe Difficulty="-0.04" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_Figurine Warship_02">
+        <SFIngredient FractionLoss="0.2" Quantity="250" ResourceName="r_module ship"/>
+        <SFIngredient FractionLoss="0.0" Quantity="2" ResourceName="r_astrolabe"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_astrolabe mariners"/>
+        <SFRequiredSkill InheritancePortion="30.0" SkillLevel="75.0"
+            SkillName="s_shipbuilding mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>	
+    <!-- 100 frigate-->
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_Figurine Warship_03">
+        <SFIngredient FractionLoss="0.2" Quantity="325" ResourceName="r_module ship"/>
+        <SFIngredient FractionLoss="0.0" Quantity="2" ResourceName="r_astrolabe"/>
+        <SFIngredient FractionLoss="0.0" Quantity="2" ResourceName="r_astrolabe mariners"/>
+        <SFRequiredSkill InheritancePortion="25.0" SkillLevel="75.0"
+            SkillName="s_shipbuilding mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>	
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="2.5" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_Figurine Warship_04">
+        <SFIngredient FractionLoss="0.2" Quantity="750" ResourceName="r_module ship"/>
+        <SFIngredient FractionLoss="0.0" Quantity="2" ResourceName="r_astrolabe"/>
+        <SFIngredient FractionLoss="0.0" Quantity="3" ResourceName="r_astrolabe mariners"/>
+        <SFRequiredSkill InheritancePortion="25.0" SkillLevel="100.0"
+            SkillName="s_shipbuilding mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+</XML>

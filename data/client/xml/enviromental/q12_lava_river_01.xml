@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFObject>
+    <GameInfo>
+        <ResourceType Value="r_Lava"/>
+    </GameInfo>
+    <OtherInformation Preprocessed="FALSE" Result="SF_OK"/>
+    <RenderInformation>
+        <ObjectType>
+            <SFString Value="MESHOBJECT"/>
+        </ObjectType>
+        <FileName>
+            <ActiveVersion>
+                <SFString Value="Normal"/>
+                <MultiSet>
+                    <SFBool Value="false"/>
+                </MultiSet>
+            </ActiveVersion>
+            <Low>
+                <SFBool Value="FALSE"/>
+                <SFString Value="template.x"/>
+            </Low>
+            <Normal>
+                <SFBool Value="FALSE"/>
+                <SFString Value="q12_lava_river_01.sfm"/>
+            </Normal>
+            <High>
+                <SFBool Value="FALSE"/>
+                <SFString Value="template.lx"/>
+            </High>
+        </FileName>
+        <Shaders>
+            <ActiveVersion>
+                <SFString Value="Normal"/>
+            </ActiveVersion>
+            <Normal>
+                <GlobalShader>
+                    <SFBool Value="TRUE"/>
+                    <SFString Value="shaderlava_soft.xml"/>
+                </GlobalShader>
+                <SubsetShaders>
+                    <Shader1>
+                        <SFString Value="DefaultShader.XML"/>
+                        <SFInteger Value="1"/>
+                    </Shader1>
+                    <Shader2>
+                        <SFString Value="DefaultShader.XML"/>
+                        <SFInteger Value="1"/>
+                    </Shader2>
+                </SubsetShaders>
+            </Normal>
+            <NumberOfSubsets>
+                <SFInteger Value="1"/>
+            </NumberOfSubsets>
+            <DefaultTextures>
+                <Subset0>
+                    <Texture0>
+                        <SFString Value="lava_02.bmp"/>
+                    </Texture0>
+                </Subset0>
+            </DefaultTextures>
+        </Shaders>
+        <VisibilityInformation>
+            <BoundingInformation>
+                <BoundingBox>
+                    <Min>
+                        <SFVector3 X="-175.573" Y="15.259" Z="-32.7735"/>
+                    </Min>
+                    <Max>
+                        <SFVector3 X="287.332" Y="478.164" Z="430.132"/>
+                    </Max>
+                </BoundingBox>
+                <BoundingSphere>
+                    <Center>
+                        <SFVector3 X="55.8795" Y="246.712" Z="198.679"/>
+                    </Center>
+                    <Radius>
+                        <SFFloat Value="231.453"/>
+                    </Radius>
+                </BoundingSphere>
+                <SubsetInformation>
+                    <Subset0>
+                        <BoundingSphere>
+                            <Center>
+                                <SFVector3 X="55.87950897" Y="246.7116089" Z="198.6790924"/>
+                            </Center>
+                            <Radius>
+                                <SFFloat Value="231.4525604"/>
+                            </Radius>
+                        </BoundingSphere>
+                    </Subset0>
+                </SubsetInformation>
+            </BoundingInformation>
+        </VisibilityInformation>
+    </RenderInformation>
+    <PhysicsInformation>
+        <PhysicsObjectType Value="Liquid"/>
+        <WaterTransition>
+            <Submerged Value="2"/>
+            <Floating Value="1.5"/>
+            <Surface Value="1"/>
+            <Touching Value="0.1"/>
+        </WaterTransition>
+    </PhysicsInformation>
+    <MassCenter>
+        <SFVector3 X="0" Y="0" Z="0"/>
+    </MassCenter>
+    <CollisionInformation>
+        <BoundingInformation>
+            <BoundingSphere>
+                <Center>
+                    <SFVector3 X="57.8295" Y="245.438" Z="200.027"/>
+                </Center>
+                <Radius>
+                    <SFFloat Value="234.118"/>
+                </Radius>
+            </BoundingSphere>
+        </BoundingInformation>
+        <CollisionModelInformation>
+            <StaticScheme>
+                <Type Value="SFAABBTREECOLLISIONSCHEME"/>
+                <FileName Value="q12_lava_river_01.static.sfaabbtreecollisionscheme.sfc"/>
+            </StaticScheme>
+            <DynamicScheme>
+                <Type Value="SFDUMMYCOLLISIONSCHEME"/>
+                <FileName Value="dummy.sfc"/>
+            </DynamicScheme>
+            <AnimatedInfluenceScheme>
+                <Type Value="SFDUMMYCOLLISIONSCHEME"/>
+                <FileName Value="dummy.sfc"/>
+            </AnimatedInfluenceScheme>
+        </CollisionModelInformation>
+    </CollisionInformation>
+    <VersionInformation Major="1" Minor="0"/>
+</SFObject>

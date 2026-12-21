@@ -1,0 +1,697 @@
+<XML>
+	<VersionInformation Major="0" Minor="1" Incremental="0" />
+<!--
+###############################################################################
+#####                           EFFECT MAPPINGS                           #####
+###############################################################################
+-->
+<!--
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Acid Damage" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 failed %2's acid test" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 dissolved %1 in acid" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 ruined %1's good looks" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was corroded into nothing by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was melted away by %2" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Arcane Damage" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 was no match for %2's wizardry" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2's spells were %1's undoing" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2's magic proved too strong for %1" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 blasted %1 into oblivion" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 used his eldritch power to vanquish %1" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 got a taste of %2's arcane abilities" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Bleeding Damage" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1's lost his life to wounds inflicted by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 drained %1 of blood" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 succumbed to %2's deep cuts" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1's blood was leeched by %2" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Bludgeoning Damage" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%2 gave %1 a sound thrashing" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was clubbed to death by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was pummelled into submission by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 administered a fatal beating to %1" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 kept hitting until %1 stopped moving" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 killed %1 with a crushing blow" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Cold Damage" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%2 rained down frozen death upon %1" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was cooled down permanently by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 put %1 on ice" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 served %1 in a cone" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was frozen solid by %2" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Decapitate" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%2 chopped %1's head clean off!" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was decapitated by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 cut %1's head off!" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1's head fell at %2's feet" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 collected %1's head" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Fire Damage" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%2 put %1 to the torch" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 burned %1 to a cinder!" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was cleansed in %2's flames" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 couldn't escape %2's fiery wrath" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 taught %1 not to play with fire" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 gave %1 a taste of purgatory" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was roasted by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was incinerated by %2" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Health Penalty" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%2 drained the life out of %1" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1's health was drained away by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 stole the last remnants of %1's vitality" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 drained %1 until only a limp husk remained" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Holy Damage" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%2 exacted divine retribution on %1" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 smote down %1 with holy magic" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 slew %1 while invoking the gods" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 sent %1 back whence he came" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was banished by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 performed an exorcism on %1" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Impact Damage" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%2 turned %1 into a fine red mist" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 scattered %1 to the far corners of the world" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 died messily at the hands of %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 sent %1 home in very small bags!" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was blasted into orbit by %2" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Lightning Damage" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 was struck down by %2's lightning" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was tried and fried by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 gave %1 a fatal dose of electricity" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 shocked %1 to death" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Piercing Damage" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%2 made shish kebab out of %1" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was skewered by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 pierced %1's heart" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was thoroughly perforated by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was fatally stabbed by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was impaled by %2" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Poison" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 was overcome by %2's posion" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2's venom proved too potent for %1" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 poisoned %1 to death" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 died with %2's poison in his veins" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 tasted %2's fatal sting" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Slashing Damage" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 was dismembered by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 cut %1 down to size" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was chopped down by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 sliced and diced until %1 was dead" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 mowed %1 down like a blade of grass" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 fell before %2's onslaught" />
+		</SFChatMessage>
+	</SFEffectMapping>
+	<SFEffectMapping>
+		<SFEffectName>
+			<SFString Value="Unholy Damage" />
+		</SFEffectName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%2 unleashed unspeakable horrors on %1" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 succumbed to the dark powers of %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 slew %1 using vile and reprehensible magics" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 was laid low by %2's foul sorcery" />
+		</SFChatMessage>
+	</SFEffectMapping>
+-->
+<!--
+###############################################################################
+#####                            EVENT MAPPINGS                           #####
+###############################################################################
+
+## Set the ChatMessage to an empty string in order to not display anything to the client
+
+-->
+<!--
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_PLAYER_DIED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 doesn't feel so good" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1's work here is done" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 embarks on a beautiful adventure" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 goes gently into that good night" />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_PLAYER_GANKED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 was finished off by %2" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 delivered the coup de grace to %1" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 gave no quarter to %1" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 looked into his heart, but found no mercy for %1" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 got to %1 before the healers did" />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_PLAYER_REVIVED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="2" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 brought %2 back from the threshold of death" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 was given the gift of life by %1" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%1 guided %2 back to the land of the living" />
+		</SFChatMessage>
+		<SFChatMessage>
+			<SFString Value="%2 lives to fight another day, thanks to %1's intervention" />
+		</SFChatMessage>
+	</SFEventMapping>
+-->
+<!--
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_CRAFTING_ERROR" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Crafting error: %1" />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_USE_ERROR" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Use error: %1" />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_VENDOR_ERROR" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Vendor error: %1" />
+		</SFChatMessage>
+	</SFEventMapping>
+-->
+<!--
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_CLIENT_CONNECT" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 connected" />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_CLIENT_DISCONNECT" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 disconnected" />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_CHARACTER_BOOSTED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="3" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 received %2 points of boost by %3." />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_CHARACTER_DRAINED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="3" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 was drained for %2 points by %3." />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_CHARACTER_DAMAGED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="3" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 has received %2 points of damage by %3." />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_CHARACTER_HEALED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="3" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="%1 has received %2 points of %3." />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_MODIFIER_ADDED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Modifier added: %1" />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_MODIFIER_REMOVED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Modifier removed: %1" />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_QUEST_MESSAGE" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Quest: %1" />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_PARTY_MESSAGE" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Part: %1" />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_NICK_NOT_FOUND" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Could not find any '%1'" />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_NO_PARTY" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="0" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="You are not a member of any party." />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_NO_CLAN" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="0" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="You are not a member of any clan." />
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_INVENTORY_ITEM_ATTACHED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Inventory item attached: %1" /> 
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_INVENTORY_ITEM_DETACHED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Inventory item detached: %1" /> 
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_INVENTORY_ITEM_ADDED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Inventory item added: %1" /> 
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_INVENTORY_ITEM_REMOVED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Inventory item removed: %1" /> 
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_INVENTORY_ITEM_SHEATHED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Inventory item sheathed: %1" /> 
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_INVENTORY_ITEM_UNSHEATHED" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="Inventory item unsheathed: %1" /> 
+		</SFChatMessage>
+	</SFEventMapping>
+	<SFEventMapping>
+		<SFChatEventName>
+			<SFString Value="NOTIFICATION_QUEST_INFO" />
+		</SFChatEventName>
+		<SFParameterCount>
+			<SFInteger Value="1" />
+		</SFParameterCount>
+		<SFChatMessage>
+			<SFString Value="QuestInfo: %1" />
+		</SFChatMessage>
+	</SFEventMapping>
+-->
+</XML>

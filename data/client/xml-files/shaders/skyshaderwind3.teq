@@ -1,0 +1,910 @@
+#include "shaderconfig.frag"
+#include "light_constants.frag"
+#include "camera.frag"
+#include "stdio.frag"
+#include "ssao.frag"
+#include "wind.frag"
+#include "clouds.frag"
+#include "time.frag"
+#include "matrix.frag"
+#include "atmosphere.frag"
+#include "planets.frag"
+#include "environment.frag"
+#include "storm.frag"
+#include "objectmatrix.frag"
+#include "fog.frag"
+
+texture Cloud0 : REPTexture0;
+texture Cloud1 : REPTexture1;
+
+// Wind travel so far, integrated by the engine (SFGlobalWind::animate): xy = distance along world X/Z,
+// w = 1 once the engine sets it. The initializer's w = 0 is how an older engine that does not know this
+// semantic shows up -- SkyVertexShader then keeps the old TOTAL_TIME * WIND_SPEED form.
+float4 SkyWindScroll : REEnvWindScroll = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+
+#define ADDITIONAL_ADD 0.1
+#define POS_NORM_MULT 4
+#define SKY_SPEED_MULT 0.1f
+
+// #315 r23 CONSOLIDATION: r17 (SKY_FADE_K) and r20 (SKY_EDGECUT_K) were two SEPARATE exponential
+// fades multiplying together in the cloud path, plus a THIRD independently-tuned one (MELT_FADE_K)
+// in the background melt. The r22 false-colour diagnostic (R=fogOut, G=edgeCvg) proved the visible
+// arc sat exactly where fogOut and edgeCvg's product collapsed to black -- stacked multiplicative
+// exponentials compound into a sharp effective knee (~K6.5 * ~K18 multiplying out to an effective
+// K~24 in the overlap zone) even though neither curve has a knee on its own. Fix: exactly ONE
+// exponential aerial factor for the whole low sky, computed once and shared identically by cloud
+// colour, cloud alpha, AND the background melt (see `aerial`, declared once near the top of
+// SkyPixelShader) -- SKY_FADE_K, SKY_EDGECUT_K, and MELT_FADE_K are all deleted.
+// #315 r28/r29 NOTE (superseded -- see r30 below): r28's elevation-correction theory (dropping
+// WorldMatrix's translation) turned out to be a no-op (the dome's rotation/scale is identity,
+// confirmed by offline mesh+transform dissection -- skydome_dissection.md), and r29's attempted
+// fix (re-adding the translation) was WORSE -- the dome's translation is a constant (0,1000,0)
+// eye-rebased offset, 278x the mesh radius, which collapsed the whole sky to one colour. Both are
+// reverted; V.y was never distorted (V.y == sin(true elevation) exactly, proven by the
+// dissection) -- r28's `OUT.DomeDir = mul(float4(IN.Position,1),(float3x3)WorldMatrix)` line
+// itself was correct all along and is KEPT. The real cause was three derivative discontinuities
+// stacked at/near V.y=0 in the response CURVES, not the elevation input -- see r30 below.
+// #315 r30: SKY_HORIZON_SOFT sets the smooth-max blending width for `sElev` (below), which
+// replaces every hard V.y hinge (max(V.y+eps,0), saturate(V.y) feeding a fractional pow, the
+// plane-projection clamp) with one C-infinity curve, so no derivative discontinuity exists
+// anywhere near the true horizon for the eye to find. 0.004 blends over roughly +-3.6 degrees.
+#ifndef SKY_HORIZON_SOFT
+#define SKY_HORIZON_SOFT 0.004
+#endif
+#ifndef SKY_AERIAL_K
+#define SKY_AERIAL_K 9.0
+#endif
+// #315 r21: how far night clouds converge toward the dark sky gradient (silhouette darkening) --
+// see nightF/skyGradColour in the cloud path of SkyPixelShader. 0 = no darkening, 1 = fully
+// replaced by the sky gradient colour (before the moonlit silver-lining rim is added back on top).
+#ifndef NIGHT_CLOUD_DARKEN
+#define NIGHT_CLOUD_DARKEN 0.55
+#endif
+// #315 r26: how strongly the shared horizon-haze convergence target (hazeCol, declared once near
+// the top of SkyPixelShader) lifts toward the moonlit haze tone at night instead of staying
+// pinned to FOG_COLOR (near-black at night, while the moonlit deck stayed bright -- that
+// luminance ramp WAS the visible band, per the r26 diagnosis). 0 = no lift; 1 = fully the moonlit
+// haze tone. Day is untouched regardless of this constant: nightF=0 makes hazeCol == FOG_COLOR.rgb
+// exactly (lerp weight 0).
+// #315 r31: 0.55 -> 0.0 (hypothesis test). r30 smoothed the response curves that produced the
+// original in-sky luminance mismatch r26b's lift was compensating for; testing whether the
+// surviving night band was the lift itself (sky-vs-world mismatch) rather than an in-sky one.
+// #315 r33 RETIRED: user observation resolved it -- the band only ever appeared on BRIGHT
+// (moonlit) nights, dark nights were clean. Root cause: cloud litCol scales with PlanetLightColor1
+// (the moon) but this constant lift never did, so the gap at their meeting point WAS the
+// moonlight, not a general night-vs-day mismatch (r26b's instinct -- haze needs to be brighter
+// than raw FOG_COLOR at night -- was right; a flat constant was the wrong driver). Superseded by
+// SKY_MOON_HAZE below; this define stays at 0 and unreferenced, kept only so nothing that
+// externally overrides it breaks the build.
+#ifndef SKY_NIGHT_HAZE
+#define SKY_NIGHT_HAZE 0.0
+#endif
+// #315 r26b: SPEC ERROR FIX -- r26's night tone reused the r21 silhouette-lerp target, but that
+// target is the DARKENED sky tone (clouds darken TOWARD it), so hazeCol was darkening the night
+// horizon instead of lifting it. The physics wanted: a moonlit horizon glows PALER than raw fog
+// (scattering), meeting the deck's luminance, not sinking to match it. SKY_NIGHT_HAZE_LIFT is the
+// multiplicative brightening on FOG_COLOR for the new genuine-lift nightHaze tone below.
+// #315 r33 RETIRED: superseded by SKY_MOON_HAZE below, same reasoning as SKY_NIGHT_HAZE above --
+// kept, unreferenced, for override safety only.
+#ifndef SKY_NIGHT_HAZE_LIFT
+#define SKY_NIGHT_HAZE_LIFT 2.3
+#endif
+// #315 r33: haze target's moonlight-scaling coefficient. Derived from the r21-era cloud litCol
+// path (`PlanetLightColor1.rgb * PlanetLightColor1.w * 0.9 * scatter * (1.0 - density * 0.35)`,
+// the moon-lit cloud-TOP term): the haze should read like the deck's SHADOWED faces (the `shadow`
+// self-shadow term in the cloud path), not the bright lit tops. A partially-shadowed face runs at
+// roughly shadow~0.3-0.5 of the full 0.9 coefficient (~0.27-0.45) before scatter/thickness
+// attenuation trims it further -- 0.35 sits in that range.
+// #315 r34b MOVED NATIVE: the r33 fix (this file) only lifted the SKY side -- fully-fogged
+// terrain (flat FOG_COLOR, never moonlit) below the horizon still mismatched a moonlit sky above,
+// at the far terrain silhouette. Root-caused one level up: unify at the SOURCE instead of
+// patching each consumer -- SFRenderEffectStateApplier.cpp now folds the identical moonlight term
+// into the PUBLISHED REEnvStandardFogColor itself (same 0.35f constant, same moon-source
+// convention: getPlanetaryLightColor(0)/getPlanetaryLightDir(0), mirroring what this shader reads
+// as PlanetLightColor1/PlanetLightDir1), so terrain fog, water fog, AND this shader's hazeCol all
+// read the SAME already-lifted FOG_COLOR and move in lockstep. No double-add: hazeCol below no
+// longer applies its own lift. Kept, unreferenced, as the value-of-record the native 0.35f MUST
+// match (see SFRenderEffectStateApplier.cpp's own r34 comment).
+#ifndef SKY_MOON_HAZE
+#define SKY_MOON_HAZE 0.35
+#endif
+// #315 r24: virtual cloud-plane projection constants -- see planeUV in SkyPixelShader. Clouds now
+// live on an infinite flat layer above the viewer instead of being sampled off the dome mesh's own
+// UVs; texture features compress toward the horizon by perspective (like real overcast) instead of
+// needing a fade to hide a spherical-UV emergence line. SKY_PLANE_SCALE sets overall cloud feature
+// size (smaller = bigger features). SKY_PLANE_MINY clamps how close to the horizon the projection
+// samples before the projected point runs off to infinity; SKY_PLANE_MINY_CIRRUS is slightly taller
+// (a higher virtual layer, matching cirrus being a higher sheet in reality, and per r24's ask).
+#ifndef SKY_PLANE_SCALE
+#define SKY_PLANE_SCALE 0.09
+#endif
+// #315 r25: 0.035 (~2 deg) -> 0.012 (~0.7 deg) -- the deck's clamp edge was visible as a band
+// against the dark background even after r24 (the deck ENDED at the clamp elevation instead of
+// running to the true horizon). At ~0.7 deg the edge sits behind terrain silhouettes nearly
+// everywhere, and at sea it coincides with the water horizon. planeUV magnitude at MINY is now
+// ~83x V.xz (up from ~28.6x) -- see the precision sanity note at Cloud0_Sampler below.
+#ifndef SKY_PLANE_MINY
+#define SKY_PLANE_MINY 0.012
+#endif
+#ifndef SKY_PLANE_MINY_CIRRUS
+#define SKY_PLANE_MINY_CIRRUS 0.05
+#endif
+// #315 r32 (SUPERSEDED r34c, see below): alpha floor for the cloud layers near/below the horizon
+// via `alpha *= lerp(SKY_ALPHA_FLOOR, 1.0, aerial)` -- kept the mirrored deck from dissolving to
+// transparent at the horizon. Removed: slant-path thickening (below) makes coverage itself
+// saturate toward opaque at grazing angles, superseding the floor entirely -- SKY_ALPHA_FLOOR is
+// deleted, not just retired, since nothing else referenced it.
+// #315 r34c: slant-path opacity (user insight, physically correct): near-horizon sight-lines
+// cross the cloud layer at a slant, so optical depth through it scales ~1/sin(elevation) -- real
+// decks become OPAQUE toward the horizon, not fainter. The old alpha chain FADED low instead
+// (aerial collapsing it toward 0), backwards for a layer with any actual thickness. SKY_SLANT_THICKEN
+// tunes how aggressively coverage saturates toward opaque per unit of slant -- see `slant` in
+// SkyPixelShader's cloud path.
+#ifndef SKY_SLANT_THICKEN
+#define SKY_SLANT_THICKEN 0.5
+#endif
+// #315 r35 (2026-09-07 field report: "on the edge of the skybox where the top and side meet ...
+// a funky pattern with the clouds" -- a band of horizontal streaks across the low sky, a few
+// degrees above the horizon). The r24 NOTE below predicted it: the plane-projected cloud UVs have
+// a screen-space footprint whose anisotropy grows like ~1/sin(elevation) (a flat layer compresses
+// toward the horizon exactly like ground texture does). The samplers are pinned to
+// trilinear+aniso, but the RATIO follows the player's video option (2..16x); wherever the
+// footprint ratio exceeds it the hardware can only minify along the long axis by picking a mip
+// that is still too fine for the short one, and the stretched texels alias into horizontal
+// streaks. The two fine octaves (2.63x / 3.71x below) are sub-pixel in that band anyway and only
+// feed the moire. Two C-infinity terms fix it with zero extra fetches (see grazeLod / detailFade
+// in SkyPixelShader):
+//   SKY_GRAZE_ANISO   -- footprint ratio assumed to be filtered by the sampler's own anisotropy
+//                        (4 = the "Medium" video tier; higher tiers just get a little extra blur).
+//   SKY_GRAZE_LOD_MAX -- cap on the explicit mip bias fed to every cloud fetch via tex2Dbias.
+//   SKY_DETAIL_FADE_K -- exponential fade of the fine octaves toward the horizon
+//                        (0.41 at 5 deg, 0.65 at 10, 0.79 at 15, 0.95 at 30).
+#ifndef SKY_GRAZE_ANISO
+#define SKY_GRAZE_ANISO 4.0
+#endif
+#ifndef SKY_GRAZE_LOD_MAX
+#define SKY_GRAZE_LOD_MAX 3.0
+#endif
+#ifndef SKY_DETAIL_FADE_K
+#define SKY_DETAIL_FADE_K 6.0
+#endif
+
+// #315 r36: LOW-SKY CLOUD FLOOR -- the deck is faded out entirely in the lowest few degrees.
+//
+// r35's grazeLod above reduces the grazing-angle aliasing but provably cannot remove it: the bias is
+// derived from sElev, whose SKY_HORIZON_SOFT floor saturates it at a footprint of ~32, while the UVs
+// are projected through planeY, whose SKY_PLANE_MINY floor lets the real footprint keep stretching to
+// ~83. Measured shortfall on the main deck: +1.39 mips at 0.25 deg, +0.95 at 1 deg, +0.51 at 2 deg,
+// i.e. the texture is still sampled finer than its own screen footprint below ~3 deg and the residue
+// aliases. It is identical by day and by night; it only READS as streaks at night, where a moonlit
+// deck against a near-black sky is a far larger luminance step than a lit deck against a bright day
+// sky (field report 2026-09-10, "the cloud occlusion we fixed for the day time still happens at
+// night time").
+//
+// Raising the cap would trade the streaks for a smeared horizon. The deck is simply removed there
+// instead (user's call): no cloud, no aliasing, and the background gradient/haze that r26 already
+// converges both layers onto is what remains -- which is also what a real deck does, hazing out into
+// the horizon rather than staying opaque to 0 deg.
+//
+// This MUST be applied after the r34c slant thickening, not before: `aerial` already takes alpha
+// toward 0 at the horizon, and the slant term (exponent up to 12.5) is precisely what resurrects it
+// to ~0.68 there. Multiplying before it would just be thickened straight back.
+//
+// Thresholds are in sElev units. Smootherstep (C2) rather than a lerp so no hinge is visible;
+// measured peak slope 0.0043 alpha per 0.01 deg at 4.5 deg.
+#ifndef SKY_CLOUD_FLOOR_LO
+#define SKY_CLOUD_FLOOR_LO 0.067   // ~3 deg  -- fully clear at and below this
+#endif
+#ifndef SKY_CLOUD_FLOOR_HI
+#define SKY_CLOUD_FLOOR_HI 0.113   // ~6 deg  -- deck at full strength from here up
+#endif
+
+// #315 r24 NOTE: plane-projected UVs (planeUV, SkyPixelShader) stretch hard at grazing angles near
+// the horizon, same as any ground/terrain planar projection -- expect texel shimmer there on
+// hardware/filtering settings that fall back off DEFAULT_MIN_TEXTUREFILTER's anisotropic mode.
+// DEFAULT_MIPFILTER/MIN/MAG below are already the project's anisotropic defaults (SET_SAMPLERSTATE
+// path, shaderconfig.frag), so no sampler_state change made this round; if shimmer shows up in
+// testing it's a tunable follow-up (bump anisotropy, or a screen-space LOD bias), not a structural
+// problem with the projection itself.
+// #315 r25 PRECISION SANITY: at SKY_PLANE_MINY=0.012, planeUV magnitude tops out around
+// (1/0.012)*SKY_PLANE_SCALE*uvScale ~= 83 * V.xz * 0.09 ~= 7.5 -- still a small float, nowhere
+// near where float32's ~7-decimal-digit mantissa starts costing sub-texel precision (that failure
+// mode shows up at world-space-UV magnitudes in the thousands+, e.g. unbounded terrain world-UV,
+// not single-digit ones). WRAP addressing tiles it regardless of magnitude, and planeY = max(V.y,
+// planeMinY) with planeMinY always > 0 means the divide can never hit zero/NaN. The scroll offset
+// added on top (IN.TexA/IN.TexB, magnitude <= SKY_PLANE_SCALE ~= 0.09) is far larger than float32's
+// ~9e-7 error at planeUV's ~7.5 scale, so it's never lost in the sum. No frac()-the-scroll
+// mitigation needed at this scale; would only become relevant if SKY_PLANE_MINY or
+// SKY_PLANE_SCALE were pushed drastically smaller/larger than today's values.
+sampler Cloud0_Sampler = sampler_state
+{
+    texture = <Cloud0>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    AddressW = WRAP;
+    BorderColor = 0;
+    MaxMipLevel = 0;
+
+    // Explicit, UNCONDITIONAL filters (SET_SAMPLERSTATE is globally off, so these used to inherit
+    // whatever filter state the previous pass left on the stage - several passes leave POINT).
+    // The r24 virtual-plane projection stretches these UVs hard at grazing angles near the
+    // horizon; sampled without guaranteed mip/aniso filtering the stretched texels alias and the
+    // per-frame scroll makes the aliasing crawl - field report + screenshots: constant shimmering
+    // horizontal streaks in the low sky, any view angle. The textures ship full 11-level mip
+    // chains; pin trilinear+aniso so the grazing band filters identically every frame.
+    //
+    // MaxAnisotropy is DELIBERATELY NOT declared here. Omitting it leaves D3DSAMP_MAXANISOTROPY at
+    // whatever the device holds, and the device value IS the player's "anisotropic filtering" video
+    // option (SFSceneManager maps it to 2/4/8/caps-max and pushes it to every sampler stage in
+    // setDefaultSamplerStates). Every terrain sampler omits it for exactly this reason. Declaring a
+    // number here would override that choice for the sky alone -- and because D3D9 sampler state is
+    // per-stage and sticky, it would also leave that number on the stage for whatever samples next.
+    // The r24 virtual-plane projection makes the sky the worst case for this: its UV derivatives
+    // diverge as the view ray flattens, so a hard 16 was maximal exactly where players look most.
+    // The shimmer fix is the guaranteed trilinear+aniso FILTERING, not any particular ratio.
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;
+    MagFilter = LINEAR;
+};
+
+sampler Cloud1_Sampler = sampler_state
+{
+    texture = <Cloud1>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    AddressW = WRAP;
+    BorderColor = 0;
+    MaxMipLevel = 0;
+
+    // Same explicit filter pinning as Cloud0_Sampler above -- including deliberately NOT declaring
+    // MaxAnisotropy, so the ratio follows the player's anisotropic-filtering video option.
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;
+    MagFilter = LINEAR;
+};
+
+
+
+struct InVertex
+{
+
+   float3 Position : POSITION;
+   float3 Normal   : NORMAL;
+   float2 Tex: TEXCOORD0;
+};
+
+
+struct OutVertex
+{
+   float4 Position : POSITION;
+   float3 DomeDir  : TEXCOORD2;   // #315 r28/r30: eye-relative view-ray direction (y up), exact
+                                   // (== sin(true elevation) on .y) at every pixel -- offline
+                                   // mesh+transform dissection confirmed there is no skirt/no
+                                   // distortion here; see SkyVertexShader for the full history
+   float2 TexA     : TEXCOORD0;   // #315 r24: wind-scroll offset ONLY (time-dependent; no longer
+                                   // mesh-UV-derived tiling -- that moved to the per-pixel virtual
+                                   // cloud-plane projection, see planeUV in SkyPixelShader)
+   float2 TexB     : TEXCOORD1;   // #315 r24: same, but the slower/coarser (0.37x, differential-
+                                   // speed) scroll -- see SkyVertexShader
+   float4 SkyGrad  : TEXCOORD3;   // per-vertex horizon->zenith gradient base (TEXCOORD, not COLOR --
+                                   // COLOR interpolators clamp to [0,1]/8-bit on much D3D9 hardware,
+                                   // and .w below still needs full-range headroom); #315 r5: .rgb is
+                                   // now a fog-colour-based gradient (see SkyVertexShader)
+};
+
+OutVertex SkyVertexShader(InVertex IN)
+{
+    OutVertex OUT = (OutVertex)0;
+
+    float4x4 WorldView = mul(WorldMatrix, VIEW_MATRIX);
+    float3 WVPos = mul(float4(IN.Position,1),(float3x3)WorldView);
+    OUT.Position = mul(float4(WVPos,1),PROJECTION_MATRIX);
+
+    // #315 r28/r30: eye-relative view-ray direction. This line is CORRECT and unchanged since
+    // r28 (r29 briefly "fixed" it to add WorldMatrix's translation back in, which was reverted --
+    // see r30's history note near SKY_HORIZON_SOFT above). Offline mesh+native-transform
+    // dissection (skydome_dissection.md) proved (float3x3)WorldMatrix == identity for this dome
+    // (uniform scale, zero rotation, all 166/166 data files) and WorldMatrix's translation is a
+    // constant eye-rebased (0,1000,0) offset that must NOT be added back into a direction vector
+    // -- the eye already sits at the model origin in this space, by construction, so raw
+    // IN.Position (equivalently, this identity-transformed version, robust if HemisphereRotation/
+    // Scale are ever authored non-default) IS the correct view ray with zero error, at every
+    // pixel, all the way down to the mesh's -13.57 degree rim. The persistent band was never a
+    // distorted-elevation bug; see r30 for the actual cause (response-curve derivative kinks
+    // exactly at V.y=0, not the V.y input itself). WorldPos (the FULL translation-included
+    // transform, formerly computed here) is deleted -- confirmed genuinely dead code by the
+    // dissection, no remaining reason to keep it around as a red herring.
+    OUT.DomeDir = mul(float4(IN.Position,1),(float3x3)WorldMatrix);
+
+    // two scroll rates from wind (fast detail / slow shapes), same wind heading
+    // #315 r24: TexA/TexB now carry ONLY the wind-scroll offset (time-dependent) -- no longer
+    // built from IN.Tex/mesh UVs, since cloud sampling coordinates are now derived per-pixel from
+    // a virtual cloud-plane projection of the view direction instead (see planeUV,
+    // SkyPixelShader). Scaled by SKY_PLANE_SCALE (replacing CLOUD_REPEAT, which was the mesh-UV
+    // tiling density) to match the new coordinate system's magnitude; the *0.37 on TexB preserves
+    // the original A(fine detail/fast)/B(coarse shapes/slow, differential speed) relationship
+    // exactly as the pre-r24 code had it.
+    // How far the wind has carried the clouds. The engine integrates speed * dt (SkyWindScroll); the old
+    // TOTAL_TIME * WIND_SPEED * WIND_DIR is only the same thing while the wind never changes -- change the
+    // speed or heading and it leaps by (elapsed time * change), hours into a session many texture widths,
+    // so the cloud field raced across the sky while the wind eased to its new value and then scrolled on
+    // normally. The old form stays only as the fallback for an engine that does not set SkyWindScroll.
+    float2 wdir   = float2(WIND_DIR_X, WIND_DIR_Z);
+    float2 travel = (SkyWindScroll.w > 0.5f) ? SkyWindScroll.xy : wdir * (TOTAL_TIME * WIND_SPEED);
+    float2 scroll = travel * (SKY_SPEED_MULT * SKY_PLANE_SCALE);
+    // Wrap seamlessly: frac() must be taken component-wise on the FINAL UV-space offset, so each
+    // wrap shifts by exactly 1.0 UV = one full texture period, invisible under WRAP addressing.
+    // The pre-r24 code wrapped by CLOUD_REPEAT (a whole tile count, seamless); r24's swap to
+    // frac(wt) * SKY_PLANE_SCALE made every integer crossing of wt SNAP the cloud pattern by
+    // ~0.09 UV (~90 texels) -- wt wraps every few wind-seconds, and TexB on its own cadence, so
+    // the dome flickered constantly (field report: permanent shimmer "radiating from the sun",
+    // any view angle, through clouds, option-independent, survives freezing game time). Scroll
+    // RATES are unchanged: d/dt of the offset is identical, only the wrap point moved.
+    OUT.TexA = -frac(scroll);
+    OUT.TexB = -frac(scroll * (CLOUD_DIFFERENCE_SPEED * 0.37));
+
+    // #315 tuning r5: horizon->zenith gradient base, rebuilt off the fog/clear colour.
+    // Root cause of overcast white-out: SkyColor (REEnvSkyColor) is published from
+    // GlobalAtmosphere::getCloudColorVec() -- that's the CLOUD tint, near-white when
+    // overcast, not a sky base. FOG_COLOR (fog.frag, REEnvStandardFogColor) is the
+    // weather+time-of-day-tracking base instead: horizon = fog colour as-is, zenith =
+    // a darker, bluer version of it (overcast grey, night near-black, clear day blue --
+    // all for free).
+    // #315 r30: smooth-max through the true horizon (same treatment as the PS's sElev -- see
+    // SKY_HORIZON_SOFT at the top of the file). This VS gradient build is confirmed DEAD CODE
+    // (OUT.SkyGrad.rgb is never read by either layer, per r6/r19) -- kept in sync purely for
+    // consistency/audit completeness, not because it renders anything.
+    float h = 0.5 * (OUT.DomeDir.y + sqrt(OUT.DomeDir.y * OUT.DomeDir.y + SKY_HORIZON_SOFT));
+    float3 fogc = FOG_COLOR.rgb;
+    OUT.SkyGrad.rgb = lerp(fogc, fogc * float3(0.52, 0.58, 0.72), pow(h, 0.65));
+    // #315 r28/r30 AUDIT: this is the only other raw IN.Position.y use in the file (the PS never
+    // sees IN.Position directly). Left as raw model-space deliberately, NOT a fix candidate: r19
+    // already proved SkyGrad.w is fully dead code (identically 1.0 over the whole dome by this
+    // same formula's own reasoning, and its last PS read was removed in r19) -- there is no
+    // remaining consumer for this value to be wrong FOR, so no elevation-distortion bug here.
+    OUT.SkyGrad.w = smoothstep(0.0, 0.18, IN.Position.y); // #315 tuning r4: gradual horizon fade for cloud alpha (was a hard cutoff)
+    return OUT;
+}
+
+
+const shared float RainAmount : REEnvRainAmount;
+
+const shared float StormAmount : REEnvStormAmount;   // #315: sea-storm severity (NAME MUST MATCH roa_water.teq's declaration -- shared pool links by name)
+
+// #315 option B: which of the THREE dome passes this draw call is. Set from C++ once per call
+// (SFEnvironmentRenderManager::renderHemisphere(int), SFEnvironmentRenderManager.cpp) via
+// RE->getEffect()->SetFloat(GetParameterByName(NULL,"SkyLayerIdx"), (float)SkyLayer). 0 = background
+// gradient (drawn first, opaque). 1 = high cirrus sheet (thin, wispy, drawn behind the main deck).
+// 2 = main cloud deck (drawn last, alpha-blended, over the planets and the cirrus sheet; lightning
+// lives here only). Plain named uniform, no semantic -- not part of the environment-parameter
+// publish system. Default 2.0 so a shader instance with no C++ publish still renders full clouds.
+float SkyLayerIdx = 2.0f;
+
+STD_PS_OUTPUT_3 SkyPixelShader(OutVertex IN)
+{
+    STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+
+    float3 V = normalize(IN.DomeDir);
+    float3 S = normalize(-PlanetLightDir1);                     // direction TOWARD the sun
+
+    float4 Color;
+
+    // #315 r30: smooth-max through the true horizon. V.y is exact (== sin(true elevation) at
+    // every pixel, confirmed by offline mesh+transform dissection -- skydome_dissection.md) --
+    // the persistent band was never distorted elevation, it was V.y=0 decorated with THREE
+    // derivative discontinuities stacked at/near it: the max(V.y+eps,0) hinge below (old
+    // `aerial`), the infinite slope of a fractional pow(saturate(V.y),k) at exactly 0 (the sky
+    // gradient), and the plane-projection clamp switch. sElev replaces every one of them: it is
+    // C-infinity (a smooth-max, not a hard max), always positive (never touches 0, so a
+    // fractional pow of it always has finite slope), and asymptotically equals V.y itself once
+    // more than ~3.6 degrees from the horizon (SKY_HORIZON_SOFT's blend width) -- so nothing
+    // changes far from the horizon, only the immediate neighbourhood of V.y=0 gets smoothed.
+    // (fxc flags the three pow(sElev/h, 0.65) call sites downstream with X3571, "pow(f,e) will
+    // not work for negative f" -- a conservative STATIC warning; sElev/h is PROVABLY positive at
+    // runtime for any real V.y, since sqrt(V.y*V.y + SKY_HORIZON_SOFT) > |V.y| strictly whenever
+    // SKY_HORIZON_SOFT > 0, so V.y + sqrt(...) > 0 always. Benign, like the pre-existing
+    // "implicit truncation" warning elsewhere in this file.)
+    float sElev = 0.5 * (V.y + sqrt(V.y * V.y + SKY_HORIZON_SOFT));
+
+    // #315 r23: single aerial factor -- colour fog-out, coverage dissolve, and the background
+    // melt all share this ONE exponential, computed once here so both layers converge in lockstep
+    // by construction (not just by matching constants). Stacked multiplicative fades compound
+    // into sharp knees (proven by the r22 false-colour diagnostic), so exactly one elevation-
+    // dependent multiplicative factor exists in the low sky, full stop.
+    // #315 r30: max(V.y + 0.01, 0.0) -> sElev -- see the smooth-max note above; this was hinge #1.
+    float aerial = 1.0 - exp(-sElev * SKY_AERIAL_K);
+
+    // #315 r35: grazing-angle filtering terms for the plane-projected cloud UVs (see the
+    // SKY_GRAZE_* / SKY_DETAIL_FADE_K note near the top of the file). footprint ~ the screen-space
+    // anisotropy of planeUV (1/sin(elevation)); grazeLod = log2 of the part of it the sampler's own
+    // anisotropy (SKY_GRAZE_ANISO) does not cover, smooth-maxed at 0 (same C-infinity smooth-max
+    // form as sElev -- no hinge for the eye to find where the bias switches on) and capped. At 5 deg
+    // elevation that is +1.5 mips, at 2 deg +2.9, at 15 deg +0.2, overhead ~0. detailFade drops
+    // the fine octaves toward the horizon; the density sum below is renormalised by it so the
+    // coverage threshold does not drift with elevation. Uses sElev, so it is one smooth function
+    // of elevation shared by both cloud layers, exactly like `aerial`.
+    float grazeFoot  = 1.0 / max(sElev, 0.005);
+    float grazeRaw   = log2(grazeFoot / SKY_GRAZE_ANISO);
+    float grazeLod   = min(0.5 * (grazeRaw + sqrt(grazeRaw * grazeRaw + 0.25)), SKY_GRAZE_LOD_MAX);
+    float detailFade = 1.0 - exp(-sElev * SKY_DETAIL_FADE_K);
+
+    // #315 r21: nightF -- derived from this file's OWN established sun-direction convention. S =
+    // normalize(-PlanetLightDir1) is the direction TOWARD the sun (same S the sun-glow/silver-
+    // lining terms use). S.y > 0 means the sun is above the horizon (day); S.y < 0 means it's
+    // below (night). nightF ramps 0 (day) -> 1 (sun >= 0.5 below the horizon). #315 r26: hoisted
+    // here from the cloud-only branch (where r21 first introduced it) so the BACKGROUND layer can
+    // use it too, for hazeCol below.
+    float nightF = saturate(-S.y * 2.0);
+
+    // #315 r26: shared horizon-haze colour -- the convergence target for BOTH the background
+    // gradient/melt AND the cloud aerial lerp. Root cause of the residual line the user flagged:
+    // both previously converged toward raw FOG_COLOR, which at night is near-black, while the
+    // moonlit cloud deck stayed bright -- the LUMINANCE RAMP down to that near-black target was
+    // itself the visible band, not a geometric edge. One shared target for both layers means their
+    // colours meet by construction, not by coincidentally-matched tuning. Day is untouched:
+    // nightF=0 -> hazeCol == FOG_COLOR.rgb exactly.
+    // #315 r26b SPEC ERROR FIX: r26 reused the r21 silhouette-lerp target as the night tone, but
+    // that target is the DARKENED sky tone (clouds darken TOWARD it) -- so hazeCol was darkening
+    // the night horizon instead of lifting it, the opposite of what real moonlit horizons do
+    // (pale glow from scattering, meeting the deck's luminance). Replaced with a genuine lift.
+    // #315 r31: lift zeroed to test whether r30's response-curve fix had removed the original
+    // in-sky mismatch, leaving this constant lift as a NEW sky-vs-world mismatch instead.
+    // #315 r33: user's key observation -- the band only ever appeared on BRIGHT (moonlit) nights,
+    // dark nights were clean. That ruled out a flat lift (constant regardless of moon phase) and
+    // pointed at the actual driver: cloud litCol scales with PlanetLightColor1 (the moon) but this
+    // target didn't, so the luminance GAP at their meeting point WAS the moonlight itself. r33's
+    // fix scaled the haze by that same light source directly in this shader.
+    // #315 r34b MOVED NATIVE: r33 only lifted the SKY side of the boundary -- fully-fogged
+    // terrain (flat FOG_COLOR, never moonlit) below the horizon still mismatched a moonlit sky
+    // above, at the far terrain silhouette (r33's fix never touched terrain/water, both of which
+    // also read FOG_COLOR). Root-caused one level up instead of patching every consumer:
+    // SFRenderEffectStateApplier.cpp now folds the SAME moonlight term (identical 0.35f, identical
+    // moon-source convention) into the PUBLISHED REEnvStandardFogColor itself, so FOG_COLOR
+    // arriving here is ALREADY moonlit -- terrain fog, water fog, and hazeCol all move in
+    // lockstep, in lockstep with each other by construction, not by coincidentally-matched
+    // per-consumer tuning. hazeCol reverts to plain FOG_COLOR.rgb -- adding the moon term again
+    // here would double it (the shader would see the lift twice: once from the published colour,
+    // once from this line).
+    float3 hazeCol = FOG_COLOR.rgb;
+
+    if (SkyLayerIdx < 0.5)
+    {
+        // =================================================================
+        // BACKGROUND LAYER: sky gradient + sun glow spot + horizon melt only.
+        // No cloud sampling, no lightning. Opaque; drawn FIRST so it sits
+        // under the planets and the cloud layer that follow.
+        // =================================================================
+        float sunDot = saturate(dot(V, S));
+
+        // #315 tuning r6: gradient recomputed per-PIXEL instead of reading the VS-interpolated
+        // IN.SkyGrad.rgb -- the dome mesh is coarse enough that per-vertex interpolation showed
+        // as faint ring-shaped banding steps between rows of the mesh. Same formula as the VS
+        // (SkyVertexShader, #315 r5), just evaluated per-pixel off V instead of per-vertex off
+        // DomeDir. (The VS SkyGrad.rgb write is unused by both layers, and #315 r19 dropped the
+        // cloud layer's last read of SkyGrad.w too -- the whole struct member is now dead weight.
+        // Left in place; it's cheap and harmless, and keeps the interpolator valid should something
+        // come to depend on it again.)
+        float3 fogc = FOG_COLOR.rgb;
+        // #315 r26: horizon endpoint fogc -> hazeCol (declared once at the top of SkyPixelShader)
+        // so the gradient's own horizon colour already carries the night pale-haze lift; zenith
+        // endpoint (fogc * the darker/bluer tint) unchanged.
+        // #315 r30: saturate(V.y) -> sElev (declared once at the top of SkyPixelShader) -- a
+        // fractional pow (0.65) of saturate(V.y) has INFINITE slope at exactly V.y=0, a textbook
+        // Mach-band generator sitting exactly at the horizon; sElev is smooth and never touches 0
+        // near there, so pow(sElev, 0.65) has finite slope throughout. This was hinge #2.
+        float3 skyGrad = lerp(hazeCol, fogc * float3(0.52, 0.58, 0.72), pow(sElev, 0.65));
+
+        float3 skyCol = skyGrad;
+        // #315 tuning r2 (feedback): tight disc-hugging term 1.4 -> 0.9 -- the sun read overly bright.
+        // This dampens the gradient's halo around the planet disc; the disc itself is the separate
+        // planet object (renderPlanets()) and is untouched by this shader. Broad 0.10 term kept as-is.
+        // #315 r20 VERIFIED: this glow term is folded into skyCol/Color.rgb BEFORE the melt lerp
+        // below runs, so it's already inside the melted quantity and already converges to FOG_COLOR
+        // at the mesh edge along with everything else -- no glow-survives-the-edge bug here, and
+        // nothing needed moving (checked per the r20 colour-alignment diagnosis).
+        skyCol += PlanetLightColor1.rgb * PlanetLightColor1.w * (pow(sunDot, 48.0) * 0.8 + pow(sunDot, 6.0) * 0.10);
+
+        Color.rgb = skyCol;
+        Color.a   = 1.0;
+
+        // #315 tuning r2 -- NIGHT-BAND FIX. Root cause, verified against the C++ source (not guessed):
+        //  - Clear colour source: SFSceneManager.cpp:744 `GlobalLinearFog->getFogColor()`.
+        //  - FOG_COLOR here (fog.frag:10, REEnvStandardFogColor) is `GlobalLinearFog->getFogColorVector()`.
+        //    Both the DWORD and the vector are written together, atomically, in
+        //    SFGlobalLinearFog::setFogColor() (SFGlobalLinearFog.cpp:125-138) -- so FOG_COLOR and the
+        //    Clear are the SAME value. The seam at V.y==0 was never the mismatch; no semantic swap needed.
+        //  - The actual purple came from IN.SkyGrad / skyCol above, which is built from
+        //    ATMOSPHERE_AMBIENT (atmosphere.frag, REEnvAtmosphereAmbient) -- a value published from
+        //    SFGlobalAtmosphere (SFRenderEffectStateApplier.cpp:927-940), a COMPLETELY SEPARATE,
+        //    independently time-of-day-tuned object from GlobalLinearFog. Nothing guarantees the two
+        //    agree, and at night they diverge (ambient trends purple/blue for moonlight; fog haze
+        //    stays a duller grey-blue). The old smoothstep(0.0, 0.14, V.y) blend handed control back
+        //    to skyCol (and therefore the ambient colour) almost immediately above the horizon, so the
+        //    divergence showed up as a hard-edged purple band just above the correctly-matched seam.
+        //  - Fix (r2): widen the blend range so FOG_COLOR stays in control over more of the sky near
+        //    the horizon and the ambient term eases in gradually instead of stepping in.
+        //  - #315 tuning r15: the wide 0.30 endpoint became a NEW bug -- it produced a derivative
+        //    kink (Mach band) visible even in cloudless skies, made worse because it suppressed the
+        //    sun-glow terms below 0.30 and released them right at that line. Since r5 the gradient
+        //    (skyCol above) already equals FOG_COLOR at the horizon (h==0 case of the lerp in the
+        //    skyGrad build), so the wide melt is obsolete for colour-matching -- it only ever needs
+        //    to hide the dome mesh's geometric edge just below the horizon. Narrowed to -0.06..0.06.
+        //  - #315 r17: smoothstep's endpoints are themselves knees -- narrowing the band (r15) just
+        //    moved the Mach band, it didn't remove it. Replaced with an exponential (asymptotic,
+        //    no endpoint) rising from the same -0.06 start at a fast dedicated rate (MELT_FADE_K).
+        //  - #315 r23 CONSOLIDATION: MELT_FADE_K deleted -- now uses the SAME `aerial` factor
+        //    (declared once at the top of SkyPixelShader) as the cloud path, so the background
+        //    melt and the cloud aerial/coverage fade converge in lockstep instead of being three
+        //    independently-tuned exponentials that compounded into the r22-diagnosed arc.
+        //  - #315 r26: target FOG_COLOR -> hazeCol (declared once at the top of SkyPixelShader) --
+        //    at night FOG_COLOR alone is near-black while the moonlit deck stayed bright, so the
+        //    melt's luminance RAMP down to it was itself the visible line (colour-alignment miss,
+        //    not a geometric edge). hazeCol == FOG_COLOR.rgb exactly in the day case (nightF=0).
+        Color.rgb = lerp(hazeCol, Color.rgb, aerial);
+
+        Color.rgb = min(Color.rgb, float3(1.0, 1.0, 1.0));   // #315 tuning r4: overcast/day gradient was sitting above the bloom threshold everywhere -- ceiling 1.35 -> 1.0
+
+        // #315 r18: dither moved to the end of the shader, applied to BOTH layers -- see the unified
+        // dither just before Out.Color = Color; below. (r6's dither was background-layer-only; hazy
+        // skies are painted mostly by the undithered CLOUD layer, so bands persisted there.)
+    }
+    else
+    {
+        // =================================================================
+        // CLOUD PATH (shared by both cloud layers): density, self-shadow,
+        // silver lining, storm darkening, lightning flash + bolt --
+        // composited as clouds only (coverage alpha). SkyLayerIdx==1 is the
+        // high cirrus sheet (thin, wispy, drawn behind the main deck, no
+        // self-shadow/lightning); SkyLayerIdx==2 is the main cloud deck
+        // (drawn last, in front of the sun/moons, lightning lives here).
+        // =================================================================
+        bool cirrus = (SkyLayerIdx < 1.5);
+
+        // #315 option B: cirrus samples the SAME two textures at a 2.6x larger repeat (0.38x the
+        // UV scale of the main deck) plus a slow independent drift, so the sheet reads as a
+        // distinct, larger-scaled layer instead of a copy of the main deck. Every cloud-texture
+        // UV below (octaves, warp, self-shadow) is built from uvA/uvB so the scale+drift apply
+        // uniformly everywhere.
+        // #315 tuning r11: 0.38 -> 0.55 -- 0.38 magnified the DXT texel blocks on the cirrus
+        // sheet beyond what the r10 box-smoothed warp compensates (blocky edges were back).
+        float uvScale = cirrus ? 0.55 : 1.0;
+        float2 cirrusDrift = cirrus ? float2(TOTAL_TIME * 0.0011, 0.0) : float2(0.0, 0.0);
+
+        // #315 r24: virtual cloud-plane projection -- clouds live on an infinite flat layer above
+        // the viewer, so texture features compress toward the horizon exactly like real overcast;
+        // no emergence fade needed structurally, the deck meets the horizon by perspective instead
+        // of a colour/alpha fade trying to hide a spherical-UV seam (the residual arc from r15-r23
+        // was inherent to sampling off the dome mesh's own UVs, not a tunable fade band). planeUV
+        // diverges as V.y -> 0; planeMinY clamps it (cirrus uses a taller MINY -- a higher virtual
+        // layer, so its horizon meets sooner) and the `aerial` colour convergence (unchanged,
+        // computed once at the top of SkyPixelShader) hides the clamped near-horizon strip in haze.
+        float planeMinY = cirrus ? SKY_PLANE_MINY_CIRRUS : SKY_PLANE_MINY;
+        // #315 r30 (superseded by r32 below): smooth-max, floored at planeMinY, replaced the
+        // hard max(V.y, planeMinY) clamp switch with a C-infinity curve -- but the plane
+        // projection still STOPPED at the horizon (planeY -> planeMinY, a fixed floor), so the
+        // cloud texture had a genuine last line there regardless of how smoothly V.y approached
+        // it, and the clamp zone's own boundary still read as an edge.
+        // #315 r32: smooth |V.y| -- MIRROR projection through the horizon instead of clamping at
+        // it. Above the horizon this is the overhead cloud plane as before; below it, the SAME
+        // expression is the plane's mirror image (sqrt(y^2+c^2) is even in y, so V.y and -V.y give
+        // the same planeY) -- the cloud texture CONTINUES into a sub-horizon "bowl" instead of
+        // ending, so there is no texture-end line left to be visible at all. planeMinY still sets
+        // the floor at V.y=0 (sqrt(0+planeMinY^2) = planeMinY, matching r30's clamp value there)
+        // and the curve is C-infinity throughout -- one expression does mirror + floor + smoothness.
+        float planeY    = sqrt(V.y * V.y + planeMinY * planeMinY);
+        float2 planeUV  = (V.xz / planeY) * SKY_PLANE_SCALE * uvScale;
+
+        // Rebuild uvA/uvB from the plane projection + the VS wind-scroll offset (IN.TexA/IN.TexB
+        // now carry ONLY that time-dependent scroll -- the mesh-UV-derived tiling they used to
+        // carry moved to planeUV above; see SkyVertexShader). *0.37 on the B channel (both the
+        // plane term and IN.TexB itself, which already bakes the same *0.37 in the VS) preserves
+        // the original A(fine detail/fast)/B(coarse shapes/slow) octave relationship. uvScale also
+        // multiplies the scroll offset here, mirroring how the pre-r24 code scaled the whole
+        // (tiling+scroll) TexA/TexB by uvScale together in one multiplication. cirrusDrift stays a
+        // simple additive offset, unscaled, same as before r24.
+        float2 uvA = planeUV        + IN.TexA * uvScale + cirrusDrift;
+        float2 uvB = planeUV * 0.37 + IN.TexB * uvScale + cirrusDrift;
+
+        // #315 tuning r9: domain warp -- low-freq vector field distorts the big octaves so cloud
+        // edges billow instead of reading as flat scrolling texture blobs. The two fine-detail
+        // octaves (Cloud1_Sampler at 2.63x/3.71x) stay unwarped -- warping them just smears them.
+        // #315 tuning r10: the r9 warp read .xy of a single DXT-compressed GREYSCALE sample --
+        // r~=g in a grey texture, so both components stepped together on the 4x4 DXT block grid,
+        // and the low-frequency UV scale magnified each block into visible square/blocky edges.
+        // Fix: decorrelate the two warp components (two offset .x-only fetches instead of one
+        // .xy fetch) and box-smooth each (two taps) so the DXT block steps average out. warp2
+        // (second-level warp) is dropped entirely -- same block problem, and the budget is
+        // better spent on the smoothing taps.
+        // #315 r35: every cloud fetch below goes through tex2Dbias with the shared grazeLod (mip
+        // bias, 0 overhead, rising only toward the horizon) -- the warp taps included, so the warp
+        // field cannot re-introduce fine structure the density fetches have been told to filter.
+        float2 wuv = uvB * 0.31;
+        float wa = (tex2Dbias(Cloud1_Sampler, float4(wuv, 0.0, grazeLod)).x            + tex2Dbias(Cloud1_Sampler, float4(wuv + 0.0037, 0.0, grazeLod)).x) * 0.5;
+        float wb = (tex2Dbias(Cloud1_Sampler, float4(wuv + 0.5, 0.0, grazeLod)).x      + tex2Dbias(Cloud1_Sampler, float4(wuv + 0.5037, 0.0, grazeLod)).x) * 0.5;
+        float2 warp = (float2(wa, wb) - 0.5) * 0.045;
+
+        // --- density: 4 octaves, two textures, differential scale+speed = parallax depth ---
+        // #315 tuning r11: cirrus box-smoothing -- cirrus's larger effective texel size (uvScale)
+        // still showed DXT block edges beyond what the r10 warp smoothing compensates. Average
+        // each big-octave fetch with a second fetch offset by +0.0031 UV, cirrus-only (budget is
+        // fine -- cirrus already skips the self-shadow fetches below). Fine-detail octaves stay
+        // single-fetch for both layers.
+        float dBigA = tex2Dbias(Cloud0_Sampler, float4(uvA + warp, 0.0, grazeLod)).x;
+        float dBigB = tex2Dbias(Cloud0_Sampler, float4(uvB + warp, 0.0, grazeLod)).x;
+        if (cirrus)
+        {
+            dBigA = (dBigA + tex2Dbias(Cloud0_Sampler, float4(uvA + warp + 0.0031, 0.0, grazeLod)).x) * 0.5;
+            dBigB = (dBigB + tex2Dbias(Cloud0_Sampler, float4(uvB + warp + 0.0031, 0.0, grazeLod)).x) * 0.5;
+        }
+
+        // #315 r35: the two fine octaves are weighted by detailFade (1 overhead -> 0 at the
+        // horizon) and the sum is renormalised by the weights actually present, so d keeps the same
+        // range/mean at every elevation and the coverage threshold below does not drift -- the
+        // horizon band simply loses the sub-pixel frequencies that were aliasing, nothing else.
+        float dFine = tex2Dbias(Cloud1_Sampler, float4(uvA * 2.63, 0.0, grazeLod)).x * 0.26
+                    + tex2Dbias(Cloud1_Sampler, float4(uvB * 3.71, 0.0, grazeLod)).x * 0.10;
+        float d = (dBigA * 0.42 + dBigB * 0.22 + dFine * detailFade) / (0.64 + 0.36 * detailFade);
+
+        // coverage remaps the threshold: CLOUD_COVER high -> overcast, low -> scattered
+        float stormSky = max(RainAmount, StormAmount * 0.8);
+        float cover  = saturate(CLOUD_COVER + stormSky * 0.35);
+        float density = saturate((d - (1.0 - cover) * 0.58) * (2.0 + CLOUD_THICKNESS));
+
+        // #315 option B: cirrus is thin and wispy with more gaps -- knock density down and bias
+        // it toward zero rather than just scaling, so it doesn't read as a fainter copy of the
+        // main deck's shapes.
+        if (cirrus)
+            density = saturate(density * 0.55 - 0.06);
+
+        // --- cheap self-shadow: re-sample the big octave offset toward the sun ---
+        // #315 tuning r9: + warp on both re-samples so the shadow tracks the warped shapes.
+        // #315 option B: skipped for cirrus -- a thin sheet doesn't self-shadow visibly, and
+        // skipping saves the two texture fetches.
+        float shadow = 1.0;
+        if (!cirrus)
+        {
+            float2 sunOfs = S.xz * 0.05;
+            float dSun = tex2Dbias(Cloud0_Sampler, float4(uvA + warp + sunOfs, 0.0, grazeLod)).x * 0.6
+                       + tex2Dbias(Cloud0_Sampler, float4(uvB + warp + sunOfs * 0.5, 0.0, grazeLod)).x * 0.4;
+            shadow = saturate(1.0 - (dSun - d) * 2.2);            // cloud toward sun -> darken
+        }
+
+        // #315 tuning r9: powder / in-scatter approximation -- puffy interiors instead of flat
+        // shading. Thin sun-facing edges darken slightly then bloom bright at the rim; dense
+        // cores stay lit.
+        float powder  = 1.0 - exp(-density * 3.5);
+        float scatter = lerp(0.72, 1.18, powder * shadow);
+
+        // --- cloud colour: lit tops, dark bases, storm darkening ---
+        // #315 tuning r2: sun term 1.6 -> 1.15 so full-cover dawn/dusk clouds stop blowing out to flat yellow.
+        // #315 tuning r8: 1.15 -> 0.9 -- clouds still bloomed to near-white at midday.
+        // #315 tuning r9: sun-driven term scaled by `scatter` (powder/in-scatter) -- the SkyColor
+        // base term is left untouched.
+        // #315 tuning r11: dense clouds were washing out toward the sun -- thick clouds should
+        // transmit less light. Additional (1.0 - density * 0.35) attenuation on the sun term only
+        // (SkyColor base + silver lining untouched).
+        float3 litCol   = lerp(SkyColor.rgb * 0.55, PlanetLightColor1.rgb * PlanetLightColor1.w * 0.9 * scatter * (1.0 - density * 0.35) + SkyColor.rgb * 0.4, shadow);
+        float3 stormCol = float3(0.18, 0.20, 0.24);
+        float3 cloudCol = lerp(litCol, stormCol, saturate(stormSky * 0.85));
+
+        // #315 r21: night clouds as dark occluding silhouettes -- user diagnosis: at night the deck
+        // rendered as see-through bright-purple over the starfield, which exposed every edge/fade
+        // boundary underneath it (a transparency+brightness clash against black). Real night clouds
+        // are dark, near-opaque silhouettes that hide stars, not bright translucent sheets.
+        // #315 r26: nightF itself is now declared once at the top of SkyPixelShader (hoisted so the
+        // background layer can use it too, for hazeCol) -- still the same S.y-based derivation.
+
+        // Converge toward the (already fog/time-of-day-tracking, per r5/r6) background sky
+        // gradient colour -- same formula as SkyVertexShader/the background layer, evaluated
+        // locally here since the cloud branch doesn't see the background branch's local skyGrad.
+        // Applied BEFORE the silver-lining/moon-rim term below, so moonlit edges still catch light
+        // on top of the darkened silhouette instead of being darkened away along with it.
+        // #315 r30: saturate(V.y) -> sElev (declared once at the top of SkyPixelShader) -- same
+        // infinite-slope-at-0 fix as the background gradient above.
+        float3 skyGradColour = lerp(FOG_COLOR.rgb, FOG_COLOR.rgb * float3(0.52, 0.58, 0.72), pow(sElev, 0.65));
+        cloudCol = lerp(cloudCol, skyGradColour * 1.12, nightF * NIGHT_CLOUD_DARKEN);
+
+        // --- per-pixel silver lining: thin edges near the sun glow (kept for both layers --
+        // cirrus silver lining looks great) ---
+        float sunDot = saturate(dot(V, S));
+        cloudCol += PlanetLightColor1.rgb * pow(sunDot, 10.0) * (1.0 - density) * density * 3.0 * (1.0 - stormSky * 0.7);
+
+        // #315 lineage (tuning r4 / PLANET-VEIL FIX r12 / r13 / r14 / r16 REGRESSION FIX / r17 /
+        // r19 / r20): fog distant/low clouds out into FOG_COLOR (r4), and drive COVERAGE alpha by
+        // the same factor as colour (PLANET-VEIL FIX r12 + r16 REGRESSION FIX) -- a cloud faded to
+        // sky colour but left at full coverage is an invisible opaque sheet that still erases the
+        // planet discs drawn immediately before this pass. r17 replaced the smoothstep band with
+        // an exponential to kill its endpoint Mach-band; r19 dropped the dead per-vertex
+        // IN.SkyGrad.w factor; r20 added a second, faster exponential (edgeCvg) to converge colour
+        // before the dome's physical mesh edge, which r19's removal had exposed.
+        // #315 r23 CONSOLIDATION: the r22 false-colour diagnostic (R=fogOut, G=edgeCvg) proved the
+        // visible arc sat exactly where fogOut and edgeCvg's PRODUCT collapsed to black -- two
+        // "knee-free" exponentials still compound into a sharp effective knee when multiplied.
+        // Replaced both with the single `aerial` factor declared once at the top of
+        // SkyPixelShader (shared with the background melt below) -- ONE lerp for colour, ONE
+        // multiply for alpha; the planet-veil coupling (r12/r16) still holds because colour and
+        // alpha still share the exact same factor, just now only one of them.
+        // #315 r26: target FOG_COLOR -> hazeCol (declared once at the top of SkyPixelShader,
+        // shared with the background layer) -- at night raw FOG_COLOR is near-black while the
+        // moonlit deck stayed bright, so the convergence's luminance RAMP down to it was itself
+        // the visible band the user flagged (colour-alignment, not a geometric edge). Same shared
+        // target as the background melt above means the two layers meet by construction.
+        cloudCol = lerp(hazeCol, cloudCol, aerial);
+
+        // #315 r24: with the plane projection doing the visual work (clouds compress toward the
+        // horizon by perspective now, not by fading away), the requested change was to fade alpha
+        // ONLY inside the plane-clamp zone (V.y < planeMinY, where the projected sample point is
+        // frozen/degenerate) and drop `aerial` from the alpha chain entirely. Implemented the tight
+        // clamp-zone term below as asked -- but DELIBERATELY KEPT `* aerial` in the alpha product
+        // too, rather than removing it: r12 (PLANET-VEIL FIX) and r16 (REGRESSION FIX) above are
+        // both hard-won, twice-proven lessons in this exact file that colour and alpha convergence
+        // MUST share the same factor, or a cloud that's still substantially FOG_COLOR-tinted
+        // (aerial's mid-range, well outside the tiny clamp zone) but left at near-full alpha
+        // becomes an invisible-looking sheet that still opaquely erases the moon/planet discs
+        // drawn immediately before this pass. Since `aerial` still drives colour convergence
+        // unchanged this round, dropping it from alpha would reopen that exact bug for the whole
+        // V.y range between planeMinY and aerial's saturation point. clampFade is ADDED on top,
+        // not a substitute -- flagging this deviation for review.
+        // #315 r25/r30 (REMOVED r32): clampFade used to fade alpha over a narrow band above the
+        // plane clamp so the clamp boundary didn't read as its own edge. #315 r32: with the plane
+        // projection now MIRRORED through the horizon (planeY above) instead of clamped, there is
+        // no clamp boundary left for clampFade to hide -- the texture continues, so the fade-
+        // toward-a-boundary that clampFade existed for no longer applies. clampFade is removed
+        // from the alpha product entirely.
+        float alpha = saturate(density * (1.0 + CLOUD_THICKNESS)) * aerial;
+
+        // #315 r21: night decks occlude the starfield where cloudy -- also fixes "stars shining
+        // through solid cloud" at night. Boost applied AFTER the aerial/coverage fade above, so it
+        // changes how opaque the deck reads once inside its existing boundary.
+        alpha = saturate(alpha * lerp(1.0, 1.7, nightF));
+
+        // #315 r32 (SUPERSEDED r34c): this used to be where an alpha FLOOR (SKY_ALPHA_FLOOR) kept
+        // the mirrored sub-horizon deck from dissolving to transparent. #315 r34c: replaced with
+        // physically-motivated slant-path opacity instead of a flat floor (user insight): a cloud
+        // layer viewed near the horizon is seen at a slant, so the optical path length through it
+        // scales ~1/sin(elevation) -- real decks become MORE opaque toward the horizon, the
+        // opposite of what `aerial` alone (a fade) was doing to alpha. sElev (r30, declared once
+        // at the top of SkyPixelShader) is the smooth elevation; `slant` runs from 1 overhead to
+        // ~25 at the horizon (sElev floored at 0.04 to avoid a divide blow-up in the sub-horizon
+        // bowl, where sElev's own SKY_HORIZON_SOFT floor already keeps it small but nonzero).
+        // saturate(alpha) first: pow()'s exponent-of-a-value-outside-[0,1] behaviour is undefined
+        // for our purposes here, and alpha is already meant to be a coverage fraction.
+        // Planet-veil guard verified: at alpha=0 (truly clear sky, no coverage), 1-saturate(0)=1,
+        // pow(1, anything)=1, so 1-1=0 -- alpha=0 maps to alpha=0 for ANY slant, unconditionally.
+        // Only pixels with SOME existing coverage get thickened; clear sky stays exactly clear, so
+        // this cannot resurrect the r12/r16 planet-veil bug the way r32's floor marginally could.
+        // Planets/moons sitting low behind a nonzero cloud deck now correctly hide behind it
+        // (physically right for an optically-thick grazing-angle layer).
+        float slant = 1.0 / max(sElev, 0.04);
+        alpha = 1.0 - pow(1.0 - saturate(alpha), slant * SKY_SLANT_THICKEN);
+
+        // #315 r36: low-sky cloud floor -- see the SKY_CLOUD_FLOOR_* note at the top of the file.
+        // Deliberately AFTER the slant thickening above, which is what re-opaques the grazing-angle
+        // deck that `aerial` had already faded; multiplying before it would simply be undone.
+        // Smootherstep (C2, zero first AND second derivative at both ends) so the band where the
+        // deck arrives has no hinge for the eye to catch.
+        float floorT    = saturate((sElev - SKY_CLOUD_FLOOR_LO) / (SKY_CLOUD_FLOOR_HI - SKY_CLOUD_FLOOR_LO));
+        float floorFade = floorT * floorT * floorT * (floorT * (floorT * 6.0 - 15.0) + 10.0);
+        alpha *= floorFade;
+
+        Color.rgb = cloudCol;
+        Color.a   = alpha;
+
+        // #315 option B: cap cirrus coverage alpha -- keeps the sheet visibly thinner than the
+        // main deck even where its (already-reduced) density peaks.
+        if (cirrus)
+            Color.a = min(Color.a, 0.45);
+
+        // --- #315 lightning: local in-cloud flash + procedural bolt (main deck ONLY) ---
+        if (!cirrus && LIGHTNING_INTENSITY > 0.001)
+        {
+            float3 strikeDir = float3(sin(LIGHTNING_AZIMUTH), 0.12, cos(LIGHTNING_AZIMUTH));
+            strikeDir = normalize(strikeDir);
+
+            // angular proximity to the strike column (XZ heading only; the flash fills that sky sector)
+            float2 vh = normalize(V.xz + 1e-5);
+            float2 sh = normalize(strikeDir.xz);
+            float sector = saturate(dot(vh, sh));                    // 1 at strike heading
+            float prox = pow(sector, 6.0);
+
+            // thin clouds transmit the flash, thick cores stay dark-edged
+            float transmit = lerp(1.0, 0.35, density);
+            float3 flashCol = float3(0.75, 0.82, 1.00) * 2.2;
+            float3 flashAdd = flashCol * LIGHTNING_INTENSITY * prox * transmit * saturate(V.y * 4.0);
+            Color.rgb += flashAdd;
+
+            // --- procedural bolt: SDF polyline in (angle, elevation) space, seeded per strike ---
+            // u = signed angle off the strike heading (scaled), t = elevation 0(top)..1(horizon)
+            float u = atan2(vh.y * sh.x - vh.x * sh.y, sector) * 8.0;   // signed heading offset, widened
+            float t = saturate(1.0 - V.y * 2.6);                        // bolt lives in the lower sky band
+            float s = LIGHTNING_SEED * 61.7;
+            // jagged path: 3 sine wobbles, amplitudes shrink toward the cloud base (t=0)
+            float path = 0.22 * sin(t * 21.0 + s) + 0.11 * sin(t * 47.0 + s * 2.3) + 0.05 * sin(t * 89.0 + s * 4.1);
+            path *= t;                                                  // anchored at the cloud base
+            float dBolt = abs(u - path);
+            float core = saturate(1.0 - dBolt / 0.020) * step(0.02, t) * step(t, 0.95);
+            float glow = saturate(1.0 - dBolt / 0.140) * step(0.02, t) * step(t, 0.95);
+            // one branch, forks at seeded elevation
+            float tb = 0.35 + LIGHTNING_SEED * 0.3;
+            float pathB = path + (t - tb) * (0.5 + LIGHTNING_SEED) * step(tb, t);
+            float dB = abs(u - pathB);
+            core = max(core, saturate(1.0 - dB / 0.012) * step(tb, t) * step(t, 0.85) * 0.8);
+            glow = max(glow, saturate(1.0 - dB / 0.090) * step(tb, t) * step(t, 0.85) * 0.7);
+
+            float boltVis = LIGHTNING_INTENSITY * step(0.5, LIGHTNING_INTENSITY + 0.5 * prox); // bolt only near its sector
+            float3 boltAdd = (flashCol * 2.5 * core + flashCol * 0.6 * glow * glow) * boltVis * prox;
+            Color.rgb += boltAdd;
+
+            // #315 tuning r2: the bolt is additive and must stay visible even where cloud density
+            // (and therefore coverage alpha) is ~0 -- it hangs in open sky. Derive a luma from the
+            // lightning's own contribution and raise this layer's alpha to at least that, so the
+            // additive colour isn't blended back out by a near-zero coverage alpha.
+            //
+            // #315 r36b: this now covers the FLASH as well as the bolt, not the bolt alone. r36's
+            // cloud floor drives coverage alpha to 0 below ~3 deg, and the flash above had no alpha
+            // lift of its own -- it rode entirely on coverage alpha. So the flash was blended out
+            // exactly at the new cloud base and the strike appeared to stop dead at the cloud edge
+            // (field report 2026-09-10). Lifting on flash+bolt makes the whole lightning contribution
+            // composite the same way it did before the floor existed, at any elevation. The flash
+            // keeps its own saturate(V.y * 4.0) horizon falloff, so this does not light up open sky
+            // near the horizon: that term is already only 0.21 at 3 deg.
+            float lightLuma = dot(flashAdd + boltAdd, float3(0.299, 0.587, 0.114));
+            Color.a = max(Color.a, saturate(lightLuma));
+        }
+
+        Color.rgb = min(Color.rgb, float3(1.08, 1.08, 1.08));   // #315 tuning r8: 1.35 -> 1.08 -- tame midday cloud brightness, just enough headroom left for silver lining/bolt to still bloom slightly
+    }
+
+    // #315 r18: output dither, both layers: breaks 8-bit quantization stepping on the sky's slow
+    // ramps. ~0.8 LSB triangular-ish via two offset hashes (triangular distribution dithers cleaner
+    // than uniform). Alpha is already fully computed above (r16 planet-veil coupling) -- left
+    // undithered here, on purpose.
+    // FIX: hash the PER-PIXEL dome direction, not IN.TexA. TexA is the wind-scroll offset -- the
+    // same value at every vertex (zero spatial variation, so this never dithered banding at all)
+    // and time-driven (a NEW value every frame) -- so r18's "dither" was in fact a uniform random
+    // +-0.8 LSB brightness kick applied to the ENTIRE sky every frame: the field-reported constant
+    // whole-dome flicker, most visible in the bright gradient around the sun, immune to every
+    // video option, invisible to downsampling probes and denoised away by video encoders. The
+    // normalized view direction varies per pixel and is stable over time: real spatial dithering,
+    // no temporal churn.
+    float3 dd = normalize(IN.DomeDir);
+    float dn1 = frac(sin(dot(dd.xy, float2(12.9898, 78.233)) + dd.z * 37.719) * 43758.5453);
+    float dn2 = frac(sin(dot(dd.yx, float2(39.3468, 11.135)) + dd.z * 17.291) * 24634.6345);
+    Color.rgb += (dn1 + dn2 - 1.0) * (1.6 / 255.0);
+
+    Out.Color = Color;
+    Out.Effect = 0;
+#ifdef SSAO_ENABLE
+    Out.Depth = SSAO_NO_EFFECT;
+#endif
+    return Out;
+}
+
+
+
+
+
+technique T0
+{
+
+	pass P0
+	{
+        CullMode = CW;
+        ZEnable = false;
+        ZWriteEnable = false;
+        AlphaBlendEnable = true;
+        AlphaTestEnable = FALSE;
+        
+        SrcBlend = SRCALPHA;
+		DestBlend = INVSRCALPHA;
+		ColorWriteEnable = RED|BLUE|GREEN; //Don't write to the alpha channel
+		FogEnable = False;
+       	
+		VertexShader = compile vs_3_0 SkyVertexShader();	
+		PixelShader = compile ps_3_0 SkyPixelShader();	
+	}
+	
+}
+
+

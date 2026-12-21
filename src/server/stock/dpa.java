@@ -1,0 +1,24 @@
+// Decompiled from the shipped class; may need hand fixes to recompile
+/*
+ * Decompiled with CFR 0.152.
+ */
+public class dpa
+extends gbp
+implements hbm {
+    private int bu = -1;
+
+    dpa() {
+        super(23044);
+    }
+
+    @Override
+    public int ac() {
+        return this.bu;
+    }
+
+    @Override
+    public void j(int n2) {
+        this.bu = n2;
+    }
+}
+

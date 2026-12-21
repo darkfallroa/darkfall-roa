@@ -1,0 +1,76 @@
+<!-- edited with XML Spy v3.5 NT (http://www.xmlspy.com) by  () -->
+<SFShader>
+	<Version_Info Minor="2" Major="0"/>
+	<Description>
+		<SFString Value="Renders a movie on top of the object"/>
+	</Description>
+	<Shader>
+		<RenderEffect>
+			<SFString Value="movie.teq"/>
+		</RenderEffect>
+		<Restrictions>
+			<AllowSoftware>
+				<SFBool Value="TRUE"/>
+			</AllowSoftware>
+			<AllowDynamicQuality>
+				<SFBool Value="TRUE"/>
+			</AllowDynamicQuality>
+		</Restrictions>
+		<TechniqueMapping>
+			<MaxTechnique>
+				<SFInteger Value="2"/>
+			</MaxTechnique>
+			<MinTechnique>
+				<SFInteger Value="0"/>
+			</MinTechnique>
+			<DefaultTechnique>
+				<SFInteger Value="2"/>
+			</DefaultTechnique>
+		</TechniqueMapping>
+		<Requirements>
+			<ReqTexture>
+				<SFBool Value="TRUE"/>
+			</ReqTexture>
+			<ReqMesh>
+				<SFBool Value="FALSE"/>
+			</ReqMesh>
+		</Requirements>
+		<TextureReqs>
+			<NumberOfTextures>
+				<SFInteger Value="1"/>
+			</NumberOfTextures>
+			<Texture0>
+				<SFString Value="bart.avi"/>
+				<TextureType>
+					<SFString>
+						<Value>SF2DTEXTURESTREAM</Value>
+					</SFString>
+				</TextureType>
+			</Texture0>
+			<Texture1>
+				<SFString Value="bark02.bmp"/>
+				<TextureType>
+					<SFString>
+						<Value>SF2DTEXTURE</Value>
+					</SFString>
+				</TextureType>
+			</Texture1>
+			<Texture2>
+				<SFString Value="bumpyDOT3.tga"/>
+				<TextureType>
+					<SFString>
+						<Value>SF2DTEXTURE</Value>
+					</SFString>
+				</TextureType>
+			</Texture2>
+		</TextureReqs>
+		<MeshReqs>
+			<NumberOfMeshes>
+				<SFInteger Value="0"/>
+			</NumberOfMeshes>
+			<GlobalMeshReq>
+				<SFBool Value="TRUE"/>
+			</GlobalMeshReq>
+		</MeshReqs>
+	</Shader>
+</SFShader>

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Props" />
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+<PhysicsInformation>
+<PhysicsObjectType Value="static" />
+<WaterTransition>
+<Submerged Value="18.89950104" />
+<Surface Value="9.44975052" />
+<Touching Value="-14.17462578" />
+<Floating Value="14.17462578" />
+</WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0" />
+</MassCenter>
+<VersionInformation Major="1" Minor="0" />
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT" />
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<MultiSet>
+<SFBool Value="FALSE" />
+</MultiSet>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<SFString Value="burrows_turn_01.sfm" />
+<SFBool Value="FALSE" />
+</Normal>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="FALSE" />
+<SFString Value="shaderdefault.xml" />
+</GlobalShader>
+<SubsetShaders>
+<Shader0>
+<SFString Value="tex_burrow_ceiling01_roa_1pnm_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader0>
+<Shader1>
+<SFString Value="tex_burrow_ceiling02_roa_1pnm_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader1>
+<Shader2>
+<SFString Value="tex_burrow_straw_fade01_roa_1pnm_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader2>
+</SubsetShaders>
+</Normal>
+<TexturesFromModel>
+<SFBool Value="FALSE" />
+</TexturesFromModel>
+<NumberOfSubsets>
+<SFInteger Value="3" />
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="tex_burrow_ceiling01.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="tex_burrow_ceiling01_normal.dds" />
+</Texture1>
+</Subset0>
+<Subset1>
+<Texture0>
+<SFString Value="tex_burrow_ceiling02.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="tex_burrow_ceiling02_normal.dds" />
+</Texture1>
+</Subset1>
+<Subset2>
+<Texture0>
+<SFString Value="tex_burrow_straw_fade01.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="tex_burrow_straw_fade01_normal.dds" />
+</Texture1>
+</Subset2>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-21.70809555" Y="-5.933513165" Z="-16.55788994" />
+</Min>
+<Max>
+<SFVector3 X="10.37104225" Y="12.29396629" Z="15.98022461" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-2.777787447" Y="2.415824652" Z="-0.6480711102" />
+</Center>
+<Radius>
+<SFFloat Value="23.84313011" />
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-4.403685093" Y="2.575386286" Z="-0.6983240843" />
+</Center>
+<Radius>
+<SFFloat Value="22.70888901" />
+</Radius>
+</BoundingSphere>
+</Subset0>
+<Subset1>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.4846822023" Y="2.439888477" Z="-0.8835507631" />
+</Center>
+<Radius>
+<SFFloat Value="19.21071434" />
+</Radius>
+</BoundingSphere>
+</Subset1>
+<Subset2>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-14.94835949" Y="-2.451274872" Z="6.430388451" />
+</Center>
+<Radius>
+<SFFloat Value="4.7286129" />
+</Radius>
+</BoundingSphere>
+</Subset2>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-21.7080955505" Y="-5.9335131645" Z="-16.5578899384" />
+</Min>
+<Max>
+<SFVector3 X="10.3710422516" Y="12.2939662933" Z="15.9802246094" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-2.74275732" Y="2.415755272" Z="-0.2248851359" />
+</Center>
+<Radius>
+<SFFloat Value="23.6243763" />
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME" />
+<FileName Value="burrows_turn_01.sfm.static.SFAABBTREECOLLISIONSCHEME.sfc" />
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+</SFObject>

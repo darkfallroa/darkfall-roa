@@ -1,0 +1,188 @@
+
+#include "shaderconfig.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "spenebump.frag"
+#include "planets.frag"
+#include "sampler.frag"
+#include "fog.frag"
+#include "mathconstants.frag"
+#include "atmosphere.frag"
+
+#include "anim.frag"
+#include "stdio.frag"
+#include "motionblur.frag"
+
+#include "texture.frag"
+#include "shadowmap.frag"
+
+
+// Matrix Pallette
+float4x3    mWorldMatrixArray[ANIM_MAX_MATRICES] : REAnimWorldMatrixArray;
+float4x3    PrevWorldMatrixArray[ANIM_MAX_MATRICES] : REAnimPrevWorldMatrixArray;
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+float PowerMaterial : REPGlobalMaterialPower = 0.0f;
+
+
+///////////////////////////////////////////////////////
+
+
+struct VS_INPUT
+{
+    float4  Pos             : POSITION;
+    float4  BlendWeights    : BLENDWEIGHT;
+    float4  BlendIndices    : BLENDINDICES;
+    float3  Normal          : NORMAL;
+    float3  Tex0            : TEXCOORD0;
+};
+
+
+struct VS_OUTPUT
+{
+    float4  Pos     : POSITION;
+    float4  Diffuse : COLOR0;
+    float4  Light   : COLOR1;
+    float2  Tex0    : TEXCOORD0;
+    float4  Effect  : TEXCOORD1;
+
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos : TEXCOORD2;
+	float 	ZPos 	: TEXCOORD3;
+#endif
+
+    float   Fog	    : FOG;
+};
+
+
+
+VS_OUTPUT VShade_2Weight(VS_INPUT i)
+{
+    VS_OUTPUT   o = (VS_OUTPUT)0;
+    float3      Pos = 0.0f;
+#ifdef SHADER_MB_ENABLE
+    float3 	PrevPos = 0.0f;
+#endif
+    float3      Normal = 0.0f;    
+    float       LastWeight = 0.0f;
+    
+    // Compensate for lack of UBYTE4 on Geforce3
+    int4 IndexVector = D3DCOLORtoUBYTE4(i.BlendIndices);
+
+    // cast the vectors to arrays for use in the for loop below
+    float BlendWeightsArray[4] = (float[4])i.BlendWeights;
+    int   IndexArray[4]        = (int[4])IndexVector;
+    
+    // calculate the pos/normal using the "normal" weights 
+    //        and accumulate the weights to calculate the last weight
+
+    LastWeight = BlendWeightsArray[0];
+        
+    Pos = mul(i.Pos, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+    
+#ifdef SHADER_MB_ENABLE
+    PrevPos = mul(i.Pos, PrevWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+#endif
+    Normal = mul(i.Normal, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+
+    LastWeight = 1.0f - LastWeight; 
+
+    // Now that we have the calculated weight, add in the final influence
+    Pos += (mul(i.Pos, mWorldMatrixArray[IndexArray[1]]) * LastWeight);
+#ifdef SHADER_MB_ENABLE
+    PrevPos += (mul(i.Pos, PrevWorldMatrixArray[IndexArray[1]]) * LastWeight);
+#endif
+    Normal += (mul(i.Normal, mWorldMatrixArray[IndexArray[1]]) * LastWeight); 
+    
+#ifdef SHADER_SHADOW_ENABLE
+    o.WorldPos = float4(Pos.xyz,1);
+#endif
+    // transform position from world space into view and then projection space
+    o.Pos = mul(float4(Pos.xyz, 1.0f), VIEW_PROJECTION_MATRIX);
+#ifdef SHADER_SHADOW_ENABLE
+	o.ZPos = o.Pos.z;
+#endif
+
+#ifdef SHADER_MB_ENABLE
+    float2 Effect = MB_GetMBVal(o.Pos,float4(PrevPos,1.0f),0.1f);
+    o.Effect = float4(Effect,0.0f,0.0f);
+#endif
+    // normalize normals
+    Normal = normalize(Normal);
+
+    float3 LDir = CalculateSpeneBumpLightQuat(Normal,-PLANET_LIGHTDIR_COMMON);
+    o.Light.xyz = LDir;
+    o.Light.w = 1.0f;
+
+    float Diff = saturate(dot(Normal, -PLANET_LIGHTDIR_COMMON));
+
+    o.Diffuse = saturate((Diff * PLANET_LIGHTCOLOR_COMMON * DiffMaterial)  + ATMOSPHERE_AMBIENT);
+    o.Diffuse.w = 1.0f;
+
+    // copy the input texture coordinate through
+    o.Tex0  = i.Tex0.xy;
+    
+    o.Fog = CalculateFog_3_0(o.Pos.z);
+
+
+    return o;
+}
+
+STD_PS_OUTPUT_3_EFFECT PShade(VS_OUTPUT Input) : COLOR
+{
+	STD_PS_OUTPUT_3_EFFECT Out = (STD_PS_OUTPUT_3_EFFECT)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex0);
+	
+	float dotter = CalculateSpeneBumpPixelSoft(BaseTex.xyz,Input.Light.xyz);
+	//float dotter = CalculateSpeneBumpPixel(BaseTex.xyz,Input.Light.xyz);
+	
+	//Out = Input.Diffuse;
+	Out.Color = BaseTex * (Input.Diffuse);
+	Out.Color.xyz += BaseTex * dotter;
+
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+#ifdef SHADER_SHADOW_CASCADED
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+#else
+	L = 1.0f;
+#endif
+	Out.Color = GetShadowValue(Out.Color,L);
+#endif	
+	
+	if (Input.Fog > 0.0f)
+		Out.Color.xyz = lerp(Out.Color.xyz,FOG_COLOR.xyz,Input.Fog);
+	
+	Out.Color.a = 0.0f;
+	//Out.Effect = Input.Effect;
+	Out.Effect = 0;
+	//Out.Effect.g = 0.5f;
+	return Out;
+}
+
+
+
+//////////////////////////////////////
+// Techniques specs follow
+//////////////////////////////////////
+technique t0
+{
+    pass p0
+    {
+    	FogEnable = false;
+
+        AlphaTestEnable = false;
+        ALPHAREF = 0x5f;
+        //ALPHAREF = 0x7F;
+        ALPHAFUNC = GREATEREQUAL;
+        
+        AlphaBlendEnable = false;
+		ZEnable = true;
+		ZWriteEnable = true;
+       	CullMode = CCW;
+    
+    	VertexShader = compile vs_3_0 VShade_2Weight();
+        PixelShader = compile ps_3_0 PShade();
+    }
+}
+

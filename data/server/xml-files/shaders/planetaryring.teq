@@ -1,0 +1,99 @@
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+float PowerMaterial : REPGlobalMaterialPower = 0.0f;
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    SFMatrix WVP = mul(WORLD_MATRIX,VIEW_PROJECTION_MATRIX);
+
+   
+    Out.Pos  = mul(Input.Pos, WVP);
+
+   
+    Out.Diff = DiffMaterial;
+    
+   
+    Out.Tex  = Input.Tex;
+    Out.Tex.y += frac(TOTAL_TIME*0.005f);
+
+    Out.Fog = saturate(saturate(Input.Pos.y) - 0.6f);
+
+    return Out;
+}
+
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+	
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	Out = BaseTex*Input.Diff;
+	return Out;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+   
+    
+    
+		ColorWriteEnable = RED|BLUE|GREEN;
+
+        AlphaBlendEnable = TRUE;
+        AlphaTestEnable = FALSE;
+		SrcBlend = SRCALPHA;
+		DestBlend = INVSRCALPHA;
+        
+        ZEnable = FALSE;
+		ZWriteEnable = FALSE;
+	
+		FogEnable = TRUE;
+        CullMode = CW;
+	
+        VertexShader = compile vs_1_1 VS();
+        PixelShader  = compile ps_1_1 PS();
+
+    }
+}

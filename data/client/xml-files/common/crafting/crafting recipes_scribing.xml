@@ -1,0 +1,1620 @@
+<XML>
+    <VersionInformation Incremental="0" Major="0" Minor="3"/>
+
+	<!-- Research Schematics -->
+    <!-- Schematics are no longer used in research: recipe disabled.
+    <SFRecipe Difficulty="0.05" DurationMultiplier="0.25" Quantity="10" RequiredResourceName="r_living creatures" ResourceName="r_Schematic Blank">
+        <SFIngredient FractionLoss="0.05" Quantity="1" ResourceName="r_ink"/>
+        <SFIngredient FractionLoss="0.1" Quantity="50" ResourceName="r_papyrus"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0" SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    -->
+    <!-- <SFRecipe Difficulty="0.05" DurationMultiplier="0.25" Quantity="1" RequiredResourceName="r_living creatures" ResourceName="r_Schematic Blank Armorsmithing">
+        <SFIngredient FractionLoss="0.05" Quantity="25" ResourceName="r_ink"/>
+        <SFIngredient FractionLoss="0.1" Quantity="25" ResourceName="r_papyrus"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0" SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe> -->
+
+	<!-- Blanks -->
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.4" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Blank Scroll">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Papyrus"/>
+		<SFRequiredSkill InheritancePortion="1.25" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.4" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Blank Manual">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Papyrus"/>
+		<SFRequiredSkill InheritancePortion="1.25" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<!-- Housing -->
+    
+    <SFRecipe Difficulty="0.05" DurationMultiplier="0.25" Quantity="1" RequiredResourceName="r_living creatures" ResourceName="r_House Deed Draft">
+        <SFIngredient FractionLoss="0.05" Quantity="25" ResourceName="r_ink"/>
+        <SFIngredient FractionLoss="0.1" Quantity="25" ResourceName="r_papyrus"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0" SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+    <SFRecipe Difficulty="0.05" DurationMultiplier="0.25" Quantity="1" RequiredResourceName="r_living creatures" ResourceName="r_House Deed_01">
+        <SFIngredient FractionLoss="0.0" Quantity="2" ResourceName="r_building permit"/>
+        <SFIngredient FractionLoss="0.0" Quantity="25" ResourceName="r_module housing"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_House Deed Draft"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_seal"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0" SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    <SFRecipe Difficulty="0.05" DurationMultiplier="0.25" Quantity="1" RequiredResourceName="r_living creatures" ResourceName="r_House Deed_02">
+        <SFIngredient FractionLoss="0.0" Quantity="4" ResourceName="r_building permit"/>
+        <SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Module Housing"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_House Deed Draft"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_seal"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0" SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    <SFRecipe Difficulty="0.05" DurationMultiplier="0.25" Quantity="1" RequiredResourceName="r_living creatures" ResourceName="r_House Deed_03">
+        <SFIngredient FractionLoss="0.0" Quantity="8" ResourceName="r_building permit"/>
+		<SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_House Deed Draft"/>
+        <SFIngredient FractionLoss="0.0" Quantity="100" ResourceName="r_Module Housing"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_seal"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0" SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    <SFRecipe Difficulty="0.05" DurationMultiplier="0.25" Quantity="1" RequiredResourceName="r_living creatures" ResourceName="r_House Deed_04">
+        <SFIngredient FractionLoss="0.0" Quantity="16" ResourceName="r_building permit"/>
+		<SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_House Deed Draft"/>
+        <SFIngredient FractionLoss="0.0" Quantity="250" ResourceName="r_Module Housing"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_seal"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0" SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    <SFRecipe Difficulty="0.05" DurationMultiplier="0.25" Quantity="1" RequiredResourceName="r_living creatures" ResourceName="r_House Deed_05">
+        <SFIngredient FractionLoss="0.0" Quantity="32" ResourceName="r_building permit"/>
+		<SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_House Deed Draft"/>
+        <SFIngredient FractionLoss="0.0" Quantity="500" ResourceName="r_Module Housing"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_seal"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0" SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<!-- Fire magic scrolls -->
+
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Fire Shield">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Fire Ward">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Haste">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<!-- Disabled Spell
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Impetus">
+		<SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="10" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	-->
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Explosion">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Rapid Shot">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Smoke Signal">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="10" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Weakening Blaze">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    <!--bolt -->
+	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Firebolt">
+		<SFIngredient FractionLoss="0.50"  Quantity="100" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Dragonbreath">
+		<SFIngredient FractionLoss="0.50"  Quantity="125" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="60" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    <!-- r50 -->
+	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Fireball">
+		<SFIngredient FractionLoss="0.50"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Wall of Fire">
+		<SFIngredient FractionLoss="0.50"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Magma Storm">
+		<SFIngredient FractionLoss="0.50"  Quantity="375" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="100" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Inferno">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="100" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Volcano">
+		<SFIngredient FractionLoss="0.50"  Quantity="500" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="100" ResourceName="r_Fire Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+	<!-- Air magic scrolls -->
+	<!-- Disabled spell
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Agility">
+		<SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="10" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	-->
+
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Arrow Shield">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Arrow Ward">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Come Hither">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Lightning Shield">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Lightning Ward">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Stormblast">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+    <!--bolt -->
+	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Ball Lightning">
+		<SFIngredient FractionLoss="0.50"  Quantity="100" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Lightning Bolt">
+		<SFIngredient FractionLoss="0.50"  Quantity="125" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    <!-- r50 -->
+	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Lightning Strike">
+		<SFIngredient FractionLoss="0.50"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Lightning Weakness">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Guiding Wind">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Thunderstorm">
+		<SFIngredient FractionLoss="0.50"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Tornado">
+		<SFIngredient FractionLoss="0.50"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Exploding Charge">
+		<SFIngredient FractionLoss="0.50"  Quantity="500" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="100" ResourceName="r_Air Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+	<!-- Arcane scrolls -->
+
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Hasten Spells">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Arcane Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Holy Shield">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Arcane Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Holy Ward">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Arcane Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Lend Mana">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Arcane Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Reflect Spell">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Arcane Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Spell Immunity">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Arcane Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Wall of Force">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Arcane Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+    <!-- bolt -->
+	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Sacred Missile">
+		<SFIngredient FractionLoss="0.50"  Quantity="100" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Arcane Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Holy Weakness">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Arcane Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Flames of Vengeance">
+		<SFIngredient FractionLoss="0.50"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Arcane Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Virtuous Wrath">
+		<SFIngredient FractionLoss="0.50"  Quantity="500" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="100" ResourceName="r_Arcane Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+	<!-- Earth -->
+
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Acid Arrow">
+		<SFIngredient FractionLoss="0.50"  Quantity="100" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<!-- Disabled spell
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Earthquake">
+		<SFIngredient FractionLoss="0.50" Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="10" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	-->
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Tarnish">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Impale">
+		<SFIngredient FractionLoss="0.50"  Quantity="125" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="60" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Corrosive Blast">
+		<SFIngredient FractionLoss="0.50"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Stamina Leech">
+		<SFIngredient FractionLoss="0.50"  Quantity="150" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="80" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Pungent Mist">
+		<SFIngredient FractionLoss="0.50"  Quantity="125" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="80" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Acid Rain">
+		<SFIngredient FractionLoss="0.50"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Disintegrate">
+		<SFIngredient FractionLoss="0.50"  Quantity="500" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="100" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Meteor Strike">
+		<SFIngredient FractionLoss="0.50"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="100" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Acid Shield">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Acid Ward">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<!-- Disabled Spell
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Brawn">
+		<SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="10" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	-->
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Ironskin">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Stoneskin">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Earth Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<!-- Greater -->
+	
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Rend">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Flesh Curse">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Venom">
+		<SFIngredient FractionLoss="0.50"  Quantity="75" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Missile Fury">
+		<SFIngredient FractionLoss="0.50"  Quantity="75" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Beacon">
+		<SFIngredient FractionLoss="0.0"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="10" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Begone">
+		<SFIngredient FractionLoss="0.0"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Confusion">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Heal Other">
+		<SFIngredient FractionLoss="0.0"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Infliction Shield">
+		<SFIngredient FractionLoss="0.0"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Infliction Ward">
+		<SFIngredient FractionLoss="0.0"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<!-- Disabled spell
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Insight">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="3" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	-->
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Impulse">
+		<SFIngredient FractionLoss="0.0"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Telekinesis">
+		<SFIngredient FractionLoss="0.0"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Unburden">
+		<SFIngredient FractionLoss="0.0"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Disabling Bolt">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Greater Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<!-- Lesser -->
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Mana Missile">
+		<SFIngredient FractionLoss="0.50"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Lesser Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Eldritch Sphere">
+		<SFIngredient FractionLoss="0.50"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Lesser Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Mana Drain">
+		<SFIngredient FractionLoss="0.50"  Quantity="100" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Lesser Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Burden">
+		<SFIngredient FractionLoss="0.50"  Quantity="150" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Lesser Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    <SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Heal Self">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="10" ResourceName="r_Lesser Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Mana to Stamina">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Lesser Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Stamina to Health">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Lesser Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Health to Mana">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Lesser Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Launch">
+		<SFIngredient FractionLoss="0.0"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Lesser Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Lay on Hands">
+		<SFIngredient FractionLoss="0.0"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Lesser Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Light">
+		<SFIngredient FractionLoss="0.0"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Lesser Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Heal Mount">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Lesser Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<!-- Necro -->
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Cursed Bolt">
+		<SFIngredient FractionLoss="0.50"  Quantity="100" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Necromancy Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Undeath">
+		<SFIngredient FractionLoss="0.50"  Quantity="150" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="60" ResourceName="r_Necromancy Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Unholy Caress">
+		<SFIngredient FractionLoss="0.50"  Quantity="125" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="60" ResourceName="r_Necromancy Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Desecration">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Necromancy Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Piercing Weakness">
+		<SFIngredient FractionLoss="0.50"  Quantity="150" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="60" ResourceName="r_Necromancy Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Bludgeoning Weakness">
+		<SFIngredient FractionLoss="0.50"  Quantity="150" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="60" ResourceName="r_Necromancy Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Slashing Weakness">
+		<SFIngredient FractionLoss="0.50"  Quantity="150" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="60" ResourceName="r_Necromancy Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Vampiric Touch">
+		<SFIngredient FractionLoss="0.50"  Quantity="150" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Necromancy Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Death Fog">
+		<SFIngredient FractionLoss="0.50"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Necromancy Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Eye Rot">
+		<SFIngredient FractionLoss="0.50"  Quantity="200" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="80" ResourceName="r_Necromancy Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Unholy Flames">
+		<SFIngredient FractionLoss="0.50"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="100" ResourceName="r_Necromancy Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+    
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Infernal Shield">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Necromancy Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Infernal Ward">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Necromancy Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<!-- Spellchanting -->
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Mana Blast">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Spellchanting Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Adept">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="10" ResourceName="r_Spellchanting Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Bless Other">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="10" ResourceName="r_Spellchanting Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Healing Chant">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Spellchanting Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<!-- Disabled spell
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Hymn of Intellect">
+		<SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="10" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Spellchanting Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	-->
+	<!-- Disabled spell
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Hymn of Might">
+		<SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="10" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Spellchanting Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	-->
+	<!-- Disabled spell
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Hymn of Skill">
+		<SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="10" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Spellchanting Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	-->
+	<!-- Disabled spell
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Hymn of Swiftness">
+		<SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="10" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Spellchanting Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	-->
+	<!-- Disabled spell
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Hymn of Vigor">
+		<SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="10" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Spellchanting Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	-->
+	<!-- Disabled spell
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Max Health Bonus">
+		<SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="10" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Spellchanting Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    -->
+	<!-- Disabled spell
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Max Mana Bonus">
+		<SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="10" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Spellchanting Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    -->
+	<!-- Disabled spell
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Max Stamina Bonus">
+		<SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="10" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Spellchanting Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    -->
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Sacrifice">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Spellchanting Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<!-- Water -->
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Icicle">
+		<SFIngredient FractionLoss="0.50"  Quantity="100" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Delayed Shot">
+		<SFIngredient FractionLoss="0.50"  Quantity="150" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Weakening Chill">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Frostbite">
+		<SFIngredient FractionLoss="0.50"  Quantity="125" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="60" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Shards">
+		<SFIngredient FractionLoss="0.50"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Slow">
+		<SFIngredient FractionLoss="0.50"  Quantity="150" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.3" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Ice Storm">
+		<SFIngredient FractionLoss="0.50"  Quantity="250" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Toxic Rain">
+		<SFIngredient FractionLoss="0.50"  Quantity="500" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="100" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.4" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Blizzard">
+		<SFIngredient FractionLoss="0.50"  Quantity="500" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="100" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+<!--Disabled Spell
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Clear Thoughts">
+		<SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="10" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+-->
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Cold Shield">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Cold Ward">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Gills">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="20" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Water Breathing">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="30" ResourceName="r_Water Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<!-- Witchcraft -->
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Needles">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Witchcraft Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Exhaust">
+		<SFIngredient FractionLoss="0.50"  Quantity="150" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Witchcraft Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Sluggish">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Witchcraft Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Disease">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="40" ResourceName="r_Witchcraft Essence"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Palsy">
+		<SFIngredient FractionLoss="0.50"  Quantity="100" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Witchcraft Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Stupidity">
+		<SFIngredient FractionLoss="0.50"  Quantity="100" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Witchcraft Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Pestilence">
+		<SFIngredient FractionLoss="0.50"  Quantity="100" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Witchcraft Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Insect Swarm">
+		<SFIngredient FractionLoss="0.50"  Quantity="125" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="60" ResourceName="r_Witchcraft Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Tongue Rot">
+		<SFIngredient FractionLoss="0.50"  Quantity="150" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="70" ResourceName="r_Witchcraft Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Ominous Drain">
+		<SFIngredient FractionLoss="0.50"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Witchcraft Essence"/>
+		<SFRequiredSkill InheritancePortion="7.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+   	<SFRecipe Difficulty="0.2" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Mana Leech">
+		<SFIngredient FractionLoss="0.50"  Quantity="150" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="80" ResourceName="r_Witchcraft Essence"/>
+		<SFRequiredSkill InheritancePortion="15" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+    
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Scroll Of Witches Brew">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Scroll"/>
+		<SFIngredient FractionLoss="0.37" Quantity="50" ResourceName="r_Witchcraft Essence"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="50.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Rage">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Knockback Sword">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Seize Sword">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Whirlwind Sword">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Power Attack Sword">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Knockback Greatsword">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Seize Greatsword">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Whirlwind Greatsword">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Power Attack Greatsword">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>    
+    
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Knockback Axe">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Seize Axe">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Whirlwind Axe">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Power Attack Axe">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>    
+	
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Knockback Greataxe">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Seize Greataxe">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Whirlwind Greataxe">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Power Attack Greataxe">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>    
+    
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Knockback Greatclub">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Seize Greatclub">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Whirlwind Greatclub">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Power Attack Greatclub">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>    
+
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Knockback Club">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Seize Club">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Whirlwind Club">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Power Attack Club">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>      
+    
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Knockback Polearm">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Seize Polearm">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Whirlwind Polearm">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Power Attack Polearm">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>     
+
+        
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Knockback Knife">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Seize Knife">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Whirlwind Knife">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Power Attack Knife">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>     
+  
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Knockback Sithra">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Seize Sithra">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="20" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Whirlwind Sithra">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Power Attack Sithra">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>     
+
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Disabling Blow Sithra">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>     
+   
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Disabling Blow Axe">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>     
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Disabling Blow Greataxe">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>     
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Disabling Blow Sword">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>     
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Disabling Blow Greatsword">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>     
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Disabling Blow Knife">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>     
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Disabling Blow Polearm">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>     
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Disabling Blow Club">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>     
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Disabling Blow Greatclub">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>     
+	<SFRecipe Difficulty="0.25" DurationMultiplier="0.2" Quantity="1"
+		RequiredResourceName="r_living creatures" ResourceName="r_Book of Disabling Shot">
+		<SFIngredient FractionLoss="0.0"  Quantity="50" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="0.25" Quantity="1" ResourceName="r_Blank Manual"/>
+		<SFIngredient FractionLoss="0.25" Quantity="40" ResourceName="r_Manual Page"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+			SkillName="s_Scribing" UseInCraftingCheck="true"/>
+    </SFRecipe>     
+    
+</XML>

@@ -1,0 +1,132 @@
+
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+#include "environment.frag"
+#include "lighting.frag"
+#include "stdio.frag"
+
+
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  			: POSITION;
+    float2 Tex  			: TEXCOORD0;
+    float3 Light  			: TEXCOORD1;
+    float3 WorldNormal  	: TEXCOORD2;
+    float3 WorldPos  		: TEXCOORD3;
+	float3 WorldEyePos		: TEXCOORD4;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    SFMatrix WVP = mul(WORLD_MATRIX,VIEW_PROJECTION_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+   
+    Out.Pos  = mul(Input.Pos, WVP);             // position (projected)
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    float3 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+
+	Out.Light = L;
+	Out.WorldNormal = WorldNorm;
+	Out.WorldPos = WorldPos;
+	Out.WorldEyePos = EYE_POS;
+    
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+ 
+
+void Gooch(VS_OUTPUT IN,float4 SurfaceColor,
+		out float4 DiffuseContrib,
+		out float4 SpecularContrib)
+{
+    float3 Ln = normalize(IN.Light);
+    float3 Nn = normalize(IN.WorldNormal);
+    float3 Vn = normalize(IN.WorldEyePos - IN.WorldPos);
+    float3 Hn = normalize(Vn + Ln);
+    float hdn = pow(max(0,dot(Hn,Nn)),GOOCHY_SPECULAR_EXPONENT);
+    hdn = hdn * (GOOCHY_STRENGTH_GLOSS_DROPOFF+smoothstep(GOOCHY_MIN_GLOSS_DROPOFF,GOOCHY_MAX_GLOSS_DROPOFF,hdn)*(1.0-GOOCHY_STRENGTH_GLOSS_DROPOFF));
+    SpecularContrib = hdn * SKY_COLOR * PLANET_LIGHTCOLOR_COMMON;
+    float ldn = dot(Ln,Nn);
+    float mixer = 0.5 * (ldn + 1.0);
+    float diffComp = max(0,ldn);
+    float3 surfColor = lerp(SurfaceColor*SKY_COLOR*0.1f,SurfaceColor,mixer);
+    float3 toneColor = lerp(PLANET_LIGHTCOLOR_COMMON*0.1f,SKY_COLOR*0.3f,mixer);
+    DiffuseContrib = float4((surfColor + toneColor),1);
+}
+
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+	
+	float4 Out = (float4)0;
+	
+	float4 diffContrib;
+	float4 specContrib;
+	float4 SurfaceColor = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	Gooch(Input,SurfaceColor,diffContrib,specContrib);
+	Out = diffContrib + specContrib + ATMOSPHERE_AMBIENT;
+	Out.w = 0.0f;
+	
+	return Out;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaBlendEnable = false;
+        AlphaTestEnable = false;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+
+    }
+}

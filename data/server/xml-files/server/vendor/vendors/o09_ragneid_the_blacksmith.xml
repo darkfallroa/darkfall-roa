@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Dwarf Big Female"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Ragneid the Blacksmith"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Shopkeeper 01"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_blacksmith_basic.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList>
+      <TrainingItem>
+        <SFString Value="train_blacksmith_basic.xml"/>
+      </TrainingItem>
+    </TrainingList>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="o09_timber_for_eirhjelms_mineshafts.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="o09_stones_for_eirhjelms_walls.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="o09_solid_walls_in_eirhjelm.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="15"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

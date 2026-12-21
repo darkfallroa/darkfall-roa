@@ -1,0 +1,9 @@
+// Pet glow, blades and trims worn by a skinned pet (the white rabbit's Lightbringer). Written by the
+// worldbuilder's PetBaker from Pets/shaders/ - edit it there.
+// roa_1p_StandardAnimation.teq plus ALPHA_GLOW: the game's own skinned glow (the dragon armour's), which
+// blooms in the texture's OWN colour - where alphaglowmetal.teq, the Lightbringer's static shader, has no
+// skinned form and the mounts' EQUIPMENT_EMISSION glows a fixed ember orange.
+#define NO_NMMAP
+#define ANIMATE_BONE
+#define ALPHA_GLOW
+#include "roa_1pshader.teq"

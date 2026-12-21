@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Lava"/>
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK"/>
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT"/>
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<SFString Value="Normal"/>
+<MultiSet>
+<SFBool Value="false"/>
+</MultiSet>
+</ActiveVersion>
+<Low>
+<SFBool Value="FALSE"/>
+<SFString Value="template.x"/>
+</Low>
+<Normal>
+<SFBool Value="FALSE"/>
+<SFString Value="p08_lava_lake_01.sfm"/>
+</Normal>
+<High>
+<SFBool Value="FALSE"/>
+<SFString Value="template.lx"/>
+</High>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal"/>
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="TRUE"/>
+<SFString Value="shaderlavalake.xml"/>
+</GlobalShader>
+<SubsetShaders>
+<Shader1>
+<SFString Value="DefaultShader.XML"/>
+<SFInteger Value="1"/>
+</Shader1>
+<Shader2>
+<SFString Value="DefaultShader.XML"/>
+<SFInteger Value="1"/>
+</Shader2>
+</SubsetShaders>
+</Normal>
+<NumberOfSubsets>
+<SFInteger Value="1"/>
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="lava.tga"/>
+</Texture0>
+</Subset0>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-146.2858124" Y="264.1165161" Z="-277.9429321"/>
+</Min>
+<Max>
+<SFVector3 X="-58.51438904" Y="264.1165161" Z="-190.1715393"/>
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-102.4001007" Y="264.1164856" Z="-230.8460999"/>
+</Center>
+<Radius>
+<SFFloat Value="55.44449234"/>
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-102.4001007" Y="264.1164856" Z="-230.8460999"/>
+</Center>
+<Radius>
+<SFFloat Value="55.44449234"/>
+</Radius>
+</BoundingSphere>
+</Subset0>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<PhysicsInformation>
+<PhysicsObjectType Value="Liquid"/>
+<WaterTransition>
+<Submerged Value="2.0"/>
+<Floating Value="1.5"/>
+<Surface Value="1.0"/>
+<Touching Value="0.1"/>
+</WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0"/>
+</MassCenter>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-100.5037689" Y="264.1168823" Z="-229.9937286"/>
+</Center>
+<Radius>
+<SFFloat Value="57.19098282"/>
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME"/>
+<FileName Value="p08_lava_lake_01.static.sfaabbtreecollisionscheme.sfc"/>
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME"/>
+<FileName Value="dummy.sfc"/>
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME"/>
+<FileName Value="dummy.sfc"/>
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+<VersionInformation Major="1" Minor="0"/>
+</SFObject>

@@ -1,0 +1,195 @@
+// Issue #294 -- FXAA final antialiasing pass (compact FXAA 3.11, quality-12 style).
+// SELF-CONTAINED standalone fullscreen shader compiled ONCE (loaded via roa_fxaa.xml, the same
+// mechanism as roa_objlight.xml). NOT in the material EffectFileList.
+//
+// Runs AFTER the tonemap final pass: SFPostProcessManager renders the final LDR frame into
+// FXAATexture and this shader draws the antialiased quad to the backbuffer. Input is already
+// final LDR color -- NO tonemapping here. The GUI is drawn after this pass and is not AA'd.
+//
+// Algorithm:
+//   1. 4+center luma taps -> local contrast; early out below the edge threshold.
+//   2. Corner taps -> horizontal/vertical edge classification (second-derivative estimate).
+//   3. End-of-edge search along the span (5 steps, growing stride) -> edge-midpoint offset.
+//   4. Sub-pixel blend, scaled by FXAA_Subpix (0..1, driven by the AA quality option).
+// The source sampler MUST be bilinear: the AA'd result IS a fractionally-shifted linear fetch.
+
+#include "shaderconfig.frag"
+
+texture SceneColor : REPTextureSceneColor;   // the tonemapped final LDR frame (FXAATexture)
+
+const shared float2 BackBufferParams : REPBackBufferParameters; // x = width, y = height (pixels)
+
+// Sub-pixel aliasing removal strength, 0..1 (FXAA 3.11 fxaaQualitySubpix).
+// Plain named parameter: SFPostProcessManager sets it via GetParameterByName("FXAA_Subpix") +
+// SetFloat (same idiom as DirtRemove in the downsample shaders) -- SFRenderEffect has no
+// generic user-float REP* semantic.
+float FXAA_Subpix = 0.75f;
+
+sampler2D SceneSampler =
+sampler_state
+{
+    Texture = <SceneColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+    MinFilter = Linear;
+    MagFilter = Linear;
+};
+
+// Minimum local contrast to AA, relative to the local max luma, plus an absolute floor so
+// noise in near-black areas is left alone (FXAA 3.11 quality defaults).
+static const float FXAA_EDGE_THRESHOLD     = 0.166f;   // 1/6
+static const float FXAA_EDGE_THRESHOLD_MIN = 0.0833f;  // 1/12
+// End-of-edge search strides (quality-12 preset: 5 taps, growing step).
+static const float FXAA_SEARCH_STEPS[5] = { 1.0f, 1.5f, 2.0f, 4.0f, 12.0f };
+
+// All texture fetches use tex2Dlod (top mip) like FXAA 3.11's FxaaTexTop: the search taps sit
+// inside flattened conditionals where implicit-derivative tex2D is not ps_3_0-safe.
+float FxaaLuma(float2 Pos)
+{
+    return dot(tex2Dlod(SceneSampler, float4(Pos, 0.0f, 0.0f)).rgb, float3(0.299f, 0.587f, 0.114f));
+}
+
+struct VS_INPUT  { float4 Pos : POSITION; float2 Tex : TEXCOORD0; };
+struct VS_OUTPUT { float4 Pos : POSITION; float2 Tex : TEXCOORD0; };
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+    Out.Pos = Input.Pos;
+    Out.Tex = Input.Tex;
+    return Out;
+}
+
+float4 PS(VS_OUTPUT Input) : COLOR0
+{
+    float2 rcpFrame = 1.0f / BackBufferParams; // texel size
+    float2 uv = Input.Tex;
+
+    // ---- 1. local contrast (4 + center taps) ----
+    float4 rgbaM = tex2Dlod(SceneSampler, float4(uv, 0.0f, 0.0f));
+    float lumaM = dot(rgbaM.rgb, float3(0.299f, 0.587f, 0.114f));
+    float lumaN = FxaaLuma(uv + float2(0.0f, -rcpFrame.y));
+    float lumaS = FxaaLuma(uv + float2(0.0f,  rcpFrame.y));
+    float lumaW = FxaaLuma(uv + float2(-rcpFrame.x, 0.0f));
+    float lumaE = FxaaLuma(uv + float2( rcpFrame.x, 0.0f));
+
+    float rangeMax = max(lumaM, max(max(lumaN, lumaS), max(lumaW, lumaE)));
+    float rangeMin = min(lumaM, min(min(lumaN, lumaS), min(lumaW, lumaE)));
+    float range = rangeMax - rangeMin;
+
+    if (range < max(FXAA_EDGE_THRESHOLD_MIN, rangeMax * FXAA_EDGE_THRESHOLD))
+        return rgbaM; // flat area -- pass through untouched
+
+    // ---- 2. corners + edge direction ----
+    float lumaNW = FxaaLuma(uv + float2(-rcpFrame.x, -rcpFrame.y));
+    float lumaNE = FxaaLuma(uv + float2( rcpFrame.x, -rcpFrame.y));
+    float lumaSW = FxaaLuma(uv + float2(-rcpFrame.x,  rcpFrame.y));
+    float lumaSE = FxaaLuma(uv + float2( rcpFrame.x,  rcpFrame.y));
+
+    float lumaNS   = lumaN + lumaS;
+    float lumaWE   = lumaW + lumaE;
+    float lumaNWSW = lumaNW + lumaSW;
+    float lumaNESE = lumaNE + lumaSE;
+    float lumaNWNE = lumaNW + lumaNE;
+    float lumaSWSE = lumaSW + lumaSE;
+
+    // second-derivative edge estimate: is the aliased edge horizontal or vertical?
+    float edgeHorz = abs(-2.0f * lumaW + lumaNWSW) + abs(-2.0f * lumaM + lumaNS) * 2.0f + abs(-2.0f * lumaE + lumaNESE);
+    float edgeVert = abs(-2.0f * lumaN + lumaNWNE) + abs(-2.0f * lumaM + lumaWE) * 2.0f + abs(-2.0f * lumaS + lumaSWSE);
+    bool horzSpan = edgeHorz >= edgeVert;
+
+    // pick the edge side with the steeper gradient
+    float luma1 = horzSpan ? lumaN : lumaW;
+    float luma2 = horzSpan ? lumaS : lumaE;
+    float gradient1 = luma1 - lumaM;
+    float gradient2 = luma2 - lumaM;
+    bool is1Steepest = abs(gradient1) >= abs(gradient2);
+    float gradientScaled = 0.25f * max(abs(gradient1), abs(gradient2));
+
+    float stepLength = horzSpan ? rcpFrame.y : rcpFrame.x;
+    float lumaLocalAvg;
+    if (is1Steepest) {
+        stepLength = -stepLength;
+        lumaLocalAvg = 0.5f * (luma1 + lumaM);
+    } else {
+        lumaLocalAvg = 0.5f * (luma2 + lumaM);
+    }
+
+    // shift half a texel onto the edge
+    float2 posBase = uv;
+    if (horzSpan)
+        posBase.y += stepLength * 0.5f;
+    else
+        posBase.x += stepLength * 0.5f;
+
+    // ---- 3. end-of-edge search along the span ----
+    float2 offNP = horzSpan ? float2(rcpFrame.x, 0.0f) : float2(0.0f, rcpFrame.y);
+    float2 posN = posBase - offNP * FXAA_SEARCH_STEPS[0];
+    float2 posP = posBase + offNP * FXAA_SEARCH_STEPS[0];
+
+    float lumaEndN = FxaaLuma(posN) - lumaLocalAvg;
+    float lumaEndP = FxaaLuma(posP) - lumaLocalAvg;
+    bool doneN = abs(lumaEndN) >= gradientScaled;
+    bool doneP = abs(lumaEndP) >= gradientScaled;
+
+    [unroll]
+    for (int i = 1; i < 5; ++i) {
+        if (!doneN) {
+            posN -= offNP * FXAA_SEARCH_STEPS[i];
+            lumaEndN = FxaaLuma(posN) - lumaLocalAvg;
+            doneN = abs(lumaEndN) >= gradientScaled;
+        }
+        if (!doneP) {
+            posP += offNP * FXAA_SEARCH_STEPS[i];
+            lumaEndP = FxaaLuma(posP) - lumaLocalAvg;
+            doneP = abs(lumaEndP) >= gradientScaled;
+        }
+    }
+
+    // distance from this pixel to each end of the edge
+    float dstN = horzSpan ? (uv.x - posN.x) : (uv.y - posN.y);
+    float dstP = horzSpan ? (posP.x - uv.x) : (posP.y - uv.y);
+    bool directionN = dstN < dstP;
+    float dst = min(dstN, dstP);
+    float spanLength = dstN + dstP;
+
+    // only offset when the closer end's luma jump opposes the center pixel's side of the edge
+    // (otherwise we are past the end of the aliased step and must not blur)
+    bool isLumaMSmaller = (lumaM - lumaLocalAvg) < 0.0f;
+    bool goodSpan = directionN ? ((lumaEndN < 0.0f) != isLumaMSmaller)
+                               : ((lumaEndP < 0.0f) != isLumaMSmaller);
+    float pixelOffset = goodSpan ? ((dst * (-1.0f / max(spanLength, 1e-6f))) + 0.5f) : 0.0f;
+
+    // ---- 4. sub-pixel blend (smoothed average-vs-center contrast, squared) ----
+    float subpixA = (lumaNS + lumaWE) * 2.0f + (lumaNWSW + lumaNESE);
+    float subpixB = saturate(abs(subpixA * (1.0f / 12.0f) - lumaM) / range);
+    float subpixC = ((-2.0f * subpixB) + 3.0f) * (subpixB * subpixB); // smoothstep
+    float subpix = subpixC * subpixC * FXAA_Subpix;
+
+    float finalOffset = max(pixelOffset, subpix);
+
+    float2 finalUv = uv;
+    if (horzSpan)
+        finalUv.y += finalOffset * stepLength;
+    else
+        finalUv.x += finalOffset * stepLength;
+
+    return float4(tex2Dlod(SceneSampler, float4(finalUv, 0.0f, 0.0f)).rgb, rgbaM.a);
+}
+
+technique T0
+{
+    pass P0
+    {
+        ZEnable          = false;
+        ZWriteEnable     = false;
+        CullMode         = CCW;
+        Lighting         = false;
+        FogEnable        = false;
+        AlphaTestEnable  = false;
+        AlphaBlendEnable = false;
+        ColorWriteEnable = ALPHA | RED | GREEN | BLUE;
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+    }
+}

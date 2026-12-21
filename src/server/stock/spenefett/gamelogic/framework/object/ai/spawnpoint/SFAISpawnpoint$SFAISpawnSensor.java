@@ -1,0 +1,14 @@
+// Decompiled from the shipped class; may need hand fixes to recompile
+/*
+ * Decompiled with CFR 0.152.
+ */
+package spenefett.gamelogic.framework.object.ai.spawnpoint;
+
+public enum SFAISpawnpoint$SFAISpawnSensor {
+    REGISTERED,
+    UNREGISTERED,
+    WAITING_REG,
+    WAITING_UNREG;
+
+}
+

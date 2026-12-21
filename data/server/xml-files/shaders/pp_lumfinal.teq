@@ -1,0 +1,91 @@
+//Luminance Final
+
+#include "shaderconfig.frag"
+
+
+texture SourceColor : REPTexturePrevBlendTex;
+
+
+sampler2D SrcColorSampler =
+sampler_state
+{
+    Texture = <SourceColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Linear;
+    MipFilter = Linear;
+#endif	
+};
+
+
+//Sample in 16 block square with 0.5f offset
+
+static const int KernelSize = 16;
+
+
+float2 PixelCoordsFilter[KernelSize] =
+{
+    { 1.5,  -1.5 },
+    { 1.5,  -0.5 },
+    { 1.5,   0.5 },
+    { 1.5,   1.5 },
+
+    { 0.5,  -1.5 },
+    { 0.5,  -0.5 },
+    { 0.5,   0.5 },
+    { 0.5,   1.5 },
+
+    {-0.5,  -1.5 },
+    {-0.5,  -0.5 },
+    {-0.5,   0.5 },
+    {-0.5,   1.5 },
+
+    {-1.5,  -1.5 },
+    {-1.5,  -0.5 },
+    {-1.5,   0.5 },
+    {-1.5,   1.5 },
+};
+
+
+float2 TexelCoordsFilter[KernelSize];
+
+
+
+
+float4 LumFinal( in float2 Tex : TEXCOORD0 ) : COLOR0
+{
+    float Sum = 0;
+
+    for (int i = 0; i < KernelSize; i++)
+    {    
+        Sum += tex2D( SrcColorSampler, Tex + TexelCoordsFilter[i].xy );
+    }
+    
+    Sum = exp(Sum/KernelSize);
+    
+    return float4(Sum,Sum,Sum,1.0f);
+    
+}
+
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+   
+        VertexShader = null;
+        PixelShader = compile ps_2_0 LumFinal();
+        ZEnable = false;
+    
+    }
+}

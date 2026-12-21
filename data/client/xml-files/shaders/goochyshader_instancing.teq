@@ -1,0 +1,176 @@
+
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+#include "environment.frag"
+#include "lighting.frag"
+#include "stdio.frag"
+
+#include "instancing.frag"
+#include "shadowmap.frag"
+
+#include "ssao.frag"
+
+//Tell that this one is an instancing shader
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  			: POSITION;
+    float2 Tex  			: TEXCOORD0;
+    float3 Light  			: TEXCOORD1;
+    float3 WorldNormal  	: TEXCOORD2;
+    float4 WorldPos  		: TEXCOORD3;
+	float3 WorldEyePos		: TEXCOORD4;
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos 				: TEXCOORD5;
+#endif	
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+	//Instancing data
+	float4 WMat1 : TEXCOORD5;
+	float4 WMat2 : TEXCOORD6;
+	float4 WMat3 : TEXCOORD7;
+	float4 WMat4 : TEXCOORD8;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+	SFMatrix WMat;
+	WMat[0] = Input.WMat1;
+	WMat[1] = Input.WMat2;
+	WMat[2] = Input.WMat3;
+	WMat[3] = Input.WMat4;
+	
+
+    SFMatrix WVP = mul(WMat,VIEW_PROJECTION_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+   
+    Out.Pos  = mul(Input.Pos, WVP);             // position (projected)
+
+#ifdef DEPTH_WRITE_ENABLE	
+	Out.ZPos = Out.Pos.z;
+#endif
+	
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WMat));
+    float4 WorldPos = mul(Input.Pos,WMat);
+
+	Out.Light = L;
+	Out.WorldNormal = WorldNorm;
+	Out.WorldPos = WorldPos;
+	Out.WorldEyePos = EYE_POS;
+    
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+
+    return Out;
+}
+
+
+ 
+
+void Gooch(VS_OUTPUT IN,float4 SurfaceColor,
+		out float4 DiffuseContrib,
+		out float4 SpecularContrib)
+{
+    float3 Ln = normalize(IN.Light);
+    float3 Nn = normalize(IN.WorldNormal);
+    float3 Vn = normalize(IN.WorldEyePos - IN.WorldPos.xyz);
+    float3 Hn = normalize(Vn + Ln);
+    float hdn = pow(max(0,dot(Hn,Nn)),GOOCHY_SPECULAR_EXPONENT);
+    hdn = hdn * (GOOCHY_STRENGTH_GLOSS_DROPOFF+smoothstep(GOOCHY_MIN_GLOSS_DROPOFF,GOOCHY_MAX_GLOSS_DROPOFF,hdn)*(1.0-GOOCHY_STRENGTH_GLOSS_DROPOFF));
+    SpecularContrib = hdn * SKY_COLOR * PLANET_LIGHTCOLOR_COMMON;
+    float ldn = dot(Ln,Nn);
+    float mixer = 0.5 * (ldn + 1.0);
+    float diffComp = max(0,ldn);
+    float3 surfColor = lerp(SurfaceColor*SKY_COLOR*0.1f,SurfaceColor,mixer);
+    float3 toneColor = lerp(PLANET_LIGHTCOLOR_COMMON*0.1f,SKY_COLOR*0.3f,mixer);
+    DiffuseContrib = float4((surfColor + toneColor),1);
+}
+
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+	
+	float4 Color;
+	
+	float4 diffContrib;
+	float4 specContrib;
+	float4 SurfaceColor = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	Gooch(Input,SurfaceColor,diffContrib,specContrib);
+	Color = diffContrib + specContrib + ATMOSPHERE_AMBIENT;
+	Color.w = 0.0f;
+
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	L = MaskShadowBySunFacing(L, Input.WorldNormal, -PLANET_LIGHTDIR_COMMON);   // #296 back-face bleed gate
+	Color = GetShadowValue(Color,L);
+#endif
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+		
+	Out.Color = Color;
+	Out.Effect = 0;
+#ifdef SSAO_ENABLE
+	Out.Depth = SSAO_getZVal(Input.ZPos);
+#endif
+	
+	
+	
+	return Out;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaBlendEnable = false;
+        AlphaTestEnable = false;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = false;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+
+    }
+}

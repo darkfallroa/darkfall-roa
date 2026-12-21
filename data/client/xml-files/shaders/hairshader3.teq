@@ -1,0 +1,200 @@
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "object.frag"
+#include "mathconstants.frag"
+#include "wind.frag"
+#include "texture.frag"
+
+#include "instancing.frag"
+#include "shadowmap.frag"
+
+#include "ssao.frag"
+
+
+bool Transparent : REInfoTransparent = true;
+
+float4 DiffMaterial : REPMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+float PowerMaterial : REPMaterialPower = 0.0f;
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   		: TEXCOORD1;
+#endif 
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos 				: TEXCOORD2;
+#endif	
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float4 Diff : COLOR0;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+//the frequency
+const float LerpFrequency : REInfoLerpPositionDirectionFrequency = 1.0f/20.0f;
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    float3 ObjectSize = getBBScale();
+    
+    float3 MinValues;
+
+    float3 NewPos = Input.Pos;
+    
+    
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+	int4 IndexVector = D3DCOLORtoUBYTE4(Input.Diff);
+	
+	float Checker = (float)IndexVector[1]/255.0f;
+    
+   float MPly = saturate(1.0f - Checker);
+   float3 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+   float3 NormLerpPos = normalize(LERP_POS_DIRECTION);
+   
+   
+
+   float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+
+ 	float Move = saturate(dot(NormLerpPos,-WorldNorm));   	
+
+   float Move2 = saturate(dot(WIND_DIR,-WorldNorm));
+
+
+   float FracWorld = saturate(0.7f + frac(WorldPos.x));
+
+   float WindFactor = SFGetPeriodicSinTimeValue(0.0f, MPly, WIND_SPEED*10.0f*(MPly*FracWorld*0.5f),0.0f);
+   WindFactor *=WindFactor;
+   
+   //get the length of the vector
+   float Len = length(LERP_POS_DIRECTION);
+   float LenMul = 1.0f;
+   if (Len > (ObjectSize.x*0.5f))
+   {
+   		LenMul = ObjectSize.x*0.5f/Len;
+   }
+   
+   
+   float3 DirOffset = 2*LERP_POS_DIRECTION*MPly*Move*LenMul;
+   DirOffset += WIND_DIR * MPly * (ObjectSize.x + ObjectSize.z)*0.125f*0.15f*Move2*WindFactor;
+   
+	WorldPos -= DirOffset;   
+	
+
+    Out.Pos = mul(float4(WorldPos,1.0f),VIEW_PROJECTION_MATRIX);
+
+#ifdef SHADER_SHADOW_ENABLE	
+	Out.WorldPos = float4(WorldPos,1.0f);
+#endif	
+#ifdef DEPTH_WRITE_ENABLE	
+	Out.ZPos = Out.Pos.z;
+#endif
+    
+    float Diff = saturate(dot(WorldNorm, L));
+    //Out.Diff = saturate((Diff * PLANET_LIGHTCOLOR_COMMON * DiffMaterial)  + ATMOSPHERE_AMBIENT);
+    Out.Diff = saturate((Diff * PLANET_LIGHTCOLOR_COMMON)  + ATMOSPHERE_AMBIENT);
+    Out.Diff.w = 1.0f;
+    
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3	Out = (STD_PS_OUTPUT_3)0;
+	float4 Color = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+
+	float4 OrigTex = BaseTex;
+	
+	//Transparance is from [0.0,0.8]; x*0.8=1.0	
+	float Alpha = BaseTex.a * (1.0/0.8);
+	//Lep is from [0,8,1.0]
+	float LerpVal = saturate(BaseTex.a - 0.8);
+	//[0.0,0.2]
+	LerpVal = LerpVal * (1.0/0.2);
+	
+	BaseTex *= DiffMaterial;
+	
+	Color = lerp(BaseTex,OrigTex,LerpVal);
+	Color.a = Alpha;
+	
+	Color *= Input.Diff;
+	
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	Color = GetShadowValue(Color,L);
+#endif
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+	
+
+	Out.Color = Color;
+	Out.Effect = 0;
+#ifdef SSAO_ENABLE
+	Out.Depth = SSAO_NO_EFFECT; //SSAO_getZVal(Input.ZPos);
+#endif
+	return Out;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = RED|BLUE|GREEN;
+
+        AlphaBlendEnable = true;
+        AlphaTestEnable = false;
+        SrcBlend = SRCALPHA;
+        DestBlend = INVSRCALPHA;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = false;
+        CullMode = NONE;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+	}
+
+}

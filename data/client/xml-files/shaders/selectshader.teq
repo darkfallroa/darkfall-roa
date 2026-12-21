@@ -1,0 +1,109 @@
+
+//The default technique. No external stuff is needed here
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "mathtypes.frag"
+#include "sampler.frag"
+
+texture Tex0 : REPTextureDirect;
+
+
+float4 Diffuse = { 2.f, 0.3f, 0.3f, 0.01f };
+
+ 
+struct VS_OUTPUT
+{
+    float4 Position  	: POSITION;    // position of the vertex
+    float4 Diffuse   	: COLOR0;      // diffuse color of the vertex
+    float2 Tex  	: TEXCOORD0;   // texcoord of the vertex
+};
+
+struct PS_OUTPUT
+{   
+    float4 RGBColor : COLOR0;  // Pixel color    
+};
+
+
+VS_OUTPUT DilleShader( float4 vPos : POSITION, 
+                                     float3 vNormal : NORMAL,
+                                     float2 Tex : TEXCOORD0 )
+{
+    VS_OUTPUT Output = (VS_OUTPUT)0;
+
+    SFMatrix mWorldViewProjection = OBJECT_WVP;
+	
+    Output.Position = mul(vPos, mWorldViewProjection);
+    Output.Tex = Tex;
+    Output.Diffuse = Diffuse;
+    return Output;
+}
+
+
+PixelShader DillePSShader = asm
+{
+  ps.1.4 ;
+
+  def c0,1.0f,1.0f,1.0f,1.0f; 
+  def c1,1.0f,0.4f,0.4f,0.1f; 
+
+  texld r0, t0 ; 		    
+  
+  dp4 r0.a , r0 , c0 ;  // incorporate all channels to decide what is transparent
+  mul r0 , r0 , c1  ; 
+} ; 
+
+/*
+
+PS_OUTPUT DillePSShader( VS_OUTPUT In )
+{
+    PS_OUTPUT Output = (PS_OUTPUT)0;
+    float4 BaseTex = tex2D(DEFAULT_SAMPLER, In.Tex);
+    
+    Output.RGBColor = BaseTex * In.Diffuse;
+    Output.RGBColor.a = dp3( Output.RGBColor , Mask ) ; 
+    
+    return Output;
+}
+*/
+
+
+
+
+//
+// Technique 0 - One pass Default and best technique
+//
+
+technique T0
+{
+    pass P0
+    {
+    
+  	Texture[0] = (Tex0);
+
+        Lighting       = false;
+//        Lighting       = false;
+        SpecularEnable = false;
+        DitherEnable   = True;
+        Shademode      = Gouraud;
+    	FogEnable 	= FALSE;
+        FillMode       = Solid;
+        AlphaBlendEnable = FALSE;
+        SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+
+        AlphaBlendEnable = FALSE ;
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE ;
+       	CullMode = CCW;
+
+        AlphaTestEnable = TRUE ;
+        ALPHAREF = 0;
+        ALPHAFUNC = NOTEQUAL;
+        
+        VertexShader = compile vs_1_1 DilleShader();
+        //PixelShader  = compile ps_3_0 DillePSShader();
+       	PixelShader = (DillePSShader);
+       	//PixelShaderConstantF[0]			= float4(1.0f, 1.0f, 1.0f, 1.0f);
+       	//PixelShaderConstantF[1]			= float4(1.f, 1.f, 1.f, 2.f);
+    }
+}

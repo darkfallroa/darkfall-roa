@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Mahirim Robe Female"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Murion-tai the Arcanist"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Robe Wearing 01"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_arcanist_mahirim_basic.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList>
+      <TrainingItem>
+        <SFString Value="train_arcanist_basic.xml"/>
+      </TrainingItem>
+    </TrainingList>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="i12_mandrakes_for_muriontai.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="i12_sulfur_for_muriontai.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="i12_resin_for_muriontai.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="i12_magic_support_for_silverspear.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="15"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

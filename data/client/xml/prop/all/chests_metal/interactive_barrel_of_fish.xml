@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_barrel of fish"/>
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK"/>
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT"/>
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<SFString Value="Normal"/>
+<MultiSet>
+<SFBool Value="false"/>
+</MultiSet>
+</ActiveVersion>
+<Low>
+<SFBool Value="FALSE"/>
+<SFString Value="template.x"/>
+</Low>
+<Normal>
+<SFBool Value="FALSE"/>
+<SFString Value="interactive_barrel_of_fish.sfm"/>
+</Normal>
+<High>
+<SFBool Value="FALSE"/>
+<SFString Value="template.lx"/>
+</High>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal"/>
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="TRUE"/>
+<SFString Value="shaderprop_alphametal.xml"/>
+</GlobalShader>
+<SubsetShaders>
+<Shader1>
+<SFString Value="DefaultShader.XML"/>
+<SFInteger Value="1"/>
+</Shader1>
+<Shader2>
+<SFString Value="DefaultShader.XML"/>
+<SFInteger Value="1"/>
+</Shader2>
+</SubsetShaders>
+</Normal>
+<NumberOfSubsets>
+<SFInteger Value="1"/>
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="loot_fish_barrel01.bmp"/>
+</Texture0>
+</Subset0>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-0.4665565789" Y="-0.0005338820629" Z="-0.4737539589"/>
+</Min>
+<Max>
+<SFVector3 X="0.4665565789" Y="0.9982413054" Z="0.4737539589"/>
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.01963622123" Y="0.6071989536" Z="-0.005250337999"/>
+</Center>
+<Radius>
+<SFFloat Value="0.7431007624"/>
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.01963622123" Y="0.6071989536" Z="-0.005250337999"/>
+</Center>
+<Radius>
+<SFFloat Value="0.7431007624"/>
+</Radius>
+</BoundingSphere>
+</Subset0>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<PhysicsInformation>
+<PhysicsObjectType Value="Static"/>
+<WaterTransition>
+<Submerged Value="2.0"/>
+<Floating Value="1.5"/>
+<Surface Value="1.0"/>
+<Touching Value="0.1"/>
+</WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0"/>
+</MassCenter>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.002358682919" Y="0.5888851881" Z="-0.004012042657"/>
+</Center>
+<Radius>
+<SFFloat Value="0.7290819287"/>
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME"/>
+<FileName Value="interactive_barrel_of_fish.static.sfaabbtreecollisionscheme.sfc"/>
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME"/>
+<FileName Value="dummy.sfc"/>
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME"/>
+<FileName Value="dummy.sfc"/>
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+<VersionInformation Major="1" Minor="0"/>
+</SFObject>

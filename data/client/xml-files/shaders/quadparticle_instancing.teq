@@ -1,0 +1,439 @@
+
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "time.frag"
+#include "mathfunctions.frag"
+#include "camera.frag"
+#include "physics.frag"
+#include "wind.frag"
+#include "alphaHDRL.frag"
+#include "instancing.frag"
+#include "motionblur.frag"
+#include "stdio.frag"
+
+texture Tex0 : REPTextureDirect;
+
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_CUSTOM;
+
+#define INSTANCE_8_TEXTURES
+
+texture ITex0 = NULL;
+texture ITex1 = NULL;
+texture ITex2 = NULL;
+texture ITex3 = NULL;
+texture ITex4 = NULL;
+texture ITex5 = NULL;
+texture ITex6 = NULL;
+texture ITex7 = NULL;
+
+
+sampler T0S = sampler_state
+{
+   texture = <ITex0>;
+   AddressU = WRAP;
+   AddressV = WRAP;
+};
+sampler T1S = sampler_state
+{
+   texture = <ITex1>;
+   AddressU = WRAP;
+   AddressV = WRAP;
+};
+sampler T2S = sampler_state
+{
+   texture = <ITex2>;
+   AddressU = WRAP;
+   AddressV = WRAP;
+};
+sampler T3S = sampler_state
+{
+   texture = <ITex3>;
+   AddressU = WRAP;
+   AddressV = WRAP;
+};
+sampler T4S = sampler_state
+{
+   texture = <ITex4>;
+   AddressU = WRAP;
+   AddressV = WRAP;
+};
+sampler T5S = sampler_state
+{
+   texture = <ITex5>;
+   AddressU = WRAP;
+   AddressV = WRAP;
+};
+sampler T6S = sampler_state
+{
+   texture = <ITex6>;
+   AddressU = WRAP;
+   AddressV = WRAP;
+};
+sampler T7S = sampler_state
+{
+   texture = <ITex7>;
+   AddressU = WRAP;
+   AddressV = WRAP;
+};
+
+
+
+
+
+struct PARTICLE_VS_INPUT
+{
+   float4 LaunchVector	: POSITION;
+   float3 Pos		: NORMAL;
+   float3 Tex		: TEXCOORD0;
+   //Instancing
+   float4 StartColor : COLOR0;
+   float4 EndColor	 : COLOR1;
+   float4 Position_OffsetScale : TEXCOORD1;
+   float4 Acceleration_StartSpeed_GravityInfluence_LifeTime : TEXCOORD2;
+   float4 PullPoint_PullAcceleration : TEXCOORD3;
+   float4 StartDirection_WindInfluence : TEXCOORD4;
+   float4 NumTextures_StartScale_EndScale_AnimationFrequency : TEXCOORD5;
+   float4 StartRotation_EndRotation_ScaleTurbulence_RotationTurbulence : TEXCOORD6;
+   float4 ColorTurbulence_MaxNumParticles_TextureNumber_MotionBlurMultiplier : TEXCOORD7;
+   float4 PrevParticlePosition_ScaleY : TEXCOORD8;
+};
+
+
+
+struct PARTICLE_VS_OUTPUT
+{
+   float4 Pos 	: POSITION;
+   float2 Tex	: TEXCOORD0;
+   float  TexNumber : TEXCOORD1;
+   float4  Effect  : TEXCOORD2;
+   float4 Diff	: COLOR0;
+   float  Fog	: FOG;
+};
+
+PARTICLE_VS_OUTPUT Particle_VS(PARTICLE_VS_INPUT Input)
+{
+    PARTICLE_VS_OUTPUT Out = (PARTICLE_VS_OUTPUT)0;
+
+	float ParticleNumber = Input.Tex.z;
+	float MaxNumParticles = Input.ColorTurbulence_MaxNumParticles_TextureNumber_MotionBlurMultiplier.y;
+
+	if (ParticleNumber < MaxNumParticles)
+	{
+		float4 StartColor= Input.StartColor;
+		float4 EndColor= Input.EndColor;
+
+		float3 ParticlePosition = Input.Position_OffsetScale.xyz;
+		float ParticleOffsetScale = Input.Position_OffsetScale.w;
+
+		float ParticleAcceleration = Input.Acceleration_StartSpeed_GravityInfluence_LifeTime.x;
+		float ParticleStartSpeed = Input.Acceleration_StartSpeed_GravityInfluence_LifeTime.y;
+		float GravityInfluence = Input.Acceleration_StartSpeed_GravityInfluence_LifeTime.z;
+		float ParticleLifeTime = Input.Acceleration_StartSpeed_GravityInfluence_LifeTime.w;
+
+		float3 PullPoint = Input.PullPoint_PullAcceleration.xyz;
+		float PullAcceleration = Input.PullPoint_PullAcceleration.w;
+
+		float3 ParticleStartDirection = Input.StartDirection_WindInfluence.xyz;
+		float WindInfluence = Input.StartDirection_WindInfluence.w;
+
+		int NumTextures = Input.NumTextures_StartScale_EndScale_AnimationFrequency.x;
+
+		float StartScale = Input.NumTextures_StartScale_EndScale_AnimationFrequency.y;
+		float EndScale = Input.NumTextures_StartScale_EndScale_AnimationFrequency.z;
+		float AnimationFrequency = Input.NumTextures_StartScale_EndScale_AnimationFrequency.w;
+
+		float StartRotation = Input.StartRotation_EndRotation_ScaleTurbulence_RotationTurbulence.x;
+		float EndRotation = Input.StartRotation_EndRotation_ScaleTurbulence_RotationTurbulence.y;
+
+		float ScaleTurbulencePercent = Input.StartRotation_EndRotation_ScaleTurbulence_RotationTurbulence.z;
+		float RotationTurbulencePercent = Input.StartRotation_EndRotation_ScaleTurbulence_RotationTurbulence.w;
+		float ColorTurbulencePercent = Input.ColorTurbulence_MaxNumParticles_TextureNumber_MotionBlurMultiplier.x;
+
+		float TextureNumber = Input.ColorTurbulence_MaxNumParticles_TextureNumber_MotionBlurMultiplier.z;
+		float MotionBlurMultiplier = Input.ColorTurbulence_MaxNumParticles_TextureNumber_MotionBlurMultiplier.w;
+	    
+	    
+	    float3 NewPos = Input.Pos;
+		float3 PrevPos = Input.Pos;
+	    //NewPos = SFVectorRotateZ(NewPos,SIN_TIME*SF_PI);
+	    //NewPos = SFVectorRotateX(NewPos,SIN_TIME*SF_PI/2.0f);
+	    //NewPos = SFVectorRotateY(NewPos,SIN_TIME*SF_PI/4.0f);
+	    
+	    
+	    
+		float PrevTotalTime = TOTAL_TIME_ACCURATE - FRAME_TIME;
+	    
+	    float LifeScale = TOTAL_TIME_ACCURATE/ParticleLifeTime;
+		float PrevLifeScale = PrevTotalTime/ParticleLifeTime;
+		
+	    LifeScale = frac(LifeScale + (Input.LaunchVector.w));
+		PrevLifeScale = frac(PrevLifeScale + (Input.LaunchVector.w));
+		
+		if (LifeScale < PrevLifeScale)
+			PrevLifeScale = LifeScale;
+		
+	    float AnimLifeScale = TOTAL_TIME_ACCURATE/AnimationFrequency;
+	    AnimLifeScale = frac(AnimLifeScale + (Input.LaunchVector.w));
+
+	    //LifeScale = frac(LifeScale + (Input.LaunchVector.w * LifeTimeAdd));
+	    //float LifeScale = frac((TOTAL_TIME + Input.LaunchVector.w)/ParticleLifeTime);
+
+
+	    float LifeTime = LifeScale * ParticleLifeTime;
+		float PrevLifeTime = PrevLifeScale * ParticleLifeTime;
+	    float HalfLife = LifeTime * 0.5f;
+		float PrevHalfLife = PrevLifeTime * 0.5f; 
+
+	    float Scale = lerp(StartScale + (StartScale * Input.LaunchVector.x *ScaleTurbulencePercent), EndScale + (EndScale * Input.LaunchVector.x *ScaleTurbulencePercent), LifeScale);
+	    float PrevScale = lerp(StartScale + (StartScale * Input.LaunchVector.x *ScaleTurbulencePercent), EndScale + (EndScale * Input.LaunchVector.x *ScaleTurbulencePercent), PrevLifeScale);
+
+	    float Rotation = lerp(StartRotation + (StartRotation * Input.LaunchVector.y * RotationTurbulencePercent),EndRotation + (EndRotation * Input.LaunchVector.y * RotationTurbulencePercent), LifeScale);
+
+	    float PrevRotation = lerp(StartRotation + (StartRotation * Input.LaunchVector.y * RotationTurbulencePercent),EndRotation + (EndRotation * Input.LaunchVector.y * RotationTurbulencePercent), PrevLifeScale);
+
+	    float4 Color = lerp(StartColor + (Input.LaunchVector.z * ColorTurbulencePercent),EndColor + (Input.LaunchVector.z * ColorTurbulencePercent), LifeScale);
+	    //float4 Color = lerp(StartColor,EndColor, LifeScale);
+
+	    NewPos = SFVectorRotateZ(NewPos,Rotation);
+	    NewPos *= Scale;
+
+		PrevPos = SFVectorRotateZ(PrevPos,PrevRotation);
+		PrevPos *= PrevScale;
+
+
+	    //Get Direction
+	    float3 MidPoint = ParticleOffsetScale * Input.LaunchVector;
+		MidPoint.y = MidPoint.y * Input.PrevParticlePosition_ScaleY.w ; 
+		float3 PrevMidPoint = MidPoint;
+	    //Pos = (vec * lifetime) * (accel^halflife)
+	    
+	    //First do the initial trajectory speed
+	    float3 Trajectory = ParticleStartSpeed * Input.LaunchVector * LifeTime;
+	    float3 PrevTrajectory = ParticleStartSpeed * Input.LaunchVector * PrevLifeTime;
+	    //float3 TrajAccel = ParticleStartDirection * pow(ParticleAcceleration,HalfLife) * saturate(ParticleAcceleration);
+	    float3 TrajAccel = ParticleStartDirection * ParticleAcceleration * LifeTime;
+	    float3 PrevTrajAccel = ParticleStartDirection * ParticleAcceleration * PrevLifeTime;
+		
+	    
+	    Trajectory += TrajAccel;
+		PrevTrajectory += PrevTrajAccel;
+	    
+	    //Now do the gravity
+	    float3 Gravity = GravityDirection * pow(GravityInfluence , HalfLife) * saturate(GravityInfluence);
+	    float3 Wind = WindDir * pow( WindInfluence , HalfLife ) * saturate(WindInfluence);    
+	    float3 PrevGravity = GravityDirection * pow(GravityInfluence , PrevHalfLife) * saturate(GravityInfluence);
+	    float3 PrevWind = WindDir * pow( WindInfluence , PrevHalfLife ) * saturate(WindInfluence);    
+	    
+	    
+	    MidPoint += Trajectory;
+	    MidPoint += Gravity;
+	    MidPoint += Wind;
+	    
+	    PrevMidPoint += PrevTrajectory;
+	    PrevMidPoint += PrevGravity;
+	    PrevMidPoint += PrevWind;
+	    
+	    //add Position to this
+	    //FIXME
+	    MidPoint += ParticlePosition;
+		PrevMidPoint += Input.PrevParticlePosition_ScaleY.xyz; //<-Update for prevposition
+	    
+
+	    //Now check the pullpoint
+	    float3 PullDir = PullPoint - MidPoint;
+	    float3 PrevPullDir = PullPoint - PrevMidPoint;
+	    PullDir = normalize(PullDir);
+		PrevPullDir = normalize(PrevPullDir);
+		
+	    float3 Pull = PullDir * pow( PullAcceleration , HalfLife ) * saturate(PullAcceleration);
+	    float3 PrevPull = PrevPullDir * pow( PullAcceleration , PrevHalfLife ) * saturate(PullAcceleration);
+	    
+	    MidPoint += Pull;
+		PrevMidPoint += PrevPull;
+	    
+	    
+	    
+	    //get the transpose viewmatrix
+	    //SFMatrix TV = SFMatrixTranspose(VIEW_MATRIX);
+		float3 CurPos = NewPos;
+	    NewPos = mul(NewPos,(float3x3)VIEW_MATRIX_TRANSPOSE);    
+		//PrevPos = mul(PrevPos,(float3x3)VIEW_MATRIX_TRANSPOSE);    
+	    NewPos += MidPoint;
+		CurPos += MidPoint;
+		PrevPos += PrevMidPoint;
+	    
+	    
+	    
+	    
+	    
+	    
+	    //Time ta do da texture 
+	    float TextureFactor = 1.0f/NumTextures;
+	    
+	    int RealNumTextures = NumTextures * NumTextures;
+	   
+	    //float CurrentTex = RealNumTextures * LifeScale;
+	    float CurrentTex = RealNumTextures * AnimLifeScale;
+	    
+	    CurrentTex  = floor(CurrentTex);
+	    //find out where we are
+	    float Y = floor(CurrentTex/NumTextures);
+	    float X = CurrentTex - (Y * NumTextures);
+	    
+	    float2 TexOut;
+	    TexOut.x = X * TextureFactor + Input.Tex.x * TextureFactor;
+	    TexOut.y = Y * TextureFactor + Input.Tex.y * TextureFactor;
+		
+	    
+	    
+	    
+	    
+	    Out.Pos = mul(float4(NewPos,1.0f),VIEW_PROJECTION_MATRIX);
+		float2 Eff = MB_GetBMVal_float(mul(float4(CurPos,1.0f),VIEW_PROJECTION_MATRIX),float4(PrevPos,1.0f),MotionBlurMultiplier);
+		//Out.Effect = float4(Eff,0.0f,0.0f);
+		Out.Effect = 0;
+	    Out.Tex = TexOut;
+	    Out.Diff = Color;
+		Out.TexNumber = TextureNumber;
+	    
+	    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+	}
+	else
+	{
+	  Out.Pos = float4(0,0,0,0);
+	  Out.Tex = 0;
+	  Out.Diff = 0;
+	  Out.Fog = 0.0;
+	  Out.Effect = float4(0,0,0,0);
+	  Out.TexNumber = 0;
+	}
+
+    
+    return Out;
+}
+
+//float4 Particle_PS(PARTICLE_VS_OUTPUT Input) : COLOR
+STD_PS_OUTPUT_3 Particle_PS(PARTICLE_VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+	float4 Tex;
+	
+	if (Input.TexNumber < 0.5f)
+	{
+		Tex = tex2D(T0S,Input.Tex);
+	}
+	else
+	if (Input.TexNumber < 1.5f)
+	{
+		Tex = tex2D(T1S,Input.Tex);
+	}
+	else
+	if (Input.TexNumber < 2.5f)
+	{
+		Tex = tex2D(T2S,Input.Tex);
+	}
+	else
+#ifdef INSTANCE_8_TEXTURES
+	if (Input.TexNumber < 3.5f)
+#endif
+	{
+		Tex = tex2D(T3S,Input.Tex);
+	}
+#ifdef INSTANCE_8_TEXTURES
+	else
+	if (Input.TexNumber < 4.5f)
+	{
+		Tex = tex2D(T4S,Input.Tex);
+	}
+	else
+	if (Input.TexNumber < 5.5f)
+	{
+		Tex = tex2D(T5S,Input.Tex);
+	}
+	else
+	if (Input.TexNumber < 6.5f)
+	{
+		Tex = tex2D(T6S,Input.Tex);
+	}
+	else
+	//if (Input.TexNumber == 7.0f)
+	{
+		Tex = tex2D(T7S,Input.Tex);
+		//Tex = 0.0f;
+		//Tex.a = 1.0f;
+	}
+#endif	
+
+	
+
+//	return Tex*Input.Diff;
+	Out.Color = Tex*Input.Diff;
+	if (Out.Color.a < 0.01f)
+	{
+		clip(-0.5f);
+	}
+	Out.Color.xyz = lerp(Out.Color.xyz,FOG_COLOR.xyz,Input.Fog);
+	Out.Effect = Input.Effect;
+#ifdef SSAO_ENABLE
+	Out.Depth = SSAO_NO_EFFECT;
+#endif	
+	//Out.Effect = Out.Color.a;
+	return Out;
+}
+
+
+
+//-0
+// 
+//
+
+technique T0
+{
+    pass P0
+    {
+	
+        AlphaTestEnable = false;
+        AlphaBlendEnable = true;
+	   	SRCBlend = SRCALPHA;
+	   	DestBlend = INVSRCALPHA;
+
+        ZEnable = true;
+		ZWriteEnable = false;
+
+	
+		FogEnable = false;
+        CullMode = CCW;
+	
+		ColorWriteEnable = RED|BLUE|GREEN;
+        VertexShader = compile vs_3_0 Particle_VS();
+        PixelShader  = compile ps_3_0 Particle_PS();
+        
+
+    }
+}
+
+
+technique T1
+{
+    pass P0
+    {
+	
+        ZEnable = TRUE;
+		ZWriteEnable = FALSE;
+
+
+	   	AlphablendEnable = True;
+	   	SRCBlend = SRCALPHA;
+	   	DestBlend = INVSRCALPHA;
+		
+		FogEnable = false;
+        CullMode = CCW;
+	
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+        VertexShader = compile vs_3_0 Particle_VS();
+        PixelShader  = compile ps_3_0 Particle_PS();
+    }
+}

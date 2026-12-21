@@ -1,0 +1,428 @@
+
+<XML>
+    <VersionInformation Incremental="0" Major="0" Minor="3"/>
+
+<!-- CONTAINERS -->
+	<SFRecipe ResourceName="r_bag" Quantity="1" Difficulty="0.0" 
+		DurationMultiplier="1.0" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_leather" Quantity="8" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_Tailoring" SkillLevel="25.0" 
+			InheritancePortion="4.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+	<SFRecipe ResourceName="r_bag red" Quantity="1" Difficulty="0.0"
+		DurationMultiplier="1.0" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_leather" Quantity="8" FractionLoss="10.0" />
+		<SFIngredient ResourceName="r_strawberries" Quantity="5" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_Tailoring" SkillLevel="50.0" 
+			InheritancePortion="4.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+	<SFRecipe ResourceName="r_bag green" Quantity="1" Difficulty="0.0" 
+		DurationMultiplier="1.0" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_leather" Quantity="8" FractionLoss="10.0" />
+		<SFIngredient ResourceName="r_hellbore" Quantity="5" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_Tailoring" SkillLevel="50.0" 
+			InheritancePortion="4.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+	<SFRecipe ResourceName="r_bag blue" Quantity="1" Difficulty="0.0" 
+		DurationMultiplier="1.0" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_leather" Quantity="8" FractionLoss="10.0" />
+		<SFIngredient ResourceName="r_blueberries" Quantity="5" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_Tailoring" SkillLevel="50.0" 
+			InheritancePortion="4.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+
+	<SFRecipe ResourceName="r_sack" Quantity="1" Difficulty="0.0" 
+		DurationMultiplier="1.0" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_cloth" Quantity="8" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_Tailoring" SkillLevel="1.0" 
+			InheritancePortion="2.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+	<SFRecipe ResourceName="r_sack red" Quantity="1" Difficulty="0.0" 
+		DurationMultiplier="1.0" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_cloth" Quantity="8" FractionLoss="10.0" />
+		<SFIngredient ResourceName="r_strawberries" Quantity="5" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_Tailoring" SkillLevel="25.0" 
+			InheritancePortion="2.5" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+	<SFRecipe ResourceName="r_sack green" Quantity="1" Difficulty="0.0" 
+		DurationMultiplier="1.0" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_cloth" Quantity="8" FractionLoss="10.0" />
+		<SFIngredient ResourceName="r_hellbore" Quantity="5" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_Tailoring" SkillLevel="25.0" 
+			InheritancePortion="2.5" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+	<SFRecipe ResourceName="r_sack blue" Quantity="1" Difficulty="0.0" 
+		DurationMultiplier="1.0" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_cloth" Quantity="8" FractionLoss="10.0" />
+		<SFIngredient ResourceName="r_blueberries" Quantity="5" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_Tailoring" SkillLevel="25.0" 
+			InheritancePortion="2.5" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+
+<!-- CLOTHING -->
+
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Footwear Simple_01">
+		<SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_leather"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>	
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Pants Simple_01">
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="0.25" SkillLevel="1.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Shirt Simple_01">
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="0.25" SkillLevel="1.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="0.0" DurationMultiplier="2.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Robe Simple_01">
+        <SFIngredient FractionLoss="0.0" Quantity="20" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="10" ResourceName="r_cloth"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_leather"/>
+		<SFRequiredSkill InheritancePortion="6.0" SkillLevel="1.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+<!-- FINE CLOTHING -->
+
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Footwear Fine_01">
+        <SFIngredient FractionLoss="0.0" Quantity="15" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_cloth"/>
+		<SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_leather"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Pants Fine_01">
+        <SFIngredient FractionLoss="0.0" Quantity="15" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="3.5" SkillLevel="1.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Shirt Fine_01">
+        <SFIngredient FractionLoss="0.0" Quantity="15" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="3.5" SkillLevel="1.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="2.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Robe Fine_01">
+        <SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="15" ResourceName="r_cloth"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_leather"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_quintessence"/>
+		<SFRequiredSkill InheritancePortion="12.5" SkillLevel="50.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.5" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Robe Extravagant_01">
+        <SFIngredient FractionLoss="0.0" Quantity="100" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="15" ResourceName="r_cloth"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_leather"/>
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_vital quintessence"/>
+		<SFRequiredSkill InheritancePortion="25.0" SkillLevel="100.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+<!--HOODS-->
+
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Hood Simple_01">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="1.0" SkillLevel="25"
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1"
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Fine Hood">
+        <SFIngredient FractionLoss="0.0" Quantity="10" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="2.5" SkillLevel="50"
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.0" Quantity="1"
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Assassins Hood">
+        <SFIngredient FractionLoss="0.0" Quantity="30" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_cloth"/>
+        <SFIngredient FractionLoss="1.0" Quantity="2" ResourceName="r_shadowcrest"/>
+		<SFRequiredSkill InheritancePortion="6.5" SkillLevel="75"	
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.25" Quantity="1"
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Hood Extravagant_01">
+        <SFIngredient FractionLoss="0.0" Quantity="25" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_cloth"/>
+        <SFIngredient FractionLoss="1.0" Quantity="5" ResourceName="r_greenleaf"/>
+		<SFRequiredSkill InheritancePortion="10.0" SkillLevel="100"
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+<!-- CLOTH ARMOR -->
+
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1"
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Cloth Arms">
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="0.25" SkillLevel="1.0"
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1"
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Cloth Pants">
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="0.25" SkillLevel="1.0"
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1"
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Cloth Helmet">
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="1.0"
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.5" Quantity="1"
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Cloth Torso">
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="1.0" SkillLevel="1.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+<!-- PADDED ARMOR -->
+
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Padded Arms">
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="25.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.0" Quantity="1"
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Padded Pants">
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="0.5" SkillLevel="25.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Padded Helmet">
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="1.0" SkillLevel="25.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.5" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Padded Torso">
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_cloth"/>
+		<SFRequiredSkill InheritancePortion="2.0" SkillLevel="25.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+<!-- LEATHER ARMOR -->
+
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1"
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Leather Boots">
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_leather"/>
+		<SFRequiredSkill InheritancePortion="1.5" SkillLevel="50.0" SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Leather Legs">
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_leather"/>
+		<SFRequiredSkill InheritancePortion="1.5" SkillLevel="50.0" SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Leather Girdle">
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_leather"/>
+		<SFRequiredSkill InheritancePortion="1.5" SkillLevel="50.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Leather Hands">
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_leather"/>
+		<SFRequiredSkill InheritancePortion="1.5" SkillLevel="50.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Leather Elbows">
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_leather"/>
+		<SFRequiredSkill InheritancePortion="1.5" SkillLevel="50.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Leather Shoulders">
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_leather"/>
+		<SFRequiredSkill InheritancePortion="1.5" SkillLevel="50.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Leather Arms">
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_leather"/>
+		<SFRequiredSkill InheritancePortion="1.5" SkillLevel="50.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Leather Pants">
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_leather"/>
+		<SFRequiredSkill InheritancePortion="1.5" SkillLevel="50.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Leather Helmet">
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_leather"/>
+		<SFRequiredSkill InheritancePortion="3.0" SkillLevel="50.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Leather Torso">
+        <SFIngredient FractionLoss="10.0" Quantity="12" ResourceName="r_leather"/>
+		<SFRequiredSkill InheritancePortion="6.0" SkillLevel="50.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+<!-- STUDDED ARMOR -->
+
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.0" Quantity="1"
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Studded Legs">
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_iron ingot"/>
+		<SFRequiredSkill InheritancePortion="2.0" SkillLevel="75.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Studded Girdle">
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_iron ingot"/>
+		<SFRequiredSkill InheritancePortion="2.0" SkillLevel="75.0" SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Studded Elbows">
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_iron ingot"/>
+		<SFRequiredSkill InheritancePortion="2.0" SkillLevel="75.0" SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Studded Shoulders">
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_iron ingot"/>
+		<SFRequiredSkill InheritancePortion="2.0" SkillLevel="75.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Studded Arms">
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_iron ingot"/>
+		<SFRequiredSkill InheritancePortion="2.0" SkillLevel="75.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.0" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Studded Pants">
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_iron ingot"/>
+		<SFRequiredSkill InheritancePortion="2.0" SkillLevel="75.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.5" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Studded Torso">
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_iron ingot"/>
+		<SFRequiredSkill InheritancePortion="6.5" SkillLevel="75.0" SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+<!-- BONE ARMOR -->
+
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.25" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Bone Legs">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_bone"/>
+		<SFRequiredSkill InheritancePortion="4.5" SkillLevel="100.0" SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.25" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Bone Girdle">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_bone"/>
+		<SFRequiredSkill InheritancePortion="4.5" SkillLevel="100.0" SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.25" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Bone Elbows">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_bone"/>
+		<SFRequiredSkill InheritancePortion="4.5" SkillLevel="100.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.25" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Bone Shoulders">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_bone"/>
+		<SFRequiredSkill InheritancePortion="4.5" SkillLevel="100.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.25" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Bone Arms">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_bone"/>
+		<SFRequiredSkill InheritancePortion="4.5" SkillLevel="100.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.25" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Bone Pants">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_bone"/>
+		<SFRequiredSkill InheritancePortion="4.5" SkillLevel="100.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.25" Quantity="1" 
+		RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Bone Helmet">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="12" ResourceName="r_bone"/>
+		<SFRequiredSkill InheritancePortion="8.0" SkillLevel="100.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.875" Quantity="1" RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Bone Torso">
+        <SFIngredient FractionLoss="0.0" Quantity="10" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_leather"/>
+		<SFIngredient FractionLoss="10.0" Quantity="24" ResourceName="r_bone"/>
+		<SFRequiredSkill InheritancePortion="15.0" SkillLevel="100.0" 
+			SkillName="s_Tailoring" UseInCraftingCheck="true"/>
+    </SFRecipe>
+</XML>

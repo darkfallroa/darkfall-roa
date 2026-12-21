@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<Config>
+<!--  Feature flags  -->
+    <MasteryCraftingAllowed>true</MasteryCraftingAllowed>
+<!-- Portal chambers are currently unsupported, setting this to true will allow them to be built but they are useless -->
+    <PortalChambersAllowed>false</PortalChambersAllowed>
+    <MarketAllowed>true</MarketAllowed>
+
+<!--  Structure alignment requirements  -->
+    <UseBankAlignmentRequirement>100</UseBankAlignmentRequirement>
+    <UseMarketAlignmentRequirement>250</UseMarketAlignmentRequirement>
+    <BindToBindStoneAlignmentRequirement>200</BindToBindStoneAlignmentRequirement>
+    <OpenGateAlignmentRequirement>200</OpenGateAlignmentRequirement>
+    <CloseGateAlignmentRequirement>200</CloseGateAlignmentRequirement>
+    <PlaceObeliskAlignmentRequirement>1000</PlaceObeliskAlignmentRequirement>
+
+<!--  Siege stuff  -->
+<!--
+If battlespike throw animation and cooldown don't change, expect a player to throw one every ~2.1 seconds with 16.5-17.2 damage.
+In local tests, it took 8.4 hp regeneration per second for a player to not be able to overcome it at all.
+-->
+<!-- 12 players to overcome regen. Keep in mind cities also typically have more towers. -->
+    <CityTowerRegeneration>100.8</CityTowerRegeneration>
+<!-- 8 players to overcome regen -->
+    <HamletTowerRegeneration>67.2</HamletTowerRegeneration>
+    <!-- Time in seconds before the stone becomes vulnerable after other objectives are fulfilled. Setting to 0 skips this phase -->
+    <BindStoneVulnerabilityCountdown>900</BindStoneVulnerabilityCountdown>
+    <!-- Time in seconds after a tower reaches the restoration HP threshold before it's enabled again -->
+    <TowerRestorationCountdown>3600</TowerRestorationCountdown>
+    <!-- Whether to fully restore bindstone hp after all guard towers are fully restored -->
+    <HealBindStoneOnGuardTowersRestored>false</HealBindStoneOnGuardTowersRestored>
+    <!--  The time ranges, in UTC, during which faction holdings can be challenged. Do not configure overlapping times! -->
+    <VulnerableTimeRanges>
+        <TimeRangeConfig>
+            <StartHour>17</StartHour>
+            <StartMinute>00</StartMinute>
+            <EndHour>21</EndHour>
+            <EndMinute>0</EndMinute>
+        </TimeRangeConfig>
+        <TimeRangeConfig>
+            <StartHour>00</StartHour>
+            <StartMinute>00</StartMinute>
+            <EndHour>4</EndHour>
+            <EndMinute>00</EndMinute>
+        </TimeRangeConfig>
+    </VulnerableTimeRanges>
+    <!-- After a city is taken by a faction, it will be invulnerable for this length of time. City will lose
+    invulnerability as soon as this period ends, unless it falls outside vulnerable time ranges. -->
+    <PostTakeOverProtectionPeriodSeconds>180000</PostTakeOverProtectionPeriodSeconds>
+    <!-- When a tower drops below these % of HP, the owning race alliance will be notified -->
+    <TowerDamageNotificationThresholds>
+        <int>90</int>
+        <int>75</int>
+        <int>50</int>
+        <int>25</int>
+    </TowerDamageNotificationThresholds>
+    <!-- Seconds that must pass before a tower can send a new damage notification to owning race alliance for the same
+     or a higher threshold than last time -->
+    <TowerDamageNotificationCooldownSeconds>60</TowerDamageNotificationCooldownSeconds>
+    <!-- Events that happened this long ago will be ignored when determining the winner of a faction city challenge. -->
+    <ChallengeDamageEventExpirationThresholdSeconds>600</ChallengeDamageEventExpirationThresholdSeconds>
+    <!-- Time after the last hit event is received that we'll wait for any damage log events that are querying for a
+    player's data. After this time elapses since the last hit damage is done, the winner will be determined with whatever
+    information could be obtained (ignoring events that couldn't get player data).
+     It should never really come into play under normal circumstances and acts as a safeguard to prevent the challenge
+    from never ending after the last hit.-->
+    <ChallengeDamageLogEndGracePeriodSeconds>6</ChallengeDamageLogEndGracePeriodSeconds>
+
+<!-- Prosperity config -->
+    <!-- Maximum range from a faction city that harvesting nodes can yield prosperity -->
+    <ProsperityRange>1000</ProsperityRange>
+    <!-- Chance of getting prosperity from a successful node harvest attempt, where 0.01 is 1% and 1.0 is 100% -->
+    <ProsperityChanceForHarvesting>1.0</ProsperityChanceForHarvesting>
+    <ProsperityGainedForHarvesting>0.5</ProsperityGainedForHarvesting>
+    <!-- Every time unspent prosperity surpasses this value, building of structures will be triggered -->
+    <MinimumUnspentProsperityForBuildingCheck>500.0</MinimumUnspentProsperityForBuildingCheck>
+    <!-- Cost of buildings will be [# of building modules] * [ProsperityCostMultiplier] -->
+    <ProsperityCostMultiplier>5.0</ProsperityCostMultiplier>
+    <!-- Announce to the owning alliance each time a city's TOTAL prosperity crosses a multiple of
+         this. Independent of MinimumUnspentProsperityForBuildingCheck above: unspent prosperity is
+         spent down by building, total never is, so the two counters drift apart and need not match.
+         0 or less disables milestone announcements. -->
+    <ProsperityMilestoneInterval>100.0</ProsperityMilestoneInterval>
+    <AnnounceProsperityMilestones>true</AnnounceProsperityMilestones>
+    <!-- Announce each structure a building pass completes, batched into one message per pass. -->
+    <AnnounceStructuresBuilt>true</AnnounceStructuresBuilt>
+    <ProsperityLossForGuardTowerDisable>250.0</ProsperityLossForGuardTowerDisable>
+    <MonsterKillProsperityRewardThresholds>
+        <Threshold>
+            <MinimumHp>700.0</MinimumHp>
+            <ProsperityReward>15.0</ProsperityReward>
+        </Threshold>
+        <Threshold>
+            <MinimumHp>400.0</MinimumHp>
+            <ProsperityReward>5.0</ProsperityReward>
+        </Threshold>
+        <Threshold>
+            <MinimumHp>300.0</MinimumHp>
+            <ProsperityReward>2.0</ProsperityReward>
+        </Threshold>
+        <Threshold>
+            <MinimumHp>150.0</MinimumHp>
+            <ProsperityReward>1.0</ProsperityReward>
+        </Threshold>
+        <Threshold>
+            <MinimumHp>0.0</MinimumHp>
+            <ProsperityReward>0.1</ProsperityReward>
+        </Threshold>
+    </MonsterKillProsperityRewardThresholds>
+<!--  Misc  -->
+    <!-- If a player is offline and gets kicked from a faction stone (likely due to losing the city), if they are
+    currently within this distance of the bindstone their camp spot will be set to their new bindstone after being assigned one
+    (ie, they will log in at that bind stone) -->
+    <FactionStoneBindLostRelocateCampPositionRange>500.0f</FactionStoneBindLostRelocateCampPositionRange>
+</Config>
+    

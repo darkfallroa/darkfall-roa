@@ -1,0 +1,55 @@
+<XML>
+    <VersionInformation Incremental="0" Major="0" Minor="3"/>
+
+	<SFRecipe ResourceName="r_empty bottle" Quantity="1" Difficulty="0.05" DurationMultiplier="0.5" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_gold" Quantity="10" FractionLoss="0.0" />
+		<SFIngredient ResourceName="r_sand" Quantity="5" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Smelting" SkillLevel="1.0" InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+	<SFRecipe ResourceName="r_iron ingot" Quantity="2" Difficulty="0.05" DurationMultiplier="0.5" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_iron ore" Quantity="5" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_Smelting" SkillLevel="1.0" InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+	<SFRecipe ResourceName="r_selentine ingot" Quantity="1" Difficulty="-0.05" DurationMultiplier="0.5" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_selentine ore" Quantity="2" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Smelting" SkillLevel="20.0" InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>	
+	<SFRecipe ResourceName="r_neithal ingot" Quantity="1" Difficulty="-0.05" DurationMultiplier="0.5" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_neithal ore" Quantity="2" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Smelting" SkillLevel="60.0" InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>	
+	<SFRecipe ResourceName="r_veilron ingot" Quantity="1" Difficulty="-0.05" DurationMultiplier="0.5" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_veilron ore" Quantity="2" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Smelting" SkillLevel="40.0" InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>	
+	<SFRecipe ResourceName="r_leenspar ingot" Quantity="1" Difficulty="-0.05" DurationMultiplier="0.5" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_leenspar ore" Quantity="2" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Smelting" SkillLevel="80.0" InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>	
+	<SFRecipe ResourceName="r_theyril ingot" Quantity="1" Difficulty="-0.05" DurationMultiplier="0.5" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_theyril ore" Quantity="2" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Smelting" SkillLevel="100.0" InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+
+<!-- Nugget to Ore-->
+	 <SFRecipe ResourceName="r_selentine ore" Quantity="1" Difficulty="-0.05" DurationMultiplier="0.5" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_selentine nugget" Quantity="5" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Smelting" SkillLevel="15.0" InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+	<SFRecipe ResourceName="r_veilron ore" Quantity="1" Difficulty="-0.05" DurationMultiplier="0.5" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_veilron nugget" Quantity="5" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Smelting" SkillLevel="35.0" InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>		
+	<SFRecipe ResourceName="r_neithal ore" Quantity="1" Difficulty="-0.05" DurationMultiplier="0.5" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_neithal nugget" Quantity="5" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Smelting" SkillLevel="55.0" InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>	
+	<SFRecipe ResourceName="r_leenspar ore" Quantity="1" Difficulty="-0.05" DurationMultiplier="0.5" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_leenspar nugget" Quantity="5" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Smelting" SkillLevel="75.0" InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>	
+	<SFRecipe ResourceName="r_theyril ore" Quantity="1" Difficulty="-0.05" DurationMultiplier="0.5" RequiredResourceName="r_Living Creatures">
+		<SFIngredient ResourceName="r_theyril nugget" Quantity="5" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Smelting" SkillLevel="95.0" InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>	
+</XML>

@@ -1,0 +1,39 @@
+
+// test without caustics
+// #define GEOM_TYPE_FROND
+
+// water surface, not bottom
+//#define WATERBOTTOM
+
+// foam
+#define GEOM_TYPE_BRANCH_DETAIL
+
+// enable water waves
+// TODO: apply shore attenuation twice?
+#define _GERSTNERDISPLACEMENT
+#define _GERSTNERVERTEXINTENSITY float4(0.0,1.15,0.0,0.0)
+#define _GFINALSPEED float4(-3,2.34,1.71,3.37)*0.15
+
+// enable env map
+#define ENV_MAP_REFLECT
+
+#define ANIMATE_WIND
+
+//#define UV_MAP
+
+//#define WATERSMALLNORMAL
+
+//#define _FINALBUMPSPEED01 float4(0.05,0.05,-0.15,-0.05)*10
+//#define _BUMPSCALE float4(-1.5,1.4,0.3,0)
+//#define _BUMPTILING float4(0.3,0.4,1,0.1)
+
+#define _FINALBUMPSPEED01 float4(0.05,0.00,-0.15,-0.05)*10
+#define _BUMPSCALE float4(-1.5,0.8,0.3,0)
+
+#define _FOAMSPEED -0.5
+
+#define _COLOR float4(0.07843136,0.1306333,0.2980392,1)
+
+#define WATERCOAST
+
+#include "roa_water.teq"

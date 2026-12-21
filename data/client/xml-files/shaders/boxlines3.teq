@@ -1,0 +1,123 @@
+//Box Lines Shader
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "camera.frag"
+#include "lights.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+
+#include "instancing.frag"
+#include "shadowmap.frag"
+// #286 weather: per-particle occlusion. Falling rain/snow was suppressed only by a single camera up-ray
+// (scene-wide, all-or-nothing) so precipitation poured into caves like Shoal. Sample the SAME top-down
+// occlusion map the ground snow / cave lighting use (SFSnowOcclusionRenderManager builds it, terrain +
+// static meshes -> a cave ceiling IS in it) and fade each particle by whether a roof is above IT
+// specifically. NOTE: THIS variant (boxlines3) is the one release clients actually run -- the shader
+// loader rewrites ShaderBoxLines.xml to shaderboxlines3.xml at DefaultShaderLoad=3, so the same wiring
+// in boxlines.teq is dead data kept only for the SM1 path.
+#include "snowocclusion.frag"
+
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+float4 DiffMaterial2 = { 1.0f, 0.0f, 0.0f, 0.0f };
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float2 Tex	: TEXCOORD0;
+    float3 WorldRel : TEXCOORD1;   // eye-relative world pos of this particle, for snowOcclusion()
+    float  Fog  : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+
+VS_OUTPUT BoxLineShader(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+    Out.Pos = mul(Input.Pos,VIEW_PROJECTION_MATRIX);
+
+    Out.Tex = Input.Tex;
+    // Input.Pos is ALREADY eye-relative: the weather box builds its vertices as (worldPoint - CameraPos)
+    // under EnableTransferObjectsIntoCameraSpace (this engine renders camera-relative, so VIEW_PROJECTION
+    // expects eye-relative input). snowOcclusion() wants exactly that convention, so pass it straight
+    // through -- subtracting WORLD_EYE_POS here would double-count the eye and sample far off the
+    // occlusion map (always "open sky" -> no culling).
+    Out.WorldRel = Input.Pos.xyz;
+
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT_3 PShadeColor(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+
+	float4 Color = BaseTex* DiffMaterial;
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+
+	// Fade the drop out where a roof/ceiling/terrain is above it (occ 1 = fully under cover). Alpha drives
+	// the SRCALPHA blend below (colour write is RGB-only), so this dissolves occluded precipitation smoothly
+	// at the cave mouth rather than a hard pop.
+	Color.a *= saturate(1.0 - snowOcclusion(Input.WorldRel));
+
+	Out.Color = Color;
+	float2 MBlur;
+	MBlur.x = Input.Tex.x*Input.Tex.y*BaseTex.r;
+	MBlur.y = Input.Tex.x*Input.Tex.y*BaseTex.g;
+	Out.Effect = float4(MBlur,0.0f,0.0f);
+#ifdef SSAO_ENABLE
+	Out.Depth = 0.0f;
+#endif
+	return Out;
+}
+
+
+
+technique T0
+{
+    pass P0
+    {
+    	FogEnable = true;
+
+        AlphaBlendEnable = true;
+        SrcBlend = SRCALPHA;
+        DestBlend = INVSRCALPHA;
+        ZEnable = true;
+		ZWriteEnable = false;
+
+       	CullMode = NONE;
+
+		ColorWriteEnable = RED|BLUE|GREEN; 
+        
+    
+    	VertexShader = compile vs_3_0 BoxLineShader();
+        PixelShader = compile ps_3_0 PShadeColor();
+    }    
+    
+}
+
+

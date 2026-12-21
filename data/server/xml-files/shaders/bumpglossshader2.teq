@@ -1,0 +1,131 @@
+
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+#include "environment.frag"
+
+#include "lighting.frag"
+
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  			: POSITION;
+    float2 Tex  			: TEXCOORD0;
+    float3 Light  			: TEXCOORD1;
+    float3 WorldNormal  	: TEXCOORD2;
+    float3 WorldPos  		: TEXCOORD3;
+	float3 WorldEyePos		: TEXCOORD4;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    SFMatrix WVP = mul(WORLD_MATRIX,VIEW_PROJECTION_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+   
+    Out.Pos  = mul(Input.Pos, WVP);             // position (projected)
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    float3 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+
+	Out.Light = L;
+	Out.WorldNormal = WorldNorm;
+	Out.WorldPos = WorldPos;
+	Out.WorldEyePos = EYE_POS;
+    
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+
+
+float4 PS(VS_OUTPUT IN) : COLOR
+{
+	
+	float4 Out = (float4)0;
+    float3 Vn = normalize(IN.WorldEyePos - IN.WorldPos);
+    float3 Nn = normalize(IN.WorldNormal);
+
+    float4 SurfaceColor = tex2D(DEFAULT_SAMPLER_2,IN.Tex.xy);
+	float3 BumpMap = SurfaceColor*10;
+	float3 GlossMap = tex2D(DEFAULT_SAMPLER_2,IN.Tex.xy*10.0f);
+	BumpMap *= Nn;
+	BumpMap /= 10.0f;
+    float3 bumps = BUMPGLOSS_BUMPY * BumpMap;
+    float gloss = BUMPGLOSS_GLOSSY * GlossMap.g;
+    float3 Nb = Nn + bumps;
+    Nb = normalize(Nb);
+
+    float3 Ln = normalize(IN.Light);
+    float3 Hn = normalize(Vn + Ln);
+    float hdn = pow(max(0,dot(Hn,Nb)),BUMPGLOSS_SPECULAR_EXPONENT) * gloss;
+    float ldn = dot(Ln,Nb);
+    float4 diffContrib = saturate(ldn*PLANET_LIGHTCOLOR_COMMON);
+    float4 specContrib = (ldn * hdn) * PLANET_LIGHTCOLOR_COMMON;
+
+    float3 reflVect = reflect(Vn,Nb);
+    float vdn = dot(Vn,Nb);
+    float fres = BUMPGLOSS_REFLECTION_MIN + (BUMPGLOSS_REFLECTION_MAX-BUMPGLOSS_REFLECTION_MIN) * pow(1-abs(vdn),BUMPGLOSS_FRESNEL_EXPONENT);
+    float4 reflColor = fres * texCUBE(Environment_Sampler,float4(reflVect.x, reflVect.y, reflVect.z, 1));
+
+	Out = diffContrib*SurfaceColor + (specContrib + reflColor) * 0.7f; 
+	Out.w = 0.0f;
+	
+	return Out;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaBlendEnable = false;
+        AlphaTestEnable = false;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+
+    }
+}

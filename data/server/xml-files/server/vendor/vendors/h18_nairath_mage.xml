@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Mirdain Elder Male"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Nairath the Mage"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Robe Wearing 01"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_mage_mirdain_advanced.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList>
+      <TrainingItem>
+        <SFString Value="train_mage_advanced.xml"/>
+      </TrainingItem>
+    </TrainingList>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="h18_ingredients_for_nairath.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="h18_teeth_of_the_beast.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="h18_between_mages.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="15"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

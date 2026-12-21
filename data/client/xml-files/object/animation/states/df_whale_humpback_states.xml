@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFAnimationStateTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <Name>
+    <SFString Value="Human State Template"/>
+  </Name>
+  <!--
+    LAYER 4 OF THE SPAWN CHAIN, AND THE ONE THAT FAILS SILENTLY.
+
+    Maps the numeric animation state the AI requests to a SetName that must EXIST inside
+    df_whale_humpback.sfas. Ask for a set the .sfas does not contain and the creature
+    spawns, moves, and plays NOTHING -- with no error anywhere.
+
+    df_whale_humpback.sfas currently contains exactly ONE set: "whale_swim"
+    (48 frames @ 30 fps, 1.6 s, 13 bone tracks). So every state maps to it. A whale that
+    always plays its cruise cycle is correct for ambient life; add dive/turn/surface sets
+    later and re-point the relevant IDs.
+
+    STATE IDS COME FROM sea_serpent_states.xml, NOT from a land creature.
+    SFAquaticMonster is driven like a FLYING creature -- it moves in 3D and never gains
+    ground contact -- so it uses the fly_* states (360/361/363), not walk/run. Copying a
+    land creature's state list here would leave the whale on a fallback pose.
+
+    Duration must match the clip: 48 frames / 30 fps = 1.6 s. A wrong Duration does not
+    error, it just plays at the wrong rate.
+  -->
+  <AnimationStateList>
+    <!-- default / idle-in-place -->
+    <AnimationState Duration="1.6" FallbackState="false" ID="3" Loop="true" Partial="false" PlaybackType="0" RemovePartial="false" SetName="whale_swim" Speed="1.0" StopAtPosition="false" StopPositionNormalized="0.0"/>
+    <!-- fly_idle -->
+    <AnimationState Duration="1.6" FallbackState="false" ID="360" Loop="true" Partial="false" PlaybackType="0" RemovePartial="false" SetName="whale_swim" Speed="1.0" StopAtPosition="false" StopPositionNormalized="0.0"/>
+    <!-- fly_forward: the cruise state the AI will spend nearly all its time in -->
+    <AnimationState Duration="1.6" FallbackState="false" ID="361" Loop="true" Partial="false" PlaybackType="0" RemovePartial="false" SetName="whale_swim" Speed="1.0" StopAtPosition="false" StopPositionNormalized="0.0"/>
+    <!-- fly_glide: slower drift. Same clip at 0.6 speed reads as coasting. -->
+    <AnimationState Duration="2.6666667" FallbackState="false" ID="363" Loop="true" Partial="false" PlaybackType="0" RemovePartial="false" SetName="whale_swim" Speed="0.6" StopAtPosition="false" StopPositionNormalized="0.0"/>
+    <!-- death states. The whale is scoped as unkillable ambient life, but the state
+         machine can still request these; leaving them unmapped risks a fallback pose. -->
+    <AnimationState Duration="1.6" FallbackState="false" ID="301" Loop="false" Partial="false" PlaybackType="0" RemovePartial="true" SetName="whale_swim" Speed="0.35" StopAtPosition="true" StopPositionNormalized="0.95"/>
+    <AnimationState Duration="1.6" FallbackState="false" ID="318" Loop="false" Partial="false" PlaybackType="0" RemovePartial="true" SetName="whale_swim" Speed="0.35" StopAtPosition="true" StopPositionNormalized="0.95"/>
+    <AnimationState Duration="1.6" FallbackState="false" ID="366" Loop="false" Partial="false" PlaybackType="0" RemovePartial="true" SetName="whale_swim" Speed="0.35" StopAtPosition="true" StopPositionNormalized="0.95"/>
+    <AnimationState Duration="1.6" FallbackState="false" ID="367" Loop="false" Partial="false" PlaybackType="0" RemovePartial="true" SetName="whale_swim" Speed="0.35" StopAtPosition="true" StopPositionNormalized="0.95"/>
+  </AnimationStateList>
+</SFAnimationStateTemplate>

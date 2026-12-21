@@ -1,0 +1,47 @@
+
+// test without caustics
+// #define GEOM_TYPE_FROND
+
+// water surface, not bottom
+//#define WATERBOTTOM
+
+// foam
+#define GEOM_TYPE_BRANCH_DETAIL
+
+
+// enable env map
+#define ENV_MAP_REFLECT
+
+// enable UV map
+#define UV_MAP
+
+// TODO: enable uv animation? or set wave direction along UV
+
+#define MIN_DEPTH 0
+#define MAX_DEPTH 8 
+
+#define _BUMBPSCALE float4(1.9,0.7,-0.2,0)
+#define _FINALBUMPSPEED01 float4(0,-0.25,0.12,0.137)*6
+#define _BUMPTILING float4(0.3,0.6,1,0.1)*6
+
+#define _COLOR float4(0.07843136,0.1306333,0.2980392,1)
+//float4(0.37843136,0.3306333,0.53980392,1)
+// enable water waves
+#define _GERSTNERDISPLACEMENT
+
+#define _GERSTNERVERTEXINTENSITY float4(0.01,0.1,0.01,0.0)
+#define _GAMPLITUDE float4(0.5,0.36,0.63,0.47)
+#define _GFINALSPEED float4(-3,2.34,1.71,3.37)
+#define _GDIRECTIONAB float4(0.3,0.85, 0.85, 0.25)
+#define _GERSTNERELEVATIONFACTOR 0.18
+#define _FOAMCAPS 0.7
+#define _FOAMSCALE 7
+#define _FOAMSPEED 1
+#define _FOAMSOFTINTERSECTIONFACTOR 0.75
+#define _FOAMNORMALMASKSCALE 0.35
+
+#define WATERRIVER
+
+//#define ANIMATE_WIND
+
+#include "roa_water.teq"

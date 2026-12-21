@@ -1,0 +1,163 @@
+<SFSkill>
+    <VersionInformation Incremental="0" Major="0" Minor="3" />
+    <SFSkillClassName>
+        <SFString Value="SFContainerMeleeSkill" />
+    </SFSkillClassName>
+    <SFGainXPAfterTargetCheck>
+    <SFBool Value="true" />
+</SFGainXPAfterTargetCheck>
+    <SFDelaySkillConsuming>
+    <SFBool Value="false" />
+</SFDelaySkillConsuming>
+    <SFSkillName>
+        <SFString Value="s_Natural Mageblast" />
+    </SFSkillName>
+    <SFAdvancementRate>
+        <SFFloat Value="1.0" />
+    </SFAdvancementRate>
+    <SFBaseAttributeName>
+        <SFString Value="Intelligence" />
+    </SFBaseAttributeName>
+    <SFBlockingName>
+        <SFString Value="Block_All_Skills_Except_Movement_Skills" />
+    </SFBlockingName>
+    <SFBlockingTimerBase>
+        <SFFloat Value="0.0" />
+    </SFBlockingTimerBase>
+    <SFCriticalModifier>
+        <SFFloat Value="0.0" />
+    </SFCriticalModifier>
+    <SFForceModifier>
+        <SFFloat Value="0.0" />
+    </SFForceModifier>
+    <SFFunctionName>
+        <SFString Value="Empty Function" />
+    </SFFunctionName>
+    <SFImportance>
+        <SFFloat Value="1.0" />
+    </SFImportance>
+    <SFMagnitudeModifier>
+        <SFFloat Value="0.0" />
+    </SFMagnitudeModifier>
+    <SFMagnitudeMultiplier>
+        <SFFloat Value="1.0" />
+    </SFMagnitudeMultiplier>
+    <SFMagnitudeSkillModifier>
+        <SFFloat Value="0.0" />
+    </SFMagnitudeSkillModifier>
+    <SFReportName>
+        <SFString Value="Report_Nothing" />
+    </SFReportName>
+    <SFSkillCheckBase>
+        <SFFloat Value="0.0" />
+    </SFSkillCheckBase>
+    <SFSkillTimerGeneral>
+        <SFFloat Value="1.0" />
+    </SFSkillTimerGeneral>
+    <SFSpecialEffectDuration>
+        <SFFloat Value="0.0" />
+    </SFSpecialEffectDuration>
+    <SFStaminaMultiplier>
+        <SFFloat Value="1.0" />
+    </SFStaminaMultiplier>
+    <SFThreatModifier>
+        <SFFloat Value="0.0" />
+    </SFThreatModifier>
+    <SFAnimationInfo>
+        <SFAnimationInfoName>
+            <SFString Value="AnimationInfo_Simple" />
+        </SFAnimationInfoName>
+        <SFStartAnimationOnClient>
+            <SFBool Value="FALSE" />
+        </SFStartAnimationOnClient>
+        <SFOperationOnSkillPartExitName>
+            <SFString Value="Do_Nothing" />
+        </SFOperationOnSkillPartExitName>
+        <SFAnimationStateName>
+            <SFString Value="mage_blast" />
+        </SFAnimationStateName>
+        <SFTargetObjectName>
+            <SFString Value="TargetObject_Mesh_Position" />
+        </SFTargetObjectName>
+        <SFSkillPartName>
+            <SFString Value="SkillPart_Pre_Attack" />
+        </SFSkillPartName>
+    </SFAnimationInfo>
+    <SFSkillController>
+        <SFSkillControllerName>
+            <SFString Value="SkillController_Simple" />
+        </SFSkillControllerName>
+        <SFStopControllerOperationName>
+            <SFString Value="Controller_Operation_Ignore" />
+        </SFStopControllerOperationName>
+        <SFStartControllerOperationName>
+            <SFString Value="Controller_Operation_Start_Skill" />
+        </SFStartControllerOperationName>
+    </SFSkillController>
+    <SFSkillTimer>
+        <SFSkillTimerName>
+            <SFString Value="SkillTimer_Attack" />
+        </SFSkillTimerName>
+        <SFGeneralSkillFunction>
+            <SFBool Value="TRUE" />
+        </SFGeneralSkillFunction>
+        <SFTimerName>
+            <SFString Value="Basic Timer" />
+        </SFTimerName>
+        <SFEnterStatePostAttack>
+            <SFBool Value="TRUE" />
+        </SFEnterStatePostAttack>
+        <SFRepeatCount>
+            <SFInteger Value="0" />
+        </SFRepeatCount>
+        <SFSkillPartName>
+            <SFString Value="SkillPart_Attack" />
+        </SFSkillPartName>
+        <SFTimerLengthSkillFunctionName>
+            <SFString Value="sf_Melee Timer Attack" />
+        </SFTimerLengthSkillFunctionName>
+    </SFSkillTimer>
+    <SFTargetInfo>
+        <SFTargetInfoName>
+            <SFString Value="TargetInfo_Disc" />
+        </SFTargetInfoName>
+        <SFRadius>
+            <SFFloat Value="0.0" />
+        </SFRadius>
+        <SFEnableAlternativeHarvesting>
+            <SFBool Value="FALSE" />
+        </SFEnableAlternativeHarvesting>
+        <SFTargetGroupName>
+            <SFString Value="tg_Creatures and Structures" />
+        </SFTargetGroupName>
+    </SFTargetInfo>
+    <SFConstraint>
+        <SFConstraintName>
+            <SFString Value="Attribute_Function_Value_Constraint" />
+        </SFConstraintName>
+        <SFInvertCheck>
+            <SFBool Value="FALSE" />
+        </SFInvertCheck>
+        <SFOperatorName>
+            <SFString Value=">=" />
+        </SFOperatorName>
+        <SFGeneralSkillFunction>
+            <SFBool Value="TRUE" />
+        </SFGeneralSkillFunction>
+        <SFCheckName>
+            <SFString Value="Check_Initial" />
+        </SFCheckName>
+        <SFCreateSkillConsume>
+            <SFBool Value="TRUE" />
+        </SFCreateSkillConsume>
+        <SFAttributeName>
+            <SFString Value="Stamina" />
+        </SFAttributeName>
+        <SFSkillFunctionName>
+            <SFString Value="sf_Melee Stamina Cost" />
+        </SFSkillFunctionName>
+    </SFConstraint>
+    <SFSubSkillName>
+        <SFString Value="s_Natural Attack Impact_1" />
+    </SFSubSkillName>
+</SFSkill>

@@ -1,0 +1,136 @@
+
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "environment.frag"
+#include "stdio.frag"
+#include "atmosphere.frag"
+#include "time.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "texture.frag"
+#include "light_constants.frag"
+
+
+
+struct VS_OUTPUT
+{
+    float4  Pos     : POSITION;
+    float4  Diffuse : COLOR0;
+    float2  Tex0    : TEXCOORD0;
+    float3  Reflect : TEXCOORD1;
+    float   Fog	    : FOG;
+};
+
+
+VS_OUTPUT VS(STD_VS_INPUT Input)
+{
+   VS_OUTPUT Out = (VS_OUTPUT)0;
+   
+
+
+    float4x4 WorldView = mul(WORLD_MATRIX, VIEW_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+   	float3 NewPos = SFVectorRotateY(Input.Pos.xyz,TOTAL_TIME*ALPHA_GLOW_METAL_ROTATE_CCW);
+	float3 NewNorm = SFVectorRotateY(Input.Norm,TOTAL_TIME*ALPHA_GLOW_METAL_ROTATE_CCW);
+	
+	
+	float3 RealPos = NewPos;
+
+
+    float3 Norm = mul(NewNorm,(float3x3)WORLD_MATRIX);
+    //float3 P = mul(Input.Pos, (float4x3)WorldView);  // position (view space)
+    float3 P = mul(float4(RealPos,1.0f), (float4x3)WorldView);  // position (view space)
+    float3 N = normalize(mul(NewNorm, (float3x3)WorldView)); // normal (view space)
+    float3 WorldNorm = normalize(mul(NewNorm,(float3x3)WORLD_MATRIX));
+
+
+	
+    Out.Pos  = mul(float4(P, 1), PROJECTION_MATRIX);             // position (projected)
+    
+    
+    
+    float3 PView = P;
+    float3 LView = normalize(mul(L, (float3x3)VIEW_MATRIX));
+    float3 NView = N;
+    
+	
+    float3 V = -normalize(PView);                            	 // view direction (view space)
+    float3 Reflection = normalize(reflect(V,NView));
+    float Dot = dot(Reflection,LView);
+    Dot = pow(Dot,8)*0.6f;
+    
+
+    Out.Diffuse = saturate((max(0.0f,dot(WorldNorm,L)) * PLANET_LIGHTCOLOR_COMMON) + ATMOSPHERE_AMBIENT);
+    
+	float Time = abs(sin((TOTAL_TIME+Input.Pos.y + Input.Pos.x + Input.Pos.z)*1.31f));
+    Out.Diffuse.w = Time*Time*Time*Time; 
+   
+    Out.Reflect = normalize(Reflection);
+    
+ 
+    Out.Tex0  = Input.Tex;
+    Out.Fog = CalculateFog(Out.Pos.z);   
+    
+    return Out;
+}
+
+
+
+
+
+
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex0);
+	float4 EnvMap = texCUBE(Environment_Sampler, Input.Reflect);
+
+	Out = BaseTex * (EnvMap*4);
+	Out *= Input.Diffuse;
+	Out.a = BaseTex.a*Input.Diffuse.a;
+	
+	return Out;
+
+}
+
+
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+    
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaTestEnable = false;
+
+        AlphaBlendEnable = false;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_1_1 VS();
+        PixelShader  = compile ps_1_1 PS();
+       
+
+    }
+}

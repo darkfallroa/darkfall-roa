@@ -1,0 +1,6 @@
+// Full-plate dye wrapper for the armoursharp anim hand: flags FULLPLATE_DYE so roa_1pshader.teq
+// applies the dark-dye treatment, while keeping the armoursharp base (ALPHATEST cutout transparency,
+// SPEC_GLOW, etc.) intact. Wrapper because the base roa_1pcm_animarmoursharp.teq is shared by other
+// races' hands and must stay unchanged. Standard 0.7 darken (no ALFAR_DYE). Used by Mahirim FP hand.
+#define FULLPLATE_DYE
+#include "roa_1pcm_animarmoursharp.teq"

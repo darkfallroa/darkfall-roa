@@ -1,0 +1,16 @@
+// Runebreaker: env-reflected polished metal blade + an animated "power coursing up the blade" glow
+// driven by the diffuse texture's ALPHA mask (white = rune veins, black = bare steel). The surge
+// gradient + animation lives in the POWER_GLOW block of roa_1pshader.teq; this just configures it.
+//
+//   ENV_MAP_REFLECT - metal reflects the environment cubemap
+//   METAL / ROUGH   - polished metal base (alpha is free for the rune mask, not metallic)
+//   NO_NMMAP        - weapon has no normal map
+//   POWER_GLOW      - enable the arcane power-surge glow path
+
+#define ENV_MAP_REFLECT
+#define METAL 1.0
+#define ROUGH 0.35
+#define NO_NMMAP
+#define POWER_GLOW
+
+#include "roa_1pshader.teq"

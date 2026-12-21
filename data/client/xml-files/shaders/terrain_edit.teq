@@ -1,0 +1,456 @@
+//Terrain VS 1.1 & PS 1.1 Required Shader
+
+#include "shaderconfig.frag"
+
+
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "atmosphere.frag"
+#include "noise.frag"
+#include "fadevalues.frag"
+#include "SHPRTUtils.frag"
+#include "SHPRTVertexNoSpectral.frag"
+#include "camera.frag"
+#include "terrain.frag"
+#include "texture.frag"
+#include "HDRLUtils.frag"
+#include "light_constants.frag"
+
+
+texture Near0 : REPNearTexture0;
+texture Near1 : REPNearTexture1;
+texture Near2 : REPNearTexture2;
+texture Near3 : REPNearTexture3;
+texture Near4 : REPNearTexture4;
+texture Near5 : REPNearTexture5;
+texture Near6 : REPNearTexture6;
+texture Near7 : REPNearTexture7;
+
+texture Far0 : REPFarTexture0;
+texture Far1 : REPFarTexture1;
+texture Far2 : REPFarTexture2;
+texture Far3 : REPFarTexture3;
+texture Far4 : REPFarTexture4;
+texture Far5 : REPFarTexture5;
+texture Far6 : REPFarTexture6;
+texture Far7 : REPFarTexture7;
+
+
+const float4 NearScale0 : REPNearTextureScale0;
+const float4 NearScale1 : REPNearTextureScale1;
+
+const float4 FarScale0 : REPFarTextureScale0;
+const float4 FarScale1 : REPFarTextureScale1;
+
+
+sampler NearSampler0 = sampler_state
+{
+    texture = <Near0>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+};
+
+sampler NearSampler1 = sampler_state
+{
+    texture = <Near1>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+};
+
+sampler NearSampler2 = sampler_state
+{
+    texture = <Near2>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+};
+
+sampler NearSampler3 = sampler_state
+{
+    texture = <Near3>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+};
+
+sampler NearSampler4 = sampler_state
+{
+    texture = <Near4>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+};
+
+sampler NearSampler5 = sampler_state
+{
+    texture = <Near5>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+};
+
+sampler NearSampler6 = sampler_state
+{
+    texture = <Near6>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+};
+
+sampler NearSampler7 = sampler_state
+{
+    texture = <Near7>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+};
+
+
+
+
+sampler FarSampler0 = sampler_state
+{
+    texture = <Far0>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+};
+
+sampler FarSampler1 = sampler_state
+{
+    texture = <Far1>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+};
+
+sampler FarSampler2 = sampler_state
+{
+    texture = <Far2>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+};
+
+sampler FarSampler3 = sampler_state
+{
+    texture = <Far3>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+};
+
+sampler FarSampler4 = sampler_state
+{
+    texture = <Far4>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+};
+
+sampler FarSampler5 = sampler_state
+{
+    texture = <Far5>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+};
+
+sampler FarSampler6 = sampler_state
+{
+    texture = <Far6>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+};
+
+sampler FarSampler7 = sampler_state
+{
+    texture = <Far7>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+};
+
+
+
+// const float AtlasSize : REBAtlasSize;
+// const float NumPerRow : REBDetailPerAtlasRow;
+
+
+struct VS_INPUT
+{
+    float4 Position : POSITION;
+    float3 Normal : NORMAL;
+    float4 BlendWeights0 : TEXCOORD0;
+    float4 BlendWeights1 : TEXCOORD1;
+};
+
+struct VS_OUTPUT_TERR
+{
+    float4 Position  : POSITION;
+    float4 Diff : COLOR0;
+    float3 vPosition  : TEXCOORD0; // w00t!!!
+    float3 Normal : NORMAL;
+    //float3 Tangent : NORMAL;
+    //float3 BiTangent : NORMAL;
+    float4 BW0 : TEXCOORD1;//COLOR0;
+    float4 BW1 : TEXCOORD2;//COLOR1;
+    float4 Position2  : TEXCOORD3;
+    float Fog : FOG;
+};
+
+
+VS_OUTPUT_TERR VS(VS_INPUT Input)
+{
+    VS_OUTPUT_TERR Output = (VS_OUTPUT_TERR)0;
+
+    SFMatrix WVP = OBJECT_WVP;
+    Output.Position = mul(Input.Position, WVP);
+    Output.Position2 = mul(Input.Position, WVP);
+    Output.vPosition = (float3)Input.Position;// TODO: fix: mul(Input.Position, WORLD_MATRIX);
+    
+    // TODO: need 3 sets of tangent space coords
+    Output.Normal = normalize(mul(Input.Normal,(float3x3)WORLD_MATRIX));
+    // TODO: calc these
+    //Output.Tangent = Input.Normal;
+    //Output.BiTangent = Input.Normal;
+    
+    Output.BW0 = Input.BlendWeights0;
+    Output.BW1 = Input.BlendWeights1;
+    
+    
+    // lighting
+    float3 NewPos = mul(Input.Position, (float4x3)WORLD_MATRIX);
+    float EyeLength = abs(length(NewPos - EYE_POS));    
+    float4 Diffuse = (float4)0; 
+    Diffuse = saturate(dot(Input.Normal, -PLANET_LIGHTDIR_COMMON));
+    Diffuse = saturate( ((Diffuse)  * PLANET_LIGHTCOLOR_COMMON) + ATMOSPHERE_AMBIENT );
+    Output.Diff = Diffuse;
+    float TerrainShine = 0.0f;
+    Output.Diff.a = TerrainShine;
+    Output.Fog = CalculateFog_3_0(Output.Position.z); // CalculateFog
+       
+        
+    return Output;
+}
+
+
+float4 PS(VS_OUTPUT_TERR Input) : COLOR
+{   
+    float3 NN = normalize(Input.Normal);
+    
+    float2 BaseTCx = float2(Input.vPosition.z, -Input.vPosition.y);
+    float2 BaseTCy = float2(Input.vPosition.x, Input.vPosition.z);
+    float2 BaseTCz = float2(Input.vPosition.x, -Input.vPosition.y);
+    float2 TCx, TCy, TCz;
+    
+    
+    // Tri planar projections
+    float3 bw = max(float3(0.0f, 0.0f, 0.0f), abs(NN) - float3(0.2f, 0.2f, 0.2f));
+    bw = pow(0.7*bw, float3(3.0f, 3.0f, 3.0f));
+    bw /= dot(bw, float3(1.0, 1.0f, 1.0f));
+    //float4 Color = float4(bw.x, bw.y, bw.z, 1.0f);
+    
+  
+    //
+    // NEAR
+    //
+    
+    float4 NearColor = float4(0.0f, 0.0f, 0.0f, 0.0f);
+    
+    TCx = BaseTCx*NearScale0.x;
+    TCy = BaseTCy*NearScale0.x;
+    TCz = BaseTCz*NearScale0.x;
+    NearColor += Input.BW0.x*bw.x*tex2D(NearSampler0, TCx);
+    NearColor += Input.BW0.x*bw.y*tex2D(NearSampler0, TCy);
+    NearColor += Input.BW0.x*bw.z*tex2D(NearSampler0, TCz);
+    
+    TCx = BaseTCx*NearScale0.y;
+    TCy = BaseTCy*NearScale0.y;
+    TCz = BaseTCz*NearScale0.y;
+    NearColor += Input.BW0.y*bw.x*tex2D(NearSampler1, TCx);
+    NearColor += Input.BW0.y*bw.y*tex2D(NearSampler1, TCy);
+    NearColor += Input.BW0.y*bw.z*tex2D(NearSampler1, TCz);
+    
+    TCx = BaseTCx*NearScale0.z;
+    TCy = BaseTCy*NearScale0.z;
+    TCz = BaseTCz*NearScale0.z;
+    NearColor += Input.BW0.z*bw.x*tex2D(NearSampler2, TCx);
+    NearColor += Input.BW0.z*bw.y*tex2D(NearSampler2, TCy);
+    NearColor += Input.BW0.z*bw.z*tex2D(NearSampler2, TCz);
+    
+    TCx = BaseTCx*NearScale0.w;
+    TCy = BaseTCy*NearScale0.w;
+    TCz = BaseTCz*NearScale0.w;
+    NearColor += Input.BW0.w*bw.x*tex2D(NearSampler3, TCx);
+    NearColor += Input.BW0.w*bw.y*tex2D(NearSampler3, TCy);
+    NearColor += Input.BW0.w*bw.z*tex2D(NearSampler3, TCz);
+    
+    TCx = BaseTCx*NearScale1.x;
+    TCy = BaseTCy*NearScale1.x;
+    TCz = BaseTCz*NearScale1.x;
+    NearColor += Input.BW1.x*bw.x*tex2D(NearSampler4, TCx);
+    NearColor += Input.BW1.x*bw.y*tex2D(NearSampler4, TCy);
+    NearColor += Input.BW1.x*bw.z*tex2D(NearSampler4, TCz);
+    
+    TCx = BaseTCx*NearScale1.y;
+    TCy = BaseTCy*NearScale1.y;
+    TCz = BaseTCz*NearScale1.y;
+    NearColor += Input.BW1.y*bw.x*tex2D(NearSampler5, TCx);
+    NearColor += Input.BW1.y*bw.y*tex2D(NearSampler5, TCy);
+    NearColor += Input.BW1.y*bw.z*tex2D(NearSampler5, TCz);
+    
+    TCx = BaseTCx*NearScale1.z;
+    TCy = BaseTCy*NearScale1.z;
+    TCz = BaseTCz*NearScale1.z;
+    NearColor += Input.BW1.z*bw.x*tex2D(NearSampler6, TCx);
+    NearColor += Input.BW1.z*bw.y*tex2D(NearSampler6, TCy);
+    NearColor += Input.BW1.z*bw.z*tex2D(NearSampler6, TCz);
+    
+    TCx = BaseTCx*NearScale1.w;
+    TCy = BaseTCy*NearScale1.w;
+    TCz = BaseTCz*NearScale1.w;
+    NearColor += Input.BW1.w*bw.x*tex2D(NearSampler7, TCx);
+    NearColor += Input.BW1.w*bw.y*tex2D(NearSampler7, TCy);
+    NearColor += Input.BW1.w*bw.z*tex2D(NearSampler7, TCz);
+    
+    NearColor.w = 0.0f;
+
+
+
+    //
+    // FAR
+    //
+    
+    float4 FarColor = float4(0.0f, 0.0f, 0.0f, 0.0f);
+    
+    TCx = BaseTCx*FarScale0.x;
+    TCy = BaseTCy*FarScale0.x;
+    TCz = BaseTCz*FarScale0.x;
+    FarColor += Input.BW0.x*bw.x*tex2D(FarSampler0, TCx);
+    FarColor += Input.BW0.x*bw.y*tex2D(FarSampler0, TCy);
+    FarColor += Input.BW0.x*bw.z*tex2D(FarSampler0, TCz);
+    
+    TCx = BaseTCx*FarScale0.y;
+    TCy = BaseTCy*FarScale0.y;
+    TCz = BaseTCz*FarScale0.y;
+    FarColor += Input.BW0.y*bw.x*tex2D(FarSampler1, TCx);
+    FarColor += Input.BW0.y*bw.y*tex2D(FarSampler1, TCy);
+    FarColor += Input.BW0.y*bw.z*tex2D(FarSampler1, TCz);
+    
+    TCx = BaseTCx*FarScale0.z;
+    TCy = BaseTCy*FarScale0.z;
+    TCz = BaseTCz*FarScale0.z;
+    FarColor += Input.BW0.z*bw.x*tex2D(FarSampler2, TCx);
+    FarColor += Input.BW0.z*bw.y*tex2D(FarSampler2, TCy);
+    FarColor += Input.BW0.z*bw.z*tex2D(FarSampler2, TCz);
+    
+    TCx = BaseTCx*FarScale0.w;
+    TCy = BaseTCy*FarScale0.w;
+    TCz = BaseTCz*FarScale0.w;
+    FarColor += Input.BW0.w*bw.x*tex2D(FarSampler3, TCx);
+    FarColor += Input.BW0.w*bw.y*tex2D(FarSampler3, TCy);
+    FarColor += Input.BW0.w*bw.z*tex2D(FarSampler3, TCz);
+    
+    TCx = BaseTCx*FarScale1.x;
+    TCy = BaseTCy*FarScale1.x;
+    TCz = BaseTCz*FarScale1.x;
+    FarColor += Input.BW1.x*bw.x*tex2D(FarSampler4, TCx);
+    FarColor += Input.BW1.x*bw.y*tex2D(FarSampler4, TCy);
+    FarColor += Input.BW1.x*bw.z*tex2D(FarSampler4, TCz);
+    
+    TCx = BaseTCx*FarScale1.y;
+    TCy = BaseTCy*FarScale1.y;
+    TCz = BaseTCz*FarScale1.y;
+    FarColor += Input.BW1.y*bw.x*tex2D(FarSampler5, TCx);
+    FarColor += Input.BW1.y*bw.y*tex2D(FarSampler5, TCy);
+    FarColor += Input.BW1.y*bw.z*tex2D(FarSampler5, TCz);
+    
+    TCx = BaseTCx*FarScale1.z;
+    TCy = BaseTCy*FarScale1.z;
+    TCz = BaseTCz*FarScale1.z;
+    FarColor += Input.BW1.z*bw.x*tex2D(FarSampler6, TCx);
+    FarColor += Input.BW1.z*bw.y*tex2D(FarSampler6, TCy);
+    FarColor += Input.BW1.z*bw.z*tex2D(FarSampler6, TCz);
+    
+    TCx = BaseTCx*FarScale1.w;
+    TCy = BaseTCy*FarScale1.w;
+    TCz = BaseTCz*FarScale1.w;
+    FarColor += Input.BW1.w*bw.x*tex2D(FarSampler7, TCx);
+    FarColor += Input.BW1.w*bw.y*tex2D(FarSampler7, TCy);
+    FarColor += Input.BW1.w*bw.z*tex2D(FarSampler7, TCz);
+    
+    FarColor.w = 0.0f;
+
+
+
+    // near/far distance blending
+    float d0 = 35.0f;
+    float d1 = 70.0f;
+    float d = clamp(Input.Position2.z, d0, d1);
+    float FarDistanceScale = (d - d0)/(d1 - d0);
+    float NearDistanceScale = 1.0f - FarDistanceScale;
+    
+    float4 Color = FarDistanceScale*FarColor + NearDistanceScale*NearColor;
+    Color *= Input.Diff;
+    
+    
+    
+    if (Input.Fog < 1.0f)
+    {
+        if (Input.Fog > 0.0f)
+            Color.xyz = lerp(Color.xyz, FOG_COLOR.xyz, Input.Fog);
+    }
+    else
+    {
+        Color = FOG_COLOR;
+    }
+    
+    Color.a = 0.0f;//Input.Diff.a;
+    
+    return Color;
+    
+    /*
+    float4 TestColor = tex2D(NearSampler0, TCy);
+    TestColor.w = 0.0f;
+    
+    return TestColor;
+    */
+}
+
+technique T0
+{
+    pass P0
+    {
+   
+        ColorWriteEnable = ALPHA|RED|BLUE|GREEN; 
+        AlphaTestEnable = false;
+        AlphaBlendEnable = FALSE;
+        ZEnable = TRUE;
+	ZWriteEnable = TRUE;
+	
+	FogEnable = TRUE;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS(); // ps_1_1
+    }
+}

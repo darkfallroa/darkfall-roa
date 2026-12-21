@@ -1,0 +1,11 @@
+// Mount skin barding (faction mount skins): skinned, normal-mapped plate and cloth with a MADS map, NO emission.
+// One teq for every alliance; the per-alliance wrapper xml/shader/shadermount_barding_<alliance>.xml names the
+// maps: Texture0 colour (from the mesh), Texture1 DXT5NM normal (X in alpha, inverted Y in green), Texture2 MADS
+// (R metal, G AO, B unused, A smoothness). The mount meshes carry a float4 tangent for this (64-byte vertex,
+// as the animated pets). SPEC_ALPHA only switches the metal path on; with MADS the colour alpha is not read.
+#define ANIMATE_BONE
+#define NORMALMAP
+#define MADS
+#define SPEC_ALPHA
+#define ENV_MAP_REFLECT
+#include "roa_1pshader.teq"

@@ -1,0 +1,961 @@
+
+<XML>
+    <VersionInformation Incremental="0" Major="0" Minor="3"/>
+	
+<!-- CHAIN ARMOR -->
+
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Chain Arms">
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="1.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Chain Pants">
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="1.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Chain Torso">
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.75" SkillLevel="1.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+<!-- BANDED ARMOR -->
+
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Banded Legs" Unlockable="true" UnlockItemName="r_recipe armor banded legs">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.5" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Banded Girdle" Unlockable="true" UnlockItemName="r_recipe armor banded girdle">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.5" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Banded Elbows" Unlockable="true" UnlockItemName="r_recipe armor banded elbows">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.5" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Banded Shoulders" Unlockable="true" UnlockItemName="r_recipe armor banded shoulders">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.5" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Banded Arms" Unlockable="true" UnlockItemName="r_recipe armor banded arms">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.5" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Banded Helmet" Unlockable="true" UnlockItemName="r_recipe armor banded helmet">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.0" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Banded Pants" Unlockable="true" UnlockItemName="r_recipe armor banded pants">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.5" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Banded Torso" Unlockable="true" UnlockItemName="r_recipe armor banded torso">
+        <SFIngredient FractionLoss="0.0" Quantity="10" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="6.0" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+<!-- SCALE ARMOR	 -->
+
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Scale Legs" Unlockable="true" UnlockItemName="r_recipe armor scale legs">
+        <SFIngredient FractionLoss="0.0" Quantity="7" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Scale Elbows" Unlockable="true" UnlockItemName="r_recipe armor scale elbows">
+        <SFIngredient FractionLoss="0.0" Quantity="7" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Scale Girdle" Unlockable="true" UnlockItemName="r_recipe armor scale girdle">
+        <SFIngredient FractionLoss="0.0" Quantity="7" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Scale Shoulders" Unlockable="true" UnlockItemName="r_recipe armor scale shoulders">
+        <SFIngredient FractionLoss="0.0" Quantity="7" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Scale Arms" Unlockable="true" UnlockItemName="r_recipe armor scale arms">
+        <SFIngredient FractionLoss="0.0" Quantity="7" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Scale Boots" Unlockable="true" UnlockItemName="r_recipe armor scale boots">
+        <SFIngredient FractionLoss="0.0" Quantity="7" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Scale Hands" Unlockable="true" UnlockItemName="r_recipe armor scale hands">
+        <SFIngredient FractionLoss="0.0" Quantity="7" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Scale Pants" Unlockable="true" UnlockItemName="r_recipe armor scale pants">
+        <SFIngredient FractionLoss="0.0" Quantity="8" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Scale Helmet" Unlockable="true" UnlockItemName="r_recipe armor scale helmet">
+        <SFIngredient FractionLoss="0.0" Quantity="10" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="5.0" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Scale Torso" Unlockable="true" UnlockItemName="r_recipe armor scale torso">
+        <SFIngredient FractionLoss="0.0" Quantity="15" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="13" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="9.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+<!-- PLATE ARMOR -->
+
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.25" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Plate Legs" Unlockable="true" UnlockItemName="r_recipe armor plate legs">
+        <SFIngredient FractionLoss="0.0" Quantity="40" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="8.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.25" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Plate Girdle" Unlockable="true" UnlockItemName="r_recipe armor plate girdle">
+        <SFIngredient FractionLoss="0.0" Quantity="40" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="8.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.25" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Plate Elbows" Unlockable="true" UnlockItemName="r_recipe armor plate elbows">
+        <SFIngredient FractionLoss="0.0" Quantity="40" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="8.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.25" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Plate Shoulders" Unlockable="true" UnlockItemName="r_recipe armor plate shoulders">
+        <SFIngredient FractionLoss="0.0" Quantity="40" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="8.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.25" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Plate Helmet" Unlockable="true" UnlockItemName="r_recipe armor plate helmet">
+        <SFIngredient FractionLoss="0.0" Quantity="55" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="11" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="11.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.875" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Plate Torso" Unlockable="true" UnlockItemName="r_recipe armor plate torso">
+        <SFIngredient FractionLoss="0.0" Quantity="75" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="22" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="21.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+<!-- FULL PLATE ARMOR -->
+
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Full Plate Footwear" Unlockable="true" UnlockItemName="r_recipe armor full plate footwear">
+        <SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="12" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Selentine Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Full Plate Legs" Unlockable="true" UnlockItemName="r_recipe armor full plate legs">
+        <SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="12" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Selentine Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Full Plate Girdle" Unlockable="true" UnlockItemName="r_recipe armor full plate girdle">
+        <SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="12" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Selentine Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Full Plate Hands" Unlockable="true" UnlockItemName="r_recipe armor full plate hands">
+        <SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="12" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Selentine Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Full Plate Arms" Unlockable="true" UnlockItemName="r_recipe armor full plate arms">
+        <SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="12" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Selentine Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Full Plate Elbows" Unlockable="true" UnlockItemName="r_recipe armor full plate elbows">
+        <SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="12" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Selentine Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Full Plate Shoulders" Unlockable="true" UnlockItemName="r_recipe armor full plate shoulders">
+        <SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="12" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Selentine Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Full Plate Pants" Unlockable="true" UnlockItemName="r_recipe armor full plate pants">
+        <SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="12" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Selentine Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Full Plate Helmet" Unlockable="true" UnlockItemName="r_recipe armor full plate helmet">
+        <SFIngredient FractionLoss="0.0" Quantity="70" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="18" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Selentine Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.1" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Full Plate Torso" Unlockable="true" UnlockItemName="r_recipe armor full plate torso">
+        <SFIngredient FractionLoss="0.0" Quantity="90" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="24" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="0.65" Quantity="2" ResourceName="r_Selentine Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.75" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+<!-- INFERNAL ARMOR -->
+
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Infernal Shoulders" Unlockable="true" UnlockItemName="r_recipe armor infernal shoulders">
+        <SFIngredient FractionLoss="0.0" Quantity="100" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="2" ResourceName="r_Leenspar Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Fiend Claw"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Infernal Elbows" Unlockable="true" UnlockItemName="r_recipe armor infernal elbows">
+        <SFIngredient FractionLoss="0.0" Quantity="100" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="2" ResourceName="r_Leenspar Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Fiend Claw"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>    
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Infernal Gauntlets" Unlockable="true" UnlockItemName="r_recipe armor infernal gauntlets">
+        <SFIngredient FractionLoss="0.0" Quantity="100" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="2" ResourceName="r_Leenspar Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Fiend Claw"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Infernal Girdle" Unlockable="true" UnlockItemName="r_recipe armor infernal girdle">
+        <SFIngredient FractionLoss="0.0" Quantity="100" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="2" ResourceName="r_Leenspar Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Fiend Claw"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Infernal Legs" Unlockable="true" UnlockItemName="r_recipe armor infernal legs">
+        <SFIngredient FractionLoss="0.0" Quantity="100" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="2" ResourceName="r_Leenspar Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Fiend Claw"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Infernal Footwear" Unlockable="true" UnlockItemName="r_recipe armor infernal footwear">
+        <SFIngredient FractionLoss="0.0" Quantity="100" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="2" ResourceName="r_Leenspar Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Fiend Claw"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="2.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Infernal Helmet" Unlockable="true" UnlockItemName="r_recipe armor infernal helmet">
+        <SFIngredient FractionLoss="0.0" Quantity="150" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.35" Quantity="3" ResourceName="r_Leenspar Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Fiend Claw"/>
+        <SFRequiredSkill InheritancePortion="3.25" SkillLevel="50.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="3.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Infernal Torso" Unlockable="true" UnlockItemName="r_recipe armor infernal torso">
+        <SFIngredient FractionLoss="0.0" Quantity="175" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.3" Quantity="4" ResourceName="r_Leenspar Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Fiend Claw"/>
+		<SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_Rakta Blood"/>
+        <SFRequiredSkill InheritancePortion="5.0" SkillLevel="50.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+<!-- DRAGON ARMOR -->
+	<SFRecipe Difficulty="-0.07" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Dragon Girdle" Unlockable="true" UnlockItemName="r_recipe armor dragon girdle">
+        <SFIngredient FractionLoss="0.0" Quantity="200" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="3" ResourceName="r_Theyril Ingot"/>
+        <SFIngredient FractionLoss="0.4" Quantity="50" ResourceName="r_Iron Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="0.35" Quantity="3" ResourceName="r_dragon scale"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.07" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Dragon Couters" Unlockable="true" UnlockItemName="r_recipe armor dragon couters">
+        <SFIngredient FractionLoss="0.0" Quantity="200" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="3" ResourceName="r_Theyril Ingot"/>
+        <SFIngredient FractionLoss="0.4" Quantity="50" ResourceName="r_Iron Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="0.35" Quantity="3" ResourceName="r_dragon scale"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.07" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Dragon Shoulders" Unlockable="true" UnlockItemName="r_recipe armor dragon shoulders">
+        <SFIngredient FractionLoss="0.0" Quantity="200" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="3" ResourceName="r_Theyril Ingot"/>
+        <SFIngredient FractionLoss="0.4" Quantity="50" ResourceName="r_Iron Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="0.35" Quantity="4" ResourceName="r_dragon scale"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="80.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.07" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Dragon Gauntlet" Unlockable="true" UnlockItemName="r_recipe armor dragon gauntlet">
+        <SFIngredient FractionLoss="0.0" Quantity="200" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="4" ResourceName="r_Theyril Ingot"/>
+        <SFIngredient FractionLoss="0.4" Quantity="75" ResourceName="r_Iron Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="0.35" Quantity="4" ResourceName="r_dragon scale"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="85.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.07" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Dragon Legs" Unlockable="true" UnlockItemName="r_recipe armor dragon legs">
+        <SFIngredient FractionLoss="0.0" Quantity="200" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="4" ResourceName="r_Theyril Ingot"/>
+        <SFIngredient FractionLoss="0.4" Quantity="75" ResourceName="r_Iron Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="0.35" Quantity="4" ResourceName="r_dragon scale"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="85.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.07" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Dragon Footwear" Unlockable="true" UnlockItemName="r_recipe armor dragon footwear">
+        <SFIngredient FractionLoss="0.0" Quantity="200" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="4" ResourceName="r_Theyril Ingot"/>
+        <SFIngredient FractionLoss="0.4" Quantity="75" ResourceName="r_Iron Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="0.35" Quantity="4" ResourceName="r_dragon scale"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="90.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.07" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Dragon Vambraces" Unlockable="true" UnlockItemName="r_recipe armor dragon vambraces">
+        <SFIngredient FractionLoss="0.0" Quantity="200" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="4" ResourceName="r_Theyril Ingot"/>
+        <SFIngredient FractionLoss="0.4" Quantity="75" ResourceName="r_Iron Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="0.35" Quantity="4" ResourceName="r_dragon scale"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="90.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.07" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Dragon Pants" Unlockable="true" UnlockItemName="r_recipe armor dragon pants">
+        <SFIngredient FractionLoss="0.0" Quantity="200" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="4" ResourceName="r_Theyril Ingot"/>
+        <SFIngredient FractionLoss="0.4" Quantity="100" ResourceName="r_Iron Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="30" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="0.35" Quantity="4" ResourceName="r_dragon scale"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="95.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.07" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Dragon Helmet" Unlockable="true" UnlockItemName="r_recipe armor dragon helmet">
+        <SFIngredient FractionLoss="0.0" Quantity="250" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.35" Quantity="6" ResourceName="r_Theyril Ingot"/>
+        <SFIngredient FractionLoss="0.4" Quantity="100" ResourceName="r_Iron Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="10" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="0.28" Quantity="5" ResourceName="r_dragon scale"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="100.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="-0.07" DurationMultiplier="2.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_Armor Dragon Torso" Unlockable="true" UnlockItemName="r_recipe armor dragon torso">
+        <SFIngredient FractionLoss="0.0" Quantity="350" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="0.3" Quantity="6" ResourceName="r_Theyril Ingot"/>
+        <SFIngredient FractionLoss="0.4" Quantity="200" ResourceName="r_Iron Ingot"/>
+		<SFIngredient FractionLoss="10.0" Quantity="50" ResourceName="r_Leather"/>
+		<SFIngredient FractionLoss="0.26" Quantity="10" ResourceName="r_dragon scale"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="100.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+<!-- SHIELDS -->
+
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_small wooden buckler">
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.25" SkillLevel="1.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_wooden buckler">
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.25" SkillLevel="1.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_wooden kite shield">
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.25" SkillLevel="1.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_stake shield">
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.25" SkillLevel="1.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_corner shield">
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.25" SkillLevel="1.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_round shield">
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.25" SkillLevel="1.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_tall shield" Unlockable="true" UnlockItemName="r_recipe tall shield">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_wooden tower shield" Unlockable="true" UnlockItemName="r_recipe wooden tower shield">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_cultist shield" Unlockable="true" UnlockItemName="r_recipe cultist shield">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="1.25" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_sadayel tribal shield" Unlockable="true" UnlockItemName="r_recipe sadayel tribal shield">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_guardian" Unlockable="true" UnlockItemName="r_recipe guardian">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_sideward" Unlockable="true" UnlockItemName="r_recipe sideward">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_inlaid protector" Unlockable="true" UnlockItemName="r_recipe inlaid protector">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="25.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_large shield" Unlockable="true" UnlockItemName="r_recipe large shield">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Iron Ingot"/> 
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_thorned protector" Unlockable="true" UnlockItemName="r_recipe thorned protector">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_spiked scutum" Unlockable="true" UnlockItemName="r_recipe spiked scutum">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Wood"/> 
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_thorned buckler" Unlockable="true" UnlockItemName="r_recipe thorned buckler">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_blade shield" Unlockable="true" UnlockItemName="r_recipe blade shield">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_orks" ResourceName="r_orkish round shield" Unlockable="true" UnlockItemName="r_recipe orkish round shield">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_dwarves" ResourceName="r_dwarven battle shield" Unlockable="true" UnlockItemName="r_recipe dwarven battle shield">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_humans" ResourceName="r_mercian round shield" Unlockable="true" UnlockItemName="r_recipe mercian round shield">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_alfar" ResourceName="r_alfar buckler" Unlockable="true" UnlockItemName="r_recipe alfar buckler">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_mahirim" ResourceName="r_mahirim war shield" Unlockable="true" UnlockItemName="r_recipe mahirim war shield">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_mirdain" ResourceName="r_mirdain guardian" Unlockable="true" UnlockItemName="r_recipe mirdain guardian">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_inlaid shield" Unlockable="true" UnlockItemName="r_recipe inlaid shield">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_visage" Unlockable="true" UnlockItemName="r_recipe visage">
+        <SFIngredient FractionLoss="0.0" Quantity="5" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="3.5" SkillLevel="50.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_angra ward" Unlockable="true" UnlockItemName="r_recipe angra ward">
+        <SFIngredient FractionLoss="0.0" Quantity="15" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="5.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_reinforced blade shield" Unlockable="true" UnlockItemName="r_recipe reinforced blade shield">
+        <SFIngredient FractionLoss="0.0" Quantity="15" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="5.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>		
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_spiders web" Unlockable="true" UnlockItemName="r_recipe spiders web">
+        <SFIngredient FractionLoss="0.0" Quantity="15" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="5.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_masquerade" Unlockable="true" UnlockItemName="r_recipe masquerade">
+        <SFIngredient FractionLoss="0.0" Quantity="15" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="5.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_scarabios" Unlockable="true" UnlockItemName="r_recipe scarabios">
+        <SFIngredient FractionLoss="0.0" Quantity="15" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="1" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="5.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_iron enforcer" Unlockable="true" UnlockItemName="r_recipe iron enforcer">
+        <SFIngredient FractionLoss="0.0" Quantity="15" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="5.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_star of eanna" Unlockable="true" UnlockItemName="r_recipe star of eanna">
+        <SFIngredient FractionLoss="0.0" Quantity="15" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="5.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_alderward" Unlockable="true" UnlockItemName="r_recipe alderward">
+        <SFIngredient FractionLoss="0.0" Quantity="15" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="5.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.03" DurationMultiplier="1.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_neithguard" Unlockable="true" UnlockItemName="r_recipe neithguard">
+        <SFIngredient FractionLoss="0.0" Quantity="15" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="5.0" SkillLevel="75.0"
+            SkillName="s_Armorsmithing" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_arachnia" Unlockable="true" UnlockItemName="r_recipe arachnia">
+        <SFIngredient FractionLoss="0.0" Quantity="120" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="0.25" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_seeker" Unlockable="true" UnlockItemName="r_recipe seeker">
+        <SFIngredient FractionLoss="0.0" Quantity="120" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="0.25" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_heater" Unlockable="true" UnlockItemName="r_recipe heater">
+        <SFIngredient FractionLoss="0.0" Quantity="120" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="0.25" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_aspis" Unlockable="true" UnlockItemName="r_recipe aspis">
+        <SFIngredient FractionLoss="0.0" Quantity="120" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="9" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="0.25" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_dawnward" Unlockable="true" UnlockItemName="r_recipe dawnward">
+        <SFIngredient FractionLoss="0.0" Quantity="120" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="10" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="0.25" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_darkguard" Unlockable="true" UnlockItemName="r_recipe darkguard">
+        <SFIngredient FractionLoss="0.0" Quantity="120" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="0.25" SkillLevel="1.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_orks" ResourceName="r_orkish large shield" Unlockable="true" UnlockItemName="r_recipe orkish large shield">
+        <SFIngredient FractionLoss="0.0" Quantity="120" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="4" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="10" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="0.25" SkillLevel="25.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_dwarves" ResourceName="r_dwarven defender" Unlockable="true" UnlockItemName="r_recipe dwarven defender">
+        <SFIngredient FractionLoss="0.0" Quantity="120" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="3" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="11" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="0.25" SkillLevel="25.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_humans" ResourceName="r_mercian heater" Unlockable="true" UnlockItemName="r_recipe mercian heater">
+        <SFIngredient FractionLoss="0.0" Quantity="120" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="0.25" SkillLevel="25.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_mahirim" ResourceName="r_mahirim hunters shield" Unlockable="true" UnlockItemName="r_recipe mahirim hunters shield">
+        <SFIngredient FractionLoss="0.0" Quantity="120" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="0.25" SkillLevel="25.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_alfar" ResourceName="r_alfar large shield" Unlockable="true" UnlockItemName="r_recipe alfar large shield">
+        <SFIngredient FractionLoss="0.0" Quantity="120" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="0.25" SkillLevel="25.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_mirdain" ResourceName="r_mirdain protector" Unlockable="true" UnlockItemName="r_recipe mirdain protector">
+        <SFIngredient FractionLoss="0.0" Quantity="120" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="6" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFRequiredSkill InheritancePortion="0.25" SkillLevel="25.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="2.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_aegis" Unlockable="true" UnlockItemName="r_recipe aegis">
+        <SFIngredient FractionLoss="0.0" Quantity="230" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_selentine ingot"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="50.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="2.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_moonshade" Unlockable="true" UnlockItemName="r_recipe moonshade">
+        <SFIngredient FractionLoss="0.0" Quantity="230" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>        
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_leenspar ingot"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="50.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="2.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_earthrune" Unlockable="true" UnlockItemName="r_recipe earthrune">
+        <SFIngredient FractionLoss="0.0" Quantity="230" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>        
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_veilron ingot"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="50.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="2.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_frostshroud" Unlockable="true" UnlockItemName="r_recipe frostshroud">
+        <SFIngredient FractionLoss="0.0" Quantity="230" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="7" ResourceName="r_Iron Ingot"/>       
+        <SFIngredient FractionLoss="10.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_neithal ingot"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="50.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+	<SFRecipe Difficulty="-0.06" DurationMultiplier="2.5" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_shredder" Unlockable="true" UnlockItemName="r_recipe shredder">
+        <SFIngredient FractionLoss="0.0" Quantity="230" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="10.0" Quantity="9" ResourceName="r_Iron Ingot"/>        
+        <SFIngredient FractionLoss="1.0" Quantity="2" ResourceName="r_Leather"/>
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_theyril ingot"/>
+        <SFRequiredSkill InheritancePortion="1.25" SkillLevel="50.0"
+            SkillName="s_Armorsmithing Mastery" UseInCraftingCheck="true"/>
+	</SFRecipe>	
+</XML>

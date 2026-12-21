@@ -1,0 +1,131 @@
+//Final pass shader
+#include "HDRLUtils.frag"
+#include "shaderconfig.frag"
+
+texture BloomColor  : REPTexturePrevBlendTex;
+texture SceneColor  : REPTextureSceneColor;
+texture EffectTexture : REPEffectTexture;
+
+const float BloomMultiplier = 1.0f;
+const float BlurFactor = 1.0f;
+
+static const float NumberOfPostProcessSamples = 4.0f;
+
+sampler2D BloomSampler =
+sampler_state
+{
+    Texture = <BloomColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Linear;
+    MagFilter = Linear;
+#endif	
+};
+
+sampler2D SceneSampler =
+sampler_state
+{
+    Texture = <SceneColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Point;
+#endif	
+};
+
+sampler2D VelocitySampler =
+sampler_state
+{
+    Texture = <EffectTexture>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Point;
+#endif	
+	BorderColor = 0;
+};
+
+
+
+float4 FinalHDRL( float2 Tex : TEXCOORD0) : COLOR0
+{
+
+#ifdef SHADER_MB_ENABLE
+
+    	float2 PixelVelocity = float2(0,0);
+    	
+    	//float2 CurFramePixelVelocity = tex2D(VelocitySampler, Tex).rg;
+
+		//PixelVelocity = CurFramePixelVelocity;
+    
+    
+    float3 Blurred = 0;    
+    for(float i = 0; i < NumberOfPostProcessSamples; i++)
+    {   
+        // Sample texture in a new spot based on pixelVelocity vector 
+        // and average it with the other samples        
+        float2 lookup = PixelVelocity * (i / NumberOfPostProcessSamples) + Tex;
+        
+        // Lookup the color at this new spot
+        float4 Current = tex2D(SceneSampler, lookup);
+        
+        // Add it with the other samples
+        Blurred += Current.rgb;
+    }
+    
+    
+    float4 OutColor = float4(Blurred/NumberOfPostProcessSamples,1.0f);
+
+    float4 BloomC = tex2D(BloomSampler,Tex);
+
+    OutColor += BloomC * BloomMultiplier;
+    
+    return OutColor;
+    
+	
+
+#else
+	float4 SceneC = tex2D(SceneSampler,Tex);
+	float4 BloomC = tex2D(BloomSampler,Tex);
+	
+	//first tonemap it
+	float4 OutColor = SceneC;
+	
+	OutColor += BloomC * BloomMultiplier;
+
+	return OutColor;
+#endif
+}
+
+
+//
+//
+
+technique FinalHDRLTechnique
+<
+  float ScaleX = 4.0f;
+  float ScaleY = 4.0f;
+>
+{
+    pass P0
+    {
+        ZEnable = FALSE;
+	ZWriteEnable = FALSE;
+	CullMode = CCW;
+    
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+        
+	ColorWriteEnable = ALPHA|RED|BLUE|GREEN; 
+        
+   
+        VertexShader = null;
+        PixelShader = compile ps_2_0 FinalHDRL();
+        ZEnable = false;
+    
+    }
+}

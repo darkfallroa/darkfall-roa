@@ -1,0 +1,193 @@
+
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "sampler.frag"
+#include "texture.frag"
+#include "lighting.frag"
+#include "stdio.frag"
+#include "shadowmap.frag"
+#include "ssao.frag"
+#include "lighting.frag"
+
+
+texture Texture0 : REPTexture0 = NULL;
+texture Texture1 : REPTexture1 = NULL;
+texture Texture2 : REPTexture2 = NULL;
+texture Texture3 : REPTexture3 = NULL;
+
+sampler NormalSampler = sampler_state
+{
+	texture = (Texture1);
+	AddressU = Wrap;
+	AddressV = Wrap;
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float2 Tex  : TEXCOORD0;
+	float2 Tex2 : TEXCOORD1;
+	float CamDist : TEXCOORD2;
+//#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   		: TEXCOORD3;
+//#endif 
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos 				: TEXCOORD4;
+#endif	
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+    SFMatrix WVP = OBJECT_WVP;
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+   
+    Out.Pos  = mul(Input.Pos, WVP);             // position (projected)
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    float4 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+
+    
+    
+	float Time = abs(sin((TOTAL_TIME+Input.Pos.y + Input.Pos.x + Input.Pos.z)*1.31f));
+	float Angle = sin( (TOTAL_TIME+Input.Tex.x + Input.Tex.y) * 0.01f);
+	Angle *= SF_PI/10.0f;
+	float Angle2 = -Angle;
+    float2 NewTex = SFVector2Rotate(Input.Tex,Angle);
+    Out.Tex  = Input.Tex + TOTAL_TIME*0.1f;
+	//Out.Tex2 = SFVector2Rotate(Input.Tex,Angle);
+	Out.Tex2.x = Input.Tex.x + frac(WorldPos.x + WorldPos.y + WorldPos.z + Input.Tex.x + Input.Tex.y + (TOTAL_TIME*0.1f));
+	Out.Tex2.y = Input.Tex.y + frac(WorldPos.x * WorldPos.y * WorldPos.z * Input.Tex.x * Input.Tex.y + (TOTAL_TIME*0.13f));
+	Out.Tex2 = Input.Pos.xz*0.03f;
+	//Out.Tex2.y = Input.Tex.y + frac(TOTAL_TIME * 0.1f);
+
+	float3 Dist = WorldPos - EYE_POS;
+	float len =  abs(length(Dist));
+	//now check this against farplane
+	len = 1.0f - saturate(len/FOG_END);
+	len = pow(len,8.0f);
+	Out.CamDist = len;
+	
+//#ifdef SHADER_SHADOW_ENABLE
+	Out.WorldPos = WorldPos;
+//#endif
+#ifdef DEPTH_WRITE_ENABLE
+	Out.ZPos = Out.Pos.z;
+#endif
+	
+	
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+	float4 Color;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	
+	float rnd = 0.0f;
+	float f = 1.0f;
+	float2 TexCOORD = Input.Tex2 + TOTAL_TIME*0.01f;
+	float2 TexCOORD2 = Input.Tex2 -TOTAL_TIME*0.01f;
+	for (int i=0; i < 4; i++)
+	{
+		float4 Noise = tex2D(NormalSampler,TexCOORD * f);
+		rnd += ((Noise.x + Noise.y + Noise.z)/3)/f;
+		f *= 4.7f;
+	}
+
+	float2 RealEffect = rnd.xx;
+	
+	TexCOORD = Input.Tex2;
+	TexCOORD += rnd * 0.5f;
+	float4 Tex = tex2D(DEFAULT_SAMPLER_2,TexCOORD);
+	float4 Noise2 = tex2D(DEFAULT_SAMPLER_2,TexCOORD2*rnd);
+	Color = BaseTex;
+	float4 Lava = Tex * (rnd + 0.1f) * 1.0f * Noise2;
+	Color = Lava;
+	Color += saturate(Lava.a-0.2f)*4*LAVA_COLOR;
+	Color.a = 0.0f; 
+	RealEffect.x *= Lava.x;
+	RealEffect.y *= Lava.y;
+	
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	Color = GetShadowValue(Color,L);
+#endif
+	
+	RealEffect *= 0.04f * Input.CamDist;
+	
+	
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+	
+	///Color.xyz = Input.CamDist;
+	
+	Out.Color = Color;
+	//Out.Effect = RealEffect.xyxy;
+	Out.Effect = 0;
+#ifdef SSAO_ENABLE
+	//Out.Depth = SSAO_getZVal(Input.ZPos);
+	Out.Depth = length(EYE_POS.xyz-Input.WorldPos.xyz);
+#endif
+
+	return Out;
+}
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaBlendEnable = false;
+        AlphaTestEnable = false;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+		
+		FogEnable = false;
+        CullMode = NONE;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+    }
+}

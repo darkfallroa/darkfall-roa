@@ -1,0 +1,161 @@
+//Default Shader instancing
+#include "shaderconfig.frag"
+#include "stdio.frag"
+
+
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+
+#include "texture.frag"
+#include "instancing.frag"
+#include "shadowmap.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "ssao.frag"
+#include "lighting.frag"
+
+
+//Tell that this one is an instancing shader
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  			: POSITION;
+    float2 Tex  	   		: TEXCOORD0;
+    float3 WorldNormal 		: TEXCOORD1;
+    float3 WorldEyeVec 		: TEXCOORD2;
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   		: TEXCOORD3;
+#endif 
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos 				: TEXCOORD4;
+#endif	
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+	//Instancing data
+	float4 WMat1 : TEXCOORD5;
+	float4 WMat2 : TEXCOORD6;
+	float4 WMat3 : TEXCOORD7;
+	float4 WMat4 : TEXCOORD8;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+	SFMatrix WMat;
+	WMat[0] = Input.WMat1;
+	WMat[1] = Input.WMat2;
+	WMat[2] = Input.WMat3;
+	WMat[3] = Input.WMat4;
+
+	SFVector4 WorldPos = mul(Input.Pos,WMat);
+#ifdef SHADER_SHADOW_ENABLE
+	Out.WorldPos = WorldPos;
+#endif
+	
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+   
+    Out.Pos  = mul(WorldPos, VIEW_PROJECTION_MATRIX);             // position (projected)
+#ifdef DEPTH_WRITE_ENABLE
+	Out.ZPos = Out.Pos.z;
+#endif
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WMat));
+
+	Out.WorldNormal = WorldNorm;
+	Out.WorldEyeVec = normalize(EYE_POS - WorldPos);
+
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+    return Out;
+}
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 ReturnVal = (STD_PS_OUTPUT_3)0;
+	
+	float4 Out = (float4)0;
+	float4 SurfaceColor = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	
+	if (SurfaceColor.a < ALPHA_TEST_VALUE)
+	{
+		clip(-0.5f);
+	}
+	
+	Out.xyz = lightPixelSpecularDiffuseWrap(Input.WorldNormal,Input.WorldEyeVec,SurfaceColor.xyz,STANDARD_PROP_SPECULAR_EXPONENT,STANDARD_PROP_DIFFUSE_WRAP,STANDARD_PROP_SPECULAR_CONTRIBUTION);
+	
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	L = MaskShadowBySunFacing(L, Input.WorldNormal, -PLANET_LIGHTDIR_COMMON);   // #296 back-face bleed gate
+	Out = GetShadowValue(Out,L);
+#endif
+	
+	Out.xyz = lerp(Out.xyz,FOG_COLOR.xyz,Input.Fog);
+	
+	Out.w = 0.0f;
+	
+	ReturnVal.Color = Out;
+	ReturnVal.Effect = 0.0f;
+	
+#ifdef SSAO_ENABLE
+	ReturnVal.Depth = SSAO_getZVal(Input.ZPos);
+#endif
+	
+	return ReturnVal;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+   
+    
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaBlendEnable = false;
+        AlphaTestEnable = false;
+        //ALPHAREF = 255;
+        //ALPHAFUNC = NOTEQUAL;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = false;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+
+    }
+}

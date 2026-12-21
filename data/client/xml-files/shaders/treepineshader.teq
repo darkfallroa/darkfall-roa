@@ -1,0 +1,126 @@
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "texture.frag"
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float4 Light: COLOR1;
+    float2 Tex  : TEXCOORD0;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    SFMatrix WVP = OBJECT_WVP;
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+   
+    WindOutPut WOut;
+    
+    float3 NewNorm = float3(0,1,0);
+    
+    WOut = CalculateWindPosObjectSpace(Input.Pos,NewNorm);
+
+    Out.Pos  = mul(float4(WOut.Pos,1), WVP);             // position (projected)
+    float3 WorldPos = mul(float4(WOut.Pos,1),WORLD_MATRIX);
+
+    float3 WorldNorm2 = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    
+    float3 WorldNorm = normalize((WOut.Norm*0.2f)+WorldNorm2);
+
+    
+    float Diff1 = saturate(dot(WorldNorm, L));
+    //float Diff2 = saturate(dot(WorldNorm2, L));
+    //float FinalDiff = saturate(Diff1*0.7f + Diff2*0.3f);
+    float FinalDiff = Diff1;
+    
+    Out.Diff = saturate( (FinalDiff * PLANET_LIGHTCOLOR_COMMON) +  ATMOSPHERE_AMBIENT);
+    Out.Diff.w = 1.0f;
+    
+    
+    //Reflect it
+    float3 ViewVec = normalize(WorldPos - EYE_POS);
+    //float3 HalfVec = normalize(WorldNorm2 - L);
+    //float3 NewViewVec = CalculateSpeneBumpLightQuat(ViewVec,WorldNorm2);//,ViewVec);
+    float3 R = normalize(reflect(ViewVec,WorldNorm2));
+
+    Out.Light.xyz = R; //LDir;
+    
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+	
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	Out = BaseTex;
+	float Dot = CalculateSpeneBumpPixelReflect(BaseTex.xyz,Input.Light.xyz);
+	Out *= Input.Diff;
+	Out.xyz += Out*Dot;
+	Out.a  = getAlphaTestValHDR_One(BaseTex.a)*Input.Diff.w;
+	
+	return Out;
+}
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+   
+
+        AlphaBlendEnable = false;
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN; //Don't write to the alpha channel
+        
+        AlphaTestEnable = true;
+        ALPHAREF = 255;
+        ALPHAFUNC = NOTEQUAL;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_1_1 VS();
+        PixelShader  = compile ps_1_1 PS();
+
+    }
+}

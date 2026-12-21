@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Dwarf Normal Male"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Agnor the Merchant"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Shopkeeper 02"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_merchant_basic.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList/>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="q10_agnors_stolen_merchandise.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="q10_agnors_cooking_lesson.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="q10_caravan_report_for_hrafnid.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="7"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

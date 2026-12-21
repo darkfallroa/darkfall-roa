@@ -1,0 +1,63 @@
+//Bright Sample
+
+#include "shaderconfig.frag"
+
+
+texture SourceColor : REPTextureSourceColor = NULL;
+
+
+sampler2D SrcColorSampler =
+sampler_state
+{
+    Texture = <SourceColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Linear;
+    MipFilter = Linear;
+#endif	
+};
+
+
+
+float Luminance = 0.04f;
+//static const float MiddleGray = 0.18f;
+//static const float WhiteCutoff = 0.8f;
+static const float MiddleGray = 0.18f;
+static const float WhiteCutoff = 0.8f;
+
+float4 BrightPassFilter( in float2 Tex : TEXCOORD0 ) : COLOR0
+{
+    float3 ColorOut = tex2D( SrcColorSampler, Tex );
+
+    ColorOut *= MiddleGray / ( Luminance + 0.001f );
+    ColorOut *= ( 1.0f + ( ColorOut / ( WhiteCutoff * WhiteCutoff ) ) );
+    ColorOut -= 5.0f;
+
+    ColorOut = max( ColorOut, 0.0f );
+
+    ColorOut /= ( 10.0f + ColorOut );
+
+    return float4( ColorOut, 1.0f );
+}
+
+
+
+//
+//
+
+technique BrightSample
+{
+    pass P0
+    {
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+   
+        VertexShader = null;
+        PixelShader = compile ps_2_0 BrightPassFilter();
+        ZEnable = false;
+    
+    }
+}

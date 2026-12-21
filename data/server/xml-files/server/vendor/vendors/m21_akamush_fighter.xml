@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Alfar Fighter Male"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Akamush the Fighter"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Army Officer 02"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_fighter_alfar_advanced.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList>
+      <TrainingItem>
+        <SFString Value="train_fighter_advanced.xml"/>
+      </TrainingItem>
+    </TrainingList>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="m21_gul_kral_ogre_hunt.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="15"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

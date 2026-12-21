@@ -1,0 +1,143 @@
+/*
+#include "shaderconfig.frag"
+
+texture Tex0 : REPTexture0 = NULL;
+
+
+matrix WVPMat: REPWorldViewProjectionMatrix;
+float TotalTime : REPTotalTime;
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+};
+
+
+VS_OUTPUT VS(
+    float4 Pos  : POSITION, 
+    float2 Tex  : TEXCOORD0,
+    float2 Tex2 : TEXCOORD1) 
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    float Amp = Tex2.x*Tex2.y;
+    float4 NewPos = Pos;
+    NewPos.xy = Pos.xy * (1.0f + ( (Tex2.y*sin(TotalTime)) + Tex2.x)*Amp);
+//    NewPos.z = 0.0f;
+//    NewPos.w = 1.0f;
+    
+    
+//    NewPos.xy = Tex2.xx * (1.0 -  frac(TotalTime*10.0f));
+//    NewPos.xy += Tex2.yy * (frac(TotalTime*10.0f));
+//    NewPos = NewPos * Pos;
+//    NewPos.z = 0.0f;
+//    NewPos.w = 1.0f;
+
+    Out.Pos = mul(NewPos,WVPMat);
+
+    Out.Tex.xy  = Tex.xy;                                       
+//    float4 FromCol = (0.0f,0.0f,0.0f,1.0f);
+//    float4 ToCol = (1.0f,0.0f,0.0f,1.0f);
+//    Out.Diff = lerp(FromCol,ToCol,frac(TotalTime));
+//    Out.Diff.w = frac(TotalTime);
+    Out.Diff = 1.0f;
+
+    return Out;
+}    
+
+sampler Sampler = sampler_state
+{
+    Texture = (Tex0);
+#ifdef SET_SAMPLERSTATE
+    MipFilter = NONE;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+#endif	
+};
+
+
+float4 PS(VS_OUTPUT In) : COLOR
+{
+    float4 Temp = tex2D(Sampler, In.Tex) * In.Diff;
+//    Temp.w = 0.5f;
+    return Temp;
+}
+
+
+
+
+//
+// Technique 0 - NO Shader
+//
+
+
+//Vertex Shader Technique
+technique T0
+{
+    pass P0
+    {
+        // lighting
+        Lighting       = FALSE;
+        SpecularEnable = TRUE;
+
+        // samplers
+        Sampler[0] = (Sampler);
+
+        // texture stages
+        ColorOp[0]   = MODULATE;
+        ColorArg1[0] = TEXTURE;
+        ColorArg2[0] = DIFFUSE;
+        AlphaOp[0]   = MODULATE;
+//        AlphaArg1[0] = TEXTURE;
+//        AlphaArg2[0] = DIFFUSE;
+
+        ColorOp[1]   = DISABLE;
+        AlphaOp[1]   = DISABLE;
+
+        // shaders
+        VertexShader = compile vs_1_1 VS();
+        PixelShader  = NULL;
+    }
+}
+
+//VERTEX and PIXEL shader!
+technique T1
+{
+    pass P0
+    {
+    	Lighting = FALSE;
+    	CullMode = NONE;
+    	FillMode = Solid;
+    	FogEnable = FALSE;
+	ZEnable = FALSE;
+	ZWriteEnable = FALSE;
+    	
+    	
+    	AlphaBlendEnable = TRUE;
+    	SrcBlend = One;
+    	DestBlend = InvSrcColor;
+        ColorOp[0]   = MODULATE;
+        ColorArg1[0] = TEXTURE;
+        ColorArg2[0] = DIFFUSE;
+        AlphaOp[0]   = MODULATE;
+        AlphaArg1[0] = TEXTURE;
+        AlphaArg2[0] = DIFFUSE;
+        Texture[0] = (Tex0);
+
+        ColorOp[1]   = DISABLE;
+        AlphaOp[1]   = DISABLE;
+//	TexCoordIndex[0] = 0;
+	ADDRESSU[0] = Clamp;
+//	AddressV[0] = Clamp;
+    	MIPFILTER[0] = None;
+        // shaders
+        VertexShader = compile vs_1_1 VS();
+        //PixelShader = NULL;
+        PixelShader  = compile ps_1_1 PS();
+    }  
+}
+*/

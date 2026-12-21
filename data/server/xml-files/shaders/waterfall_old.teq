@@ -1,0 +1,152 @@
+
+//-----------------------------------------------------------------------------
+// Global variables
+//-----------------------------------------------------------------------------
+float4x4 mWorldViewProjection : REPWorldViewProjectionMatrix;
+
+
+float4 MaterialDiffuseColor     = { 1.0f, 1.0f, 1.0f, 1.0f };    
+float4 MaterialAmbientColor     = { 0.3f, 0.3f, 0.3f, 1.0f };    
+
+// These are for the non-SH PRT lighting shader 
+// which uses standard N.L lighting.
+
+texture Tex0: REPTexture0 = NULL;
+texture Tex1: REPTexture1 = NULL;
+
+
+float3 BBMin : REBBoundingBoxMin;
+float3 BBMax : REBBoundingBoxMax;
+
+float TotalTime : REPTotalTime;
+
+
+sampler Sampler = sampler_state
+{
+    MipFilter = LINEAR;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+};
+
+
+//-----------------------------------------------------------------------------
+// Vertex shader output structure
+//-----------------------------------------------------------------------------
+struct VS_OUTPUT
+{
+    float4 Position  	: POSITION;    // position of the vertex
+    float4 Diffuse   	: COLOR0;      // diffuse color of the vertex
+    float2 Tex  	: TEXCOORD0;   // texcoord of the vertex
+    float2 Tex2 	: TEXCOORD1;   // texcoord of the vertex
+};
+
+
+//-----------------------------------------------------------------------------
+// Type: Vertex shader                                      
+// Desc: 
+//-----------------------------------------------------------------------------
+VS_OUTPUT SimpleLightingVS( float4 Pos : POSITION, 
+                            float3 Normal : NORMAL,
+                            float2 Tex: TEXCOORD0 )
+{
+    VS_OUTPUT Output = (VS_OUTPUT)0;
+    
+    // Output the vetrex position in projection space
+    Output.Position = mul(Pos, mWorldViewProjection);    
+    Output.Diffuse = 1.0f;
+
+    float YDiff = Pos.y - BBMin.y;
+    float XDiff = Pos.x - BBMin.x;
+    float WeightY = (((YDiff))/(BBMax.y - BBMin.y));
+//    float WeightY = 1.0 - ((BBMax.y - Pos.y)/(BBMax.y - BBMin.y));
+    float WeightX = ((XDiff)/(BBMax.x - BBMin.x));
+    
+    //float Sigmoidal = 1.0f/(1.0f + exp(-0.25f*(WeightY-0.5f)));
+    WeightY += (frac(TotalTime));//*(1.0f-WeightY)*0.2f;
+    WeightX = sin( TotalTime)*(1.0f - WeightY);
+              
+    
+//    Output.Tex.x = WeightX;
+//    Output.Tex.y = WeightY;
+    Output.Tex.x = Tex.x;
+    Output.Tex.y = Tex.y - frac(TotalTime*0.8);
+    Output.Tex2.x =Tex.x;// + WeightX;
+    Output.Tex2.y =Tex.y - frac(TotalTime*0.5f);
+
+    return Output;
+}
+
+
+//-----------------------------------------------------------------------------
+// Pixel shader output structure
+//-----------------------------------------------------------------------------
+struct PS_OUTPUT
+{   
+    float4 RGBColor : COLOR0;  // Pixel color    
+};
+
+
+//-----------------------------------------------------------------------------
+// Name: SHIPixelShader
+// Type: Pixel shader
+// Desc: 
+//-----------------------------------------------------------------------------
+PS_OUTPUT StandardPS( VS_OUTPUT In ) 
+{ 
+    PS_OUTPUT Output;
+    
+
+    float4 temp = tex2D(Sampler, In.Tex)*tex2D(Sampler, In.Tex2) * In.Diffuse;
+//    float4 temp = tex2D(Sampler, In.Tex) * In.Diffuse;
+//    clamp(temp, 0.5f, 0.9f);
+    Output.RGBColor = temp;
+
+    return Output;
+}
+
+
+
+
+//-----------------------------------------------------------------------------
+// Name: SimpleLighting
+// Type: Technique                                     
+// Desc: 
+//-----------------------------------------------------------------------------
+technique T0
+{
+    pass P0
+    {      
+    	Texture[0] = (Tex1);
+	Texture[1] = (Tex0);
+    	FogEnable = TRUE;
+    	FogEnable = FALSE;
+    	Lighting = FALSE;
+    	CULLMODE = NONE;
+        AlphaBlendEnable = TRUE;
+        SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+	TexCoordIndex[0] = 0;
+	TexCoordIndex[1] = 1;
+        
+        VertexShader = compile vs_1_1 SimpleLightingVS();
+        PixelShader  = compile ps_1_1 StandardPS();
+    }
+}
+
+
+//-----------------------------------------------------------------------------
+// Name: PrecomputedSHLighting
+// Type: Technique                                     
+// Desc: 
+//-----------------------------------------------------------------------------
+
+technique T1
+{
+    pass P0
+    {
+//    	Texture[0] = (Tex0);
+    	FogEnable = FALSE;
+    	Lighting = FALSE;
+        AlphaBlendEnable = FALSE;
+    }
+}

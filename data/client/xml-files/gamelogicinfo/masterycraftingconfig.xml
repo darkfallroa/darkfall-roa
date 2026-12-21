@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<Config>
+<!-- Game checks each of these and if any is false (and matches current tile), mastery crafting is not allowed. 
+Eg disabling lawful tiles will disable faction cities as well, if they are all in lawful
+ -->
+    <NPCCityTileAllowed>false</NPCCityTileAllowed>
+    <CapitalCityTileAllowed>false</CapitalCityTileAllowed>
+    <LawfulTileAllowed>true</LawfulTileAllowed> <!-- Setting this to false will disable mastery crafting in lawful villages and holdings -->    
+    <RaceFactionCityAllowed>false</RaceFactionCityAllowed>
+</Config>
+    

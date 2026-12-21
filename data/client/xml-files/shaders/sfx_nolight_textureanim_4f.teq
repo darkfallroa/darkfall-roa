@@ -1,0 +1,109 @@
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "sampler.frag"
+#include "texture.frag"
+#include "light_constants.frag"
+#include "texturefunctions.frag"
+
+
+static const float TIME_OF_ONE_FRAME = 1.0f/TEXANIM_NUM_FRAMES_PER_SECOND;
+static const float NUM_FRAMES_SQRT = 2;
+static const float ANIMATION_FREQUENCY = TIME_OF_ONE_FRAME * NUM_FRAMES_SQRT*NUM_FRAMES_SQRT;
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+bool Transparent : REInfoTransparent = true;
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+	float4 Pos = Input.Pos;
+
+
+    SFMatrix WVP = OBJECT_WVP;
+
+   
+    Out.Pos  = mul(Pos, WVP);             // position (projected)
+
+    
+    Out.Diff = DiffMaterial;
+    
+
+	
+    
+	Out.Tex = SFGetTextureAnimation(Input.Tex,ANIMATION_FREQUENCY,NUM_FRAMES_SQRT);
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+	
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	Out = BaseTex * Input.Diff;
+	return Out;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+   
+    
+    
+		ColorWriteEnable = RED|BLUE|GREEN;
+
+        AlphaBlendEnable = true;
+        AlphaTestEnable = false;
+        SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+        
+        ZEnable = true;
+		ZWriteEnable = false;
+	
+		FogEnable = true;
+        CullMode = NONE;
+	
+        VertexShader = compile vs_1_1 VS();
+        PixelShader  = compile ps_1_1 PS();
+
+    }
+}

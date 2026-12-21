@@ -1,0 +1,205 @@
+
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+#include "environment.frag"
+#include "lighting.frag"
+#include "stdio.frag"
+
+#include "instancing.frag"
+#include "shadowmap.frag"
+
+#include "ssao.frag"
+
+
+//Tell that this one is transparent
+bool Transparent : REInfoTransparent = true;
+
+//Tell that this one is an instancing shader
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+
+
+texture Texture1 : REPTexture1 = NULL;
+sampler FresnelSampler = sampler_state
+{
+	texture = (Texture1);
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+
+
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+	//Instancing data
+	float4 WMat1 : TEXCOORD5;
+	float4 WMat2 : TEXCOORD6;
+	float4 WMat3 : TEXCOORD7;
+	float4 WMat4 : TEXCOORD8;
+};
+
+struct VS_OUTPUT
+{
+    float4 Pos  			: POSITION;
+    float2 Tex  			: TEXCOORD0;
+    float3 Light  			: TEXCOORD1;
+    float3 WorldNormal  	: TEXCOORD2;
+    float3 WorldEyeVec  	: TEXCOORD3;
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   		: TEXCOORD4;
+#endif 
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos 				: TEXCOORD5;
+#endif	
+    float Fog : FOG;
+};
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+	SFMatrix WMat;
+	WMat[0] = Input.WMat1;
+	WMat[1] = Input.WMat2;
+	WMat[2] = Input.WMat3;
+	WMat[3] = Input.WMat4;
+
+    SFMatrix WVP = mul(WMat,VIEW_PROJECTION_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+   
+    Out.Pos  = mul(Input.Pos, WVP);             // position (projected)
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    float4 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+
+	Out.Light = L;
+	Out.WorldNormal = WorldNorm;
+	Out.WorldEyeVec = normalize(WorldPos.xyz - EYE_POS);
+
+#ifdef SHADER_SHADOW_ENABLE	
+	Out.WorldPos = WorldPos;
+#endif
+#ifdef DEPTH_WRITE_ENABLE	
+	Out.ZPos = Out.Pos.z;
+#endif
+    
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+
+    return Out;
+}
+
+
+float3 refract2( float3 I, float3 N, float eta)
+{
+	float IdotN = dot(I, N);
+	float k = 1 - eta*eta*(1 - IdotN*IdotN);
+	return k < 0 ? (0,0,0) : eta*I - (eta*IdotN + sqrt(k))*N;
+}
+
+// approximate Fresnel function
+float fresnel(float NdotV, float bias, float power)
+{
+   return bias + (1.0-bias)*pow(1.0 - max(NdotV, 0), power);
+}
+
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+	
+	float4 Color;
+    float3 N = normalize(Input.WorldNormal);
+    float3 V = normalize(Input.WorldEyeVec);
+
+	 	// reflection
+    float3 R = reflect(-V, N);
+	float4 reflColor = texCUBE(Environment_Sampler, R);
+	float fresnel = tex2D(FresnelSampler, dot(N, V));
+ 
+	float LightContrib = saturate(dot(N,Input.Light))+fresnel;
+	// wavelength colors
+	const float4 colors[3] = 
+	{
+    	{ 1, 0, 0, 0 },
+    	{ 0, 1, 0, 0 },
+    	{ 0, 0, 1, 0 },
+	};
+
+ 	float4 transColor = 0;
+    for(int i=0; i<3; i++) 
+	{
+    	float3 T = refract2(-V, N, GLASS_REFRACTION_INDICES[i]);
+    	transColor += texCUBE(Environment_Sampler, T) * colors[i];
+	}
+
+    Color = (lerp(transColor*GLASS_REFRACTION, reflColor*GLASS_REFLECTION, fresnel) * (LightContrib*PLANET_LIGHTCOLOR_COMMON))+ATMOSPHERE_AMBIENT;
+	//Out = fresnel;
+	Color.w = fresnel + reflColor.g;
+	
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	L = MaskShadowBySunFacing(L, Input.WorldNormal, -PLANET_LIGHTDIR_COMMON);   // #296 back-face bleed gate
+	Color = GetShadowValue(Color,L);
+#endif
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+		
+	Out.Color = Color;
+	Out.Effect = 0;
+#ifdef SSAO_ENABLE
+	Out.Depth = SSAO_getZVal(Input.ZPos);
+#endif
+	return Out;
+}
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = RED|BLUE|GREEN;
+
+        AlphaBlendEnable = true;
+        AlphaTestEnable = false;
+        SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = false;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+
+    }
+}

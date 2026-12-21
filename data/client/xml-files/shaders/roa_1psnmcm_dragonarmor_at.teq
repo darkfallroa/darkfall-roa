@@ -1,0 +1,14 @@
+// Dragon armour shoulders/girdle subset: same as roa_1psnmcm_dragonarmor (NORMALMAP + ALPHA_GLOW,
+// the uniform-glow path) but WITH ALPHATEST. The armoursharp teq this replaced used alpha-cutout
+// transparency; the prop_alphametal path does not, so without ALPHATEST the model's once-invisible
+// alpha=0 areas render solid black. Kept SEPARATE from the chest teq (roa_1psnmcm_dragonarmor)
+// because the chest uses alpha as metalness and must NOT be alpha-clipped. No ANIMATE_BONE (rigid).
+#define TINTCOLOR
+#define TINTCOLOR_V4
+#define NORMALMAP
+#define ALPHATEST
+#define TINT_BLEND float4(0.5,0,1,0)
+#define SMOOTH_RANGE float2(0.4, 0.8)
+#define METAL_RANGE float2(0.8, 1)
+#define ALPHA_GLOW
+#include "roa_1ps_prop_alphametal.teq"

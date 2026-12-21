@@ -1,0 +1,1241 @@
+
+
+// main water shader
+// water shader variations set parameters and include this file
+
+// these arre the main branches to this shader:
+// water surface front side: this is water plane itself seen from above
+// water sruface backside: this is the water plane seen from below water
+// waterbed: this is the ground below the water, transparent application of caustics on top of the grond
+// watervolume: transparent application of underwater fog
+
+#include "shaderconfig.frag"
+
+#include "stdio.frag"
+#include "texture.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "camera.frag"
+#include "fog.frag"
+#include "atmosphere.frag"
+#include "time.frag"
+#include "objectmatrix.frag"
+#include "shadowmap.frag"
+#include "objectbounding.frag"
+
+#ifdef ANIMATE_WIND
+#include "wind.frag"
+#endif
+
+// application of environment map is optional, some fluid-like material might chose not to apply it
+// so it needs to be declared in the specific shader variant
+#ifdef ENV_MAP_REFLECT
+#define NEED_ENV_MAP
+#endif
+
+#ifdef NEED_ENV_MAP
+#include "environment.frag"
+#endif
+
+// undefine some macros, so that tests pass. these variants are not in use anyway.
+#undef ANIMATE_SAIL
+
+#ifndef MIN_DEPTH
+	#define MIN_DEPTH 0
+#endif
+#ifndef MAX_DEPTH
+	#define MAX_DEPTH 12
+#endif
+
+#define DOUBLESIDED
+// include after every other
+#include "roa_graphics.frag"
+
+// shader is transparent
+bool Transparent : REInfoTransparent = true;
+
+// default parameters
+#ifndef _DetailDistance
+// reduced from 600, needed to prevent the waterplane whitening out in distance
+#define _DetailDistance 300
+#endif
+#define _DetailFadeRange 100
+
+#if defined(_GERSTNERDISPLACEMENT)
+// defaults for wave generator
+// if the shader variant speicified the value, take that, otherwise take the default
+// TODO: consider exposing variables to the engine
+	#ifdef _GERSTNERVERTEXINTENSITY
+		static const float4 _GerstnerVertexIntensity = _GERSTNERVERTEXINTENSITY;
+	#else
+		static const float4 _GerstnerVertexIntensity = float4(0.3,0.45,0.3,0.0);
+	#endif
+// TODO: make these parameters settable from define or expose them to the engine
+    static const float _GerstnerNormalIntensity = 2;
+	// amplitude
+	#ifdef _GAMPLITUDE
+	static const float4 _GAmplitude = _GAMPLITUDE;
+	#else
+    static const float4 _GAmplitude = float4(0.05,0.076,0.063,0.47);
+	// float4(0.5,0.76,0.63,0.47)
+	#endif
+	// frequency
+    static const float4 _GFinalFrequency = float4(0.08,0.173,0.0957,0.31)*1.5;
+	// steepness
+    static const float4 _GSteepness = float4(4,3,4,3);
+	#ifdef _GFINALSPEED
+	// speed
+    static const float4 _GFinalSpeed = _GFINALSPEED;
+	#else
+	static const float4 _GFinalSpeed = float4(-3,2.34,1.71,3.37)*0.45;
+	#endif
+	// directions
+	#ifdef _GDIRECTIONAB
+	static const float4 _GDirectionAB = _GDIRECTIONAB;
+	#else
+    static const float4 _GDirectionAB = float4(0.3 ,0.85, 0.85, 0.25);
+	#endif
+    static const float4 _GDirectionCD = float4(0.1 ,0.9, 0.5, 0.5);
+	// affects foam
+	#ifdef _GERSTNERELEVATIONFACTOR
+		static const float _GerstnerElevationFactor = _GERSTNERELEVATIONFACTOR;
+	#else
+		static const float _GerstnerElevationFactor = 0.149;
+	#endif
+	#ifdef _FOAMCAPS
+	static const half    _FoamCaps = _FOAMCAPS;
+	#else
+    static const half    _FoamCaps = 0.53;//0.53
+	#endif
+	
+	#ifndef GERSTNER_PLANE
+		#define GERSTNER_PLANE xz
+	#endif
+
+// ---- SEA STORM (canonical block, spec 2026-07-03 sea-storms 2.5; transcribe EXACTLY) ----
+const shared float StormAmount : REEnvStormAmount;
+// Synced storm wave PHASES (radians, wrapped to [0,2pi)): fmod(w_i * stormClock, 2pi) per
+// Gerstner component, resolved in DOUBLE on the CPU (SFWaveSurface::getStormPhases via
+// SFShaderPacket::StormPhase). The storm clock itself is the gamelogic node's application
+// time, so a float copy of it quantises after days of uptime (0.25 s steps at 30 days) and
+// the drawn waves jitter against the exact double-math gameplay evaluator; the phases do not.
+// The shader adds only its own space term, so all clients (and the native gameplay evaluator)
+// still share one time base.
+const shared float4 StormPhase : REEnvStormPhase;
+static const float4 _SAmplitude  = float4(1.80, 1.00, 0.45, 0.25);  // metres at StormAmount=1 (2x = bigger storm swell; keep SFWaveSurface.cpp A[4] identical)
+static const float4 _SWavelength = float4(110.0, 55.0, 36.0, 29.0); // wavelength (m): long ocean swell down to short chop
+static const float4 _SSpeed      = float4(13.1, 9.2, 7.5, 6.7);     // phase speed m/s
+static const float4 _SSteepness  = float4(0.55, 0.60, 0.75, 0.80);
+static const float4 _SDirAB      = float4(0.83, 0.55, 0.98, -0.17); // W1.xy, W2.xy (normalized)
+static const float4 _SDirCD      = float4(0.42, 0.91, -0.70, 0.72); // W3.xy, W4.xy
+
+// Gerstner displacement for the storm set. worldXZ MUST be ABSOLUTE world coordinates
+// (this engine renders eye-relative -- absolute = relative + WORLD_EYE_POS; the
+// footprints/lights/occlusion lesson). Returns (lateralX, height, lateralZ).
+float3 stormOffset(float2 worldXZ)
+{
+    float4 k  = 6.2831853 / _SWavelength;
+    // Time term arrives PRE-WRAPPED as StormPhase (= fmod(k * _SSpeed * t, 2pi), computed in
+    // double on the CPU) -- sin/cos are 2pi-periodic so this is identical to the old "+ w * t"
+    // modulo 2 pi, but without ever forming the large clock value in float.
+    float4 ph = float4(dot(worldXZ, _SDirAB.xy), dot(worldXZ, _SDirAB.zw),
+                       dot(worldXZ, _SDirCD.xy), dot(worldXZ, _SDirCD.zw)) * k + StormPhase;
+    float4 S = sin(ph);
+    float4 C = cos(ph);
+    float3 o;
+    o.y  = dot(S, _SAmplitude);
+    float4 QA = _SSteepness * _SAmplitude;
+    o.x  = dot(C * QA, float4(_SDirAB.x, _SDirAB.z, _SDirCD.x, _SDirCD.z));
+    o.z  = dot(C * QA, float4(_SDirAB.y, _SDirAB.w, _SDirCD.y, _SDirCD.w));
+    return o * StormAmount;
+}
+#endif
+
+// fog parameters
+static const float4 _DepthAtten	= float4(0, 32, 1, 0);
+static const float _Density = 0.11;
+static const float _FogAbsorptionCancellation = 0.25;
+static const float _AbsorptionMaxHeight = 28;
+static const float _AbsorptionHeight = 0;
+static const float _AbsorptionDepth = 0.22;
+static const float _AbsorptionStrength = 0.5;
+static const float _AbsorptionColorStrength = 0.9;
+static const float _WatersurfFadeDistance = 8;
+
+// normal map params
+#ifndef _BUMPTILING
+	#ifdef UV_MAP
+	#define _BUMPTILING float4(0.3,0.6,1,0.1)*10
+	#else
+	#define _BUMPTILING float4(0.3,0.6,1,0.1)
+	#endif
+#endif
+#ifdef _FINALBUMPSPEED01
+static const float4 _FinalBumpSpeed01 = _FINALBUMPSPEED01;
+#else
+#ifdef UV_MAP
+static const float4 _FinalBumpSpeed01 = float4(0,0.05,-0.05,-0.01);
+#else
+static const float4 _FinalBumpSpeed01 = float4(0,0.05,-0.05,-0.01)*10;
+#endif
+#endif
+static const float2 _FinalBumpSpeed23 = float2(0.01,0.01)*20;
+static const float4 _FarBumpSampleParams = float4(0.12,100,0.6,0.15);
+#ifdef _BUMBPSCALE
+static const float4  _BumpScale = _BUMBPSCALE;
+#else
+static const float4  _BumpScale = float4(-1.5,0.7,0.3,0);
+#endif
+static const float _Refraction = 200;
+static const float2 _GrabTexture_TexelSize = float2(0.0001, 0.0001);
+static const float _InvFade = 0.14;
+static const float _Smoothness = 0.92;
+#ifdef _COLOR
+static const float4 _Color = _COLOR;
+#else
+static const float4 _Color = float4(0.07843136,0.1306333,0.2980392,1);
+#endif
+
+// ---- Water aesthetic overhaul (spec 2026-07-07) ----
+#define WATER_DEPTHGRADE
+#define WATER_SCATTER
+#define WATER_STORMCAPS
+#define WATER_CALMSWELL
+#define WATER_ANTITILE
+#define WATER_GLITTER
+#define WATER_WORLDSYNC_GERSTNER
+// Deep-fantasy-Atlantic palette. Tuned in-world at Task 5; override per-variant via shader-XML defines.
+#ifndef _SHALLOWCOLOR
+#define _SHALLOWCOLOR float3(0.10, 0.34, 0.36)
+#endif
+#ifndef _DEEPCOLOR
+#define _DEEPCOLOR float3(0.015, 0.08, 0.14)
+#endif
+static const float3 _ShallowColor = _SHALLOWCOLOR;
+static const float3 _DeepColor    = _DEEPCOLOR;
+static const float3 _ScatterColor = float3(0.05, 0.45, 0.42);  // turquoise transmission
+static const float  _ScatterPower = 6.0;
+// Absolute world sea level (SFDarkfallConfig.DARKFALL_SEA_LEVEL). worldPos in this shader is
+// EYE-RELATIVE; add WORLD_EYE_POS.y before comparing.
+static const float  _SeaLevelY = 215.0;
+
+// Sea-only ambient swell gate: the ambient Gerstner (_GAmplitude) is an OCEAN swell and looks
+// wrong on inland water (ponds/puddles/lakes on the lake/river/coast shaders). Fade it out over
+// this height band above sea level so only water at ocean height keeps waves. Tight band = the
+// swell is gone a few metres above the shoreline. Water below sea level stays full (saturate).
+static const float  _SeaWaveFalloffY = 4.0;
+
+static const float _MaxFogLightDepth = 64;
+static const float _MaxDirLightDepth = 28;
+
+// we have 3 textures
+// foam as base texture (altough its a normal map combined with height)
+// the foam normal map is not encoded
+
+texture Texture0 : REPTexture0 = NULL;
+texture Texture1 : REPTexture1 = NULL;
+
+// foam normal map and mask
+sampler FoamSampler = sampler_state {
+	texture = (Texture0);
+	AddressU = Wrap;
+	AddressV = Wrap;
+	MipFilter = LINEAR;
+};
+
+// water plane normal map (encoded to DXT5_NM)
+sampler NormalSampler = sampler_state {
+	texture = (Texture1);
+	AddressU = Wrap;
+	AddressV = Wrap;
+	MipFilter = LINEAR;
+};
+
+#ifdef GEOM_TYPE_FROND
+texture Texture2 : REPTexture2 = NULL;
+sampler _CausticTex = sampler_state
+{
+	texture = (Texture2);
+	AddressU = Wrap;
+	AddressV = Wrap;
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+static const  half    _CausticsScale = 4.07;
+static const     half    _CausticsSpeed = 2.5;
+static const     half    _CausticsTiling = 0.08;
+static const     half    _CausticsSelfDistortion = 0.2;
+#endif
+
+//  Foam
+#if defined(GEOM_TYPE_BRANCH_DETAIL)
+#ifndef _FOAMCOLOR
+    #define _FOAMCOLOR float4(0.875, 0.875, 0.875, 0.5019608)
+#endif
+    float   _FoamSmoothness = 0.1;
+#ifdef _FOAMSCALE
+	half    _FoamScale = _FOAMSCALE;
+#else
+    half    _FoamScale = 7.3;//7.3;
+#endif
+#ifndef _FOAMSPEED
+    #define _FOAMSPEED -1.59
+#endif
+    half    _FoamParallax = 0.04; //0.04;
+//    half    _UnderwaterFoamParallax;
+#ifdef _FOAMSOFTINTERSECTIONFACTOR
+    half    _FoamSoftIntersectionFactor = _FOAMSOFTINTERSECTIONFACTOR;
+#else
+    half    _FoamSoftIntersectionFactor = 0.15;
+#endif
+#ifndef _FOAMTILING
+    #define _FOAMTILING 1.0
+#endif
+#if !defined(_FOAMNORMALSCALE)
+	#define _FOAMNORMALSCALE 0.5
+#endif
+#ifdef _FOAMNORMALMASKSCALE
+    half    _FoamNormalMaskScale = _FOAMNORMALMASKSCALE;
+#else
+    half    _FoamNormalMaskScale = 0.35;
+#endif
+#endif
+
+#ifdef FOAM2
+#ifndef _FOAMNORMALSCALE2
+	#define _FOAMNORMALSCALE2 1
+#endif
+#endif
+
+struct VS_INPUT
+{
+    float4 vertex	: POSITION;
+// in case of water plane the color G contains a foam mask (depth)
+    float4 color : COLOR0;
+    float3 normal : Normal;
+// we need the UV map if this is non-flat/flowing water (river, waterfall)
+    float4 texcoord	: TEXCOORD0;
+	
+#ifdef UV_MAP
+	float4 tangent : TANGENT;
+// TODO: put water bottom Y into TEXCOORD1, when rendering the water bottom it will be used as the corrdinate
+// this way the same water plane mesh can be used for water plane and bottom rendering
+// note that a single mesh can contain multiple independent water planes, so the water height is not a constant
+
+#endif
+};
+
+struct VS_OUTPUT
+{
+    float4 pos  : POSITION;
+    float4 color : COLOR0;
+
+        float4 tspace0 : TEXCOORD0;
+        float4 tspace1 : TEXCOORD1;
+        float4 tspace2 : TEXCOORD2;
+
+		float2 texcoord : TEXCOORD3;
+        //float4 BumpUVs : TEXCOORD3;
+        //float4 BumpSmallAndFoamUVs : TEXCOORD4;
+
+#ifdef WATERBOTTOM
+    float3 BottomWorldPos   : TEXCOORD6;
+	float3 BottomWorldNormal : TEXCOORD7;
+#endif
+
+// this the unrefracted surface position belonging to the BottomWorldPos
+	float4 grabUV 		: TEXCOORD7;
+
+    float Fog : FOG;		
+};
+
+float4 ComputeGrabScreenPos (float4 pos) {
+	float scale = -1.0;
+	float4 o = pos * 0.5f;
+	o.xy = float2(o.x, o.y*scale) + o.w;
+	o.zw = pos.zw;
+	return o;
+}
+
+float4 getMainSpeed() {
+	
+	
+	#ifdef ANIMATE_WIND
+		float4 bumpSpeed;
+		float WindMultiplier = lerp(0.35f,1.00f,WIND_SPEED);
+		bumpSpeed.xy = normalize(-WIND_DIR.xz) * WindMultiplier;
+		bumpSpeed.zw = normalize(WIND_DIR.zx) * WindMultiplier;
+	#else
+		float4 bumpSpeed = _FinalBumpSpeed01;
+	#endif
+	return bumpSpeed;
+}
+
+VS_OUTPUT VS(VS_INPUT v) {
+    VS_OUTPUT o = (VS_OUTPUT)0;
+	
+	float4 _Time = float4(TOTAL_TIME/20, TOTAL_TIME, TOTAL_TIME*2, TOTAL_TIME*3);
+	
+	//float viewDepth = length(WORLD_EYE_POS.xyz - worldPos.xyz);
+	//float fade = saturate((_DetailDistance - viewDepth) / _DetailFadeRange); 
+	//o.color.r = fade;
+	
+	//#if defined(_GERSTNERDISPLACEMENT)
+	//	float4 _GerstnerVertexIntensity = lerp(0, _GerstnerVertexIntensityDef, fade );
+	//#endif
+
+#ifdef WATERBOTTOM	
+	o.BottomWorldPos = worldPos;
+	o.BottomWorldPos.y -= v.color.g * 5;
+	// TODO we are not considering the normal map for the bottom
+	// TODO: this will work only after the water models are processed
+	o.BottomWorldNormal = mul(v.normal.xyz, (float3x3)WORLD_MATRIX);
+	
+// TODO: https://developer.download.nvidia.com/books/HTML/gpugems/gpugems_ch02.html
+// calculate un-refracted surface position from water bottom position, then calculate gerstner and normals on that position
+
+// the new world position is the surface position of the refracted bottom position
+    
+#endif
+	
+
+		//float3 WP = SFMatrixDecomposeTranslation(WORLD_MATRIX);
+		//float3 WP = SFMatrixNonTranslationSummary(WORLD_MATRIX);
+
+#if defined(_GERSTNERDISPLACEMENT)
+	#ifdef WATER_WORLDSYNC_GERSTNER
+	// Phase the ambient Gerstner in ABSOLUTE WORLD space (mesh-local phasing made adjacent water
+	// tiles' waves visibly desync along shared borders -- worst at 4-tile corners). Same lesson as
+	// the sea-storm block: this engine's WORLD_MATRIX output is eye-relative, so add WORLD_EYE_POS.
+	float2 gerstXZ = mul(v.vertex, WORLD_MATRIX).xz + WORLD_EYE_POS.xz;
+	#else
+	float2 gerstXZ = v.vertex.xz;
+	#endif
+	#if defined(WATERLAKE) || defined(WATERRIVER) || defined(WATERMOAT)
+		float4 animVertex = v.vertex;
+	#elif defined(WATERCOAST) 
+		//float4 animVertex = v.vertex;
+		
+		float4 animVertex = mul(v.vertex, WORLD_MATRIX);
+		animVertex.xz += WORLD_EYE_POS.xz;
+	#else
+		float4 animVertex = mul(v.vertex, WORLD_MATRIX);
+	#endif
+
+	// Sea-only gate: absolute surface height of this water plane (WORLD_MATRIX output is
+	// eye-relative -> add WORLD_EYE_POS.y, same convention as the sun-scatter block). 1 at/below
+	// sea level, fading to 0 by _SeaWaveFalloffY above it. Uses the resting vertex, not the
+	// displaced one, so the ocean plane at _SeaLevelY reads a stable 1.
+	float seaWaveGate = saturate(1.0 - (mul(v.vertex, WORLD_MATRIX).y + WORLD_EYE_POS.y - _SeaLevelY) / _SeaWaveFalloffY);
+
+	half3 offsets;// = GerstnerOffset4(worldPos.xz);
+	half4 ABp = _GSteepness.xxyy * _GAmplitude.xxyy * _GDirectionAB.xyzw;
+    half4 CDp = _GSteepness.zzww * _GAmplitude.zzww * _GDirectionCD.xyzw;
+    
+    half4 dotABCDp = _GFinalFrequency.xyzw * half4(dot(_GDirectionAB.xy, gerstXZ), dot(_GDirectionAB.zw, gerstXZ), dot(_GDirectionCD.xy, gerstXZ), dot(_GDirectionCD.zw, gerstXZ));
+	half4 TIME = _Time.yyyy * _GFinalSpeed;
+    
+    half4 COSp = cos (dotABCDp + TIME);
+    half4 SINp = sin (dotABCDp + TIME);
+    
+    offsets.x = dot(COSp, half4(ABp.xz, CDp.xz));
+    offsets.z = dot(COSp, half4(ABp.yw, CDp.yw));
+    offsets.y = dot(SINp, _GAmplitude);
+
+    offsets.xyz *= _GerstnerVertexIntensity;
+	
+	float2 xzVtx = gerstXZ + offsets.xz;
+	
+	half3 nrml = half3(0, 2.0, 0);
+    half4 ABn = _GFinalFrequency.xxyy  * _GAmplitude.xxyy * _GDirectionAB.xyzw;
+    half4 CDn = _GFinalFrequency.zzww  * _GAmplitude.zzww * _GDirectionAB.xyzw;
+    
+    half4 dotABCDn = _GFinalFrequency.xyzw * half4(dot(_GDirectionAB.xy, xzVtx), dot(_GDirectionAB.zw, xzVtx), dot(_GDirectionCD.xy, xzVtx), dot(_GDirectionCD.zw, xzVtx));  
+    half4 COSn = cos (dotABCDn + TIME);
+ 
+    nrml.x -= dot(COSn, half4(ABn.xz, CDn.xz)) ;
+    nrml.z -= dot(COSn, half4(ABn.yw, CDn.yw)) ;
+    
+    nrml.xz *= _GerstnerNormalIntensity * _GerstnerVertexIntensity.y * seaWaveGate;
+	// this will be the new normal, seems like the original one is not needed
+	
+	// do not displace height (for now, just use it to determine the normal)
+	//animVertex = v.vertex;
+	offsets.xyz *= v.color.y * seaWaveGate;
+	animVertex.xyz += offsets.xyz;
+	
+	#ifdef WATERFALL
+		nrml = nrml * 0.1 + v.normal;
+	#endif
+	nrml = normalize(nrml);
+	
+	float vFactor = saturate(1 + sign(offsets.y)*0.55);
+    float JD = ( abs(offsets.x * offsets.z) * -0.5  - abs(offsets.y * vFactor)    );
+    JD = saturate( (1.0 - JD  ) * 0.1);
+
+	float mask = offsets.y + length(offsets) * 0.1875;
+	mask = smoothstep(0.0, 1.0, saturate(mask));
+	JD *= lerp(1, mask, _GerstnerElevationFactor);
+	JD = saturate(JD * _FoamCaps); // * 0.5);
+	v.color.a = JD;
+	
+	#if defined(WATERLAKE) || defined(WATERMOAT) || defined(WATERRIVER)
+		float4 worldPos = mul(animVertex,WORLD_MATRIX);
+		half3 worldNormal = normalize(mul(nrml,(float3x3)WORLD_MATRIX));
+//	#elif defined(WATERCOAST) 
+		//animVertex.xyz = v.vertex.xyz + offsets.xyz;
+		//float4 worldPos = mul(animVertex,WORLD_MATRIX);
+//		float4 worldPos = float4(animVertex.xyz,1);
+	#else
+		//float4 worldPos = animVertex;
+		// do not apply any actual displacement yet
+		// too many sideeffects
+		float4 worldPos = mul(v.vertex,WORLD_MATRIX);
+		//worldPos.xyz += WP.xyz;
+		half3 worldNormal = normalize(mul(v.normal,(float3x3)WORLD_MATRIX));
+
+// ONLY for surfaces that actually do wave displacement -- see _GERSTNERDISPLACEMENT below.
+// WATER_CALMSWELL is #defined unconditionally at the top of this file, so before this guard
+// EVERY variant including this one got the ocean swell. The block lives in the #else of
+// (WATERLAKE || WATERMOAT || WATERRIVER), so those three were excluded, but a puddle matches
+// none of them and fell straight in: the puddles at the capital-city dungeon entrances (e.g.
+// Sanguine Sewers) visibly heaved with ~+/-0.21 m of ocean swell. Field report 2026-09-12 --
+// and NOT storm-related, it happens on tiles that never see a sea storm, because this swell is
+// explicitly "ALWAYS-ON ... no weather event needed".
+// roa_water_puddle.teq leaves _GERSTNERDISPLACEMENT commented out, as do the waterfall and
+// coastuv variants; ocean/coast/lake/river define it and keep their swell.
+// This is the same rule the scatter-glow block near the bottom of the file already applies.
+#if defined(WATER_CALMSWELL) && defined(_GERSTNERDISPLACEMENT)
+		// Gentle ALWAYS-ON ocean swell (no weather event needed): two long low waves, phased in
+		// absolute world space (same eye-relative lesson as the storm block), shore-damped by the
+		// painted vertex depth, and faded OUT as a storm ramps in so the storm swell takes over.
+		// Visual-only by design: ~+/-0.2 m keeps the divergence from the flat gameplay water
+		// height imperceptible.
+		{
+			// Clocked off _Time.y (client engine uptime), NOT the storm clock: the storm block now
+			// receives pre-wrapped phases rather than a time value, and this swell needs no sync --
+			// it is visual-only (~+/-0.21 m), gameplay never evaluates it, and a session-length
+			// clock keeps far more float precision than the node's days-old application time.
+			float2 csXZ = worldPos.xz + WORLD_EYE_POS.xz;
+			float ph1 = dot(csXZ, float2(0.83, 0.55)) * (6.2831853 / 47.0) + _Time.y * 1.10;
+			float ph2 = dot(csXZ, float2(-0.42, 0.91)) * (6.2831853 / 29.0) + _Time.y * 0.85;
+			float calmY = sin(ph1) * 0.13 + sin(ph2) * 0.08;
+			calmY *= (1.0 - saturate(StormAmount * 2.0)) * smoothstep(0.0, 0.5, v.color.y);
+			worldPos.y += calmY;
+		}
+#endif
+
+		// sea storm: worldPos here is EYE-RELATIVE (see WATERCOAST's own
+		// "+ WORLD_EYE_POS.xz" above, both for Gerstner phase and BaseUVs) --
+		// add WORLD_EYE_POS back to get absolute world XZ for the storm phase,
+		// otherwise wave crests would slide with the camera.
+		//
+		// ONLY for surfaces that actually do wave displacement. The scatter-glow block near the
+		// bottom of this file already states the rule -- "StormAmount only exists in the
+		// _GERSTNERDISPLACEMENT variants, non-displacing water has no swell" -- but this vertex
+		// block did not honour it, so the ocean swell was applied to EVERY surface that includes
+		// this file. Field report 2026-09-12: the puddles at the capital-city dungeon entrances
+		// (e.g. Sanguine Sewers) heaved with the sea storm. roa_water_puddle.teq deliberately
+		// leaves _GERSTNERDISPLACEMENT commented out, as do the moat, waterfall and coastuv
+		// variants; ocean/coast/lake/river define it and are unaffected by this guard.
+#if defined(_GERSTNERDISPLACEMENT)
+		[branch] if (StormAmount > 0.001)
+		{
+			float2 absWorldXZ = worldPos.xz + WORLD_EYE_POS.xz;
+			float3 so = stormOffset(absWorldXZ);
+			// Shore damping: painted vertex depth (v.color.y: 0 at the waterline -> 1 deep) fades
+			// the storm swell out over shallow water -- full-amplitude troughs dropped the surface
+			// below the terrain and exposed the seabed near shores. Mirrors the ambient Gerstner's
+			// own v.color.y scaling above. NOTE: the native gameplay evaluator (SFWaveSurface) does
+			// not shore-damp; accepted visual/physics divergence in shallows.
+			so *= smoothstep(0.0, 0.5, v.color.y);
+			worldPos.xyz += so;
+#ifdef WATER_STORMCAPS
+			// Whitecaps ride the Gerstner crests: high where the vertical displacement nears its
+			// max (3.5 = sum of _SAmplitude at StormAmount=1; so.y already scales with StormAmount).
+			// The lateral pinch |so.xz| peaks at crests too -- use it to sharpen the band.
+			float crestH = saturate(so.y / 3.5);
+			float pinch  = saturate(length(so.xz) / 2.2);          // ~sum(Q*A) at full storm
+			float stormCrest = smoothstep(0.56, 0.88, crestH * 0.7 + pinch * 0.3);
+			// widen coverage as the storm intensifies (calm: none; full storm: broad caps)
+			stormCrest *= saturate(StormAmount * 1.1);
+			v.color.a = max(v.color.a, stormCrest);
+#endif
+		}
+#endif // _GERSTNERDISPLACEMENT (storm swell)
+	#endif
+#else
+	float4 worldPos = mul(v.vertex, WORLD_MATRIX);
+	half3 worldNormal = normalize(mul(v.normal,(float3x3)WORLD_MATRIX));
+#endif
+
+	#if defined(UV_MAP)
+        // uv
+		float2 BaseUVs = v.texcoord.xy * (_BUMPTILING).ww;
+	#else
+		// world space texure mapping
+	#ifdef WATERCOAST
+		float2 BaseUVs = (worldPos.xz+WORLD_EYE_POS.xz ) * (_BUMPTILING).ww; //worldPos.xz+ WORLD_EYE_POS.xz )(v.vertex.xz+ EYE_POS.xz)
+	#else
+		float2 BaseUVs = v.vertex.xz * (_BUMPTILING).ww;
+	#endif
+	
+	#endif
+	
+	o.texcoord = BaseUVs;
+
+	o.pos = mul(worldPos, VIEW_PROJECTION_MATRIX);
+	
+		o.color = v.color;
+
+        #if defined(UV_MAP)
+			half3 worldTangent = v.tangent.xyz;	
+			worldTangent = normalize(worldTangent - worldNormal * dot(worldNormal, worldTangent));
+			half3 worldBinormal = cross(worldNormal, worldTangent) * (sign((v.tangent.w)+0.0001));
+        #else
+// we assume a flat mesh, normal pointing up
+// the water shader would not work for rotated meshes anyway
+			half3 worldTangent = normalize(cross(worldNormal, half3(0, 0, 1)));
+		// TODO: normalize?
+			half3 worldBinormal = normalize(cross(worldTangent, worldNormal));
+        #endif
+        
+		
+	o.tspace0 = float4(worldTangent.x, worldBinormal.x, worldNormal.x, worldPos.x);
+    o.tspace1 = float4(worldTangent.y, worldBinormal.y, worldNormal.y, worldPos.y);
+    o.tspace2 = float4(worldTangent.z, worldBinormal.z, worldNormal.z, worldPos.z);	
+
+	//o.ZPos = o.pos.z;
+	o.grabUV = ComputeGrabScreenPos(o.pos);
+	o.Fog = CalculateFog_3_0(o.pos.z);
+	
+	return o;
+}
+
+half3 WorldNormal(half3 t0, half3 t1, half3 t2, half3 normal) {
+    return normalize( half3( dot(t0, normal), dot(t1, normal), dot(t2, normal) ) );
+}
+
+float3 nrand3(float2 seed) {
+	return frac(sin(dot(seed.xy, float2(12.9898, 78.233))) * float3(43758.5453, 28001.8384, 50849.4141));
+}
+
+
+float3 LightingPBRWater(float3 albedo, float roughness, float3 N, float3 Li, float3 Lo, float backside/*, float lightOcclusion*/) {
+	//float3 Lo = toEye;
+	//float3 N = normal;
+	// Angle between surface normal and outgoing light direction.
+	float cosLo = max(0.0, dot(N, Lo));
+
+	// F0 water
+	float3 F0 = 0.255;
+
+	// TODO: process here multiple lights
+	
+	//float3 Li = toLight;
+	//float3 Lradiance = PLANET_LIGHTCOLOR_COMMON.rgb;
+	
+	float3 directLighting = 0.0;
+
+		// Half-vector between Li and Lo.
+		float3 Lh = normalize(Li + Lo);
+
+		// default doublesided
+		float cosLi = abs(dot(N, Li));
+//		float cosLi = max(0.0, dot(N, Li));
+		float cosLh = max(0.0, dot(N, Lh));
+
+		// Calculate Fresnel term for direct lighting. 
+		float3 F  = fresnelSchlick(F0, max(0.0, dot(Lh, Lo)));
+
+		// Calculate normal distribution for specular BRDF.
+		float D = ndfGGX(cosLh, roughness);
+	
+		// Calculate geometric attenuation for specular BRDF.
+		float G = gaSchlickGGX(cosLi, cosLo, roughness);
+
+		// Diffuse scattering happens due to light being refracted multiple times by a dielectric medium.
+		// Metals on the other hand either reflect or absorb energy, so diffuse contribution is always zero.
+		// To be energy conserving we must scale diffuse BRDF contribution based on Fresnel factor & metalness.
+		//float3 kd = float3(1, 1, 1) - F; //lerp(float3(1, 1, 1) - F, float3(0, 0, 0), metalness);
+
+		// Lambert diffuse BRDF.
+		// We don't scale by 1/PI for lighting & material units to be more convenient.
+		// See: https://seblagarde.wordpress.com/2012/01/08/pi-or-not-to-pi-in-game-lighting-equation/
+		float3 diffuseBRDF = (1.0-F) * albedo;
+
+		// Cook-Torrance specular microfacet BRDF.
+		float3 specularBRDF = (F * D * G) / max(Epsilon, 4.0 * cosLi * cosLo);
+
+		// Total contribution for this light.
+		directLighting += (diffuseBRDF + specularBRDF) * PLANET_LIGHTCOLOR_COMMON.rgb /**lightOcclusion*/ * cosLi;
+		
+		// Ambient lighting (IBL).
+		float3 ambientLighting=0;
+		
+		// otherwise scale with up vector
+		//float3 irradiance = ATMOSPHERE_AMBIENT.rgb;
+		
+		// Calculate Fresnel term for ambient lighting.
+		// use cosLo instead of angle with light's half-vector (cosLh above).
+		// See: https://seblagarde.wordpress.com/2011/08/17/hello-world/
+		float3 Fa = fresnelSchlick(F0, cosLo);
+
+		// Get diffuse contribution factor (as with direct lighting).
+		float3 kda = 1.0 - Fa; //lerp(1.0 - Fa, 0.0, metalness);
+
+		// Irradiance map contains exitant radiance assuming Lambertian BRDF, no need to scale by 1/PI here either.
+		//float3 diffuseIBL = albedo * ATMOSPHERE_AMBIENT.rgb* kda;
+		float3 diffuseIBL = lerp(_Color.rgb, PLANET_LIGHTCOLOR_COMMON.rgb/**lightOcclusion*/, backside) * ATMOSPHERE_AMBIENT.rgb* kda;// ;
+
+		// Total ambient lighting contribution.
+		ambientLighting = diffuseIBL;
+
+		// Specular reflection vector.
+		float3 Lr = 2.0 * cosLo * N - Lo;
+		
+#ifdef ENV_MAP_REFLECT
+		// sample env map here if enabled
+		//float3 specularIrradiance = specularTexture.SampleLevel(defaultSampler, Lr, roughness * specularTextureLevels).rgb;
+
+		float3 specularIrradiance = texCUBE(Environment_Sampler, Lr)*0.7;//roughness;
+
+		// Split-sum approximation factors for Cook-Torrance specular BRDF.
+		//float2 specularBRDF = specularBRDF_LUT.Sample(spBRDF_Sampler, float2(cosLo, roughness)).rg;
+		//float2 specularBRDF = float2(cosLo, roughness);
+
+		// Total specular IBL contribution.
+		//float3 specularIBL = (F0 * specularBRDF.x + specularBRDF.y) * specularIrradiance;
+
+#else
+	float3 specularIrradiance = 2*_Color.rgb+ATMOSPHERE_AMBIENT.rgb*abs(dot(Lr,float3(0,1,0)));
+
+#endif
+		float3 specularIBL = F0 * specularIrradiance;
+
+		// Total ambient lighting contribution.
+		ambientLighting += specularIBL;
+
+	// Final fragment color.
+	return float3(directLighting + ambientLighting);
+}
+
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT i, float facing : VFACE) {
+	STD_PS_OUTPUT_3 o = (STD_PS_OUTPUT_3)0;
+	
+	float4 _Time = float4(TOTAL_TIME/20, TOTAL_TIME, TOTAL_TIME*2, TOTAL_TIME*3);
+	
+	float2 seed = i.grabUV.xy;
+    float3 noise = nrand3(seed);
+	//float3 noise = float3(0.5,0.5,0.5);
+
+	#if defined(PUDDLE)
+//	|| defined(WATERFALL)
+		float depth =  MIN_DEPTH+ MAX_DEPTH;
+	#else
+		float depth =  MIN_DEPTH+ i.color.y*MAX_DEPTH;//abs(BBMax.y - BBMin.y)*i.color.y; //
+	#endif
+	
+	// view-space depth
+	float surfaceEyeDepth = i.grabUV.w;
+	
+	// reconstruct worldpos and worldnormal
+	float3 worldPos = float3(i.tspace0.w, i.tspace1.w, i.tspace2.w);
+	
+	float4 bumpSpeed = getMainSpeed();
+	float4 BumpUVs;
+	
+#ifdef WATERCOAST
+	//float3 wp =  worldPos.xyz;
+	
+	BumpUVs.xy = i.texcoord * (_BUMPTILING).x;// + _Time.xx * bumpSpeed.xy;
+    BumpUVs.zw = i.texcoord * (_BUMPTILING).y;// + _Time.xx * bumpSpeed.zw;
+#else
+	BumpUVs.xy = i.texcoord * (_BUMPTILING).x + _Time.xx * bumpSpeed.xy;
+    BumpUVs.zw = i.texcoord * (_BUMPTILING).y + _Time.xx  * bumpSpeed.zw;
+#endif
+		
+	// facing: -1 backface, 1 front face
+	// backside: 1 backfae, 0 front face
+	
+	#if defined(WATERWAVES) || defined(WATERFALL)
+		facing = 1;
+	#endif
+	
+#if defined(WATERFALL)
+// no backside on waterfall
+	float backside = 0; 
+#else
+	//#if defined(WATERWAVES)
+	//float backside = saturate(facing); 
+	//#else
+	float backside = saturate(-facing); 
+	//#endif
+#endif
+	
+//#if defined(WATERWAVES)
+	//half3 worldNormal = half3(i.tspace0.z, i.tspace1.z, i.tspace2.z);
+//	half3 tangentNormal = half3(0,0,1);
+//#else
+	// surface waves normal
+	// TODO: put this in define for surface
+	// generate surface normal
+	//#ifdef WATERFALL
+	//	half4 normalSample = tex2D(NormalSampler, BumpUVs.xy );
+	
+	//#else
+		half4 farSample = tex2D(NormalSampler, BumpUVs.xy * _FarBumpSampleParams.x + _Time.x * bumpSpeed.xy * _FarBumpSampleParams.w);
+		//  Scale farSample
+		farSample = lerp(half4(0, 0.5, 0, 0.5), farSample, saturate(_FarBumpSampleParams.z));
+		half4 normalSample = tex2D(NormalSampler, BumpUVs.xy + (farSample.ag * 2.0 - 1.0 ) * 0.01 );
+#ifdef WATER_ANTITILE
+		// Second sample at a rotated (cos37,sin37) + 1.7x-scaled UV, blended by a very low frequency
+		// mask from the far sample's low band -- breaks visible repetition at sail speed. 1 extra fetch.
+		float2 rotUV;
+		rotUV.x = dot(BumpUVs.xy, float2(0.799, -0.602)) * 1.7;
+		rotUV.y = dot(BumpUVs.xy, float2(0.602,  0.799)) * 1.7;
+		half4 altSample = tex2D(NormalSampler, rotUV + _Time.xx * bumpSpeed.yx);
+		half tileMask = saturate(farSample.a * 1.4 - 0.2);
+		normalSample = lerp(normalSample, altSample, tileMask * 0.5);
+#endif
+		float farNormalStrength = saturate(surfaceEyeDepth /* 0.001 * */ / _FarBumpSampleParams.y);
+		normalSample = lerp( normalSample, farSample, farNormalStrength ); 
+	//#endif
+
+
+    half3 refractNormal;
+    refractNormal = (normalSample.agg * 2 - 1) * _BumpScale.x;
+    //  refracted 2nd detail normal sample
+	#ifdef WATERFALL
+	half4 normalSampleSmall = tex2D(NormalSampler, BumpUVs.zw );
+	#else
+    half4 normalSampleSmall = tex2D(NormalSampler, BumpUVs.zw + refractNormal.xy * 0.05 );
+	#endif
+    //  3rd detail normal sample
+	#ifdef WATERSMALLNORMAL
+		float2 BumpSmallAndFoamUVs;
+		BumpSmallAndFoamUVs.xy = i.texcoord * (_BUMPTILING).z + _Time.xx * _FinalBumpSpeed23.xy;
+		half4 normalSampleSmallest = tex2D(NormalSampler, BumpSmallAndFoamUVs.xy);
+	#endif
+    half3 tangentNormal; //UnpackAndBlendNormals (refractNormal, normalSampleSmall, normalSampleSmallest);
+	tangentNormal.xy =  refractNormal.xy;
+    tangentNormal.xy += (normalSampleSmall.ag * 2 - 1) * _BumpScale.y;
+	#ifdef WATERSMALLNORMAL
+    tangentNormal.xy += (normalSampleSmallest.ag * 2 - 1) * _BumpScale.z;
+	#endif
+	tangentNormal.y = tangentNormal.y;
+	// TODO: changed normal decoding
+    tangentNormal.z = sqrt(1.0 - saturate( dot(tangentNormal.xy, tangentNormal.xy)));
+    tangentNormal = normalize(tangentNormal);
+
+//#endif
+
+	tangentNormal *= facing;
+    half3 worldNormal = WorldNormal(i.tspace0.xyz, i.tspace1.xyz, i.tspace2.xyz, tangentNormal);
+	
+	// view angle dependant
+	float3 worldViewDir = normalize(EYE_POS.xyz-worldPos.xyz);
+	float3 camViewDir = normalize(CAMERA_DIRECTION);
+	
+	float Smoothness = _Smoothness;
+	
+	//viewDepth = lerp (0, viewDepth, t);
+	//float viewReflect = fresnel;
+	
+	// TODO: switch this to the bottom refracted normal/waterplane intersection
+		float viewDepth = depth; //length(worldPos - i.BottomWorldPos);
+
+	
+	float depth1 = depth + depth * (noise.x - 0.5) * 2 * 0.05;
+    float depthAtten = saturate( (depth1 - _DepthAtten.x) / (_DepthAtten.y) );
+    depthAtten = saturate( 1.0 - exp( -depthAtten * 8.0) )  * saturate(_DepthAtten.z);
+	// because of underwater effect don't apply depth attenuation on backside when rendering waterplane
+	depthAtten *= saturate(1-backside);
+
+    viewDepth = lerp(viewDepth, surfaceEyeDepth, backside);
+	viewDepth += viewDepth * (noise.y - 0.5) * 2 * 0.05;
+	float viewAtten = saturate( 1.0 - exp( -viewDepth * _Density) );
+	half FogDensity = saturate( max(depthAtten, viewAtten));
+	//half FogDensity = saturate( depthAtten - viewAtten);
+	//half FogDensity = viewAtten;
+	/*
+	float3 ColorAbsorption = float3(0.45f, 0.029f, 0.018f);
+	float depthBelowSurface = saturate( depth / _AbsorptionMaxHeight);
+    depthBelowSurface = exp2(-depthBelowSurface * depthBelowSurface * _AbsorptionHeight);
+	float d = exp2( -viewDepth * _AbsorptionDepth );
+	d = lerp (1, saturate( d * depthBelowSurface), _AbsorptionStrength );
+	d = saturate(d + FogDensity * _FogAbsorptionCancellation);
+	ColorAbsorption = lerp( d, -ColorAbsorption, _AbsorptionColorStrength * (1.0 - d));    
+	ColorAbsorption = saturate(ColorAbsorption);
+	*/
+	
+	
+	#if !defined(WATERWAVES)
+		// fresnel
+		half nv = abs(worldViewDir.y);
+		half t = pow(1 - nv, 3); 
+		
+		// light scattering
+		//half transDot = dot( -PLANET_LIGHTDIR_COMMON, worldViewDir);
+		//float _ScatteringPower = 8;
+        //transDot = exp2(saturate(transDot) * _ScatteringPower - _ScatteringPower);
+		//float _ScatterOcclusion= 0.003;
+		//float sceneDepth = depth + i.grabUV.z;
+        //transDot *= saturate(sceneDepth * _ScatterOcclusion);
+
+		// Shallow water: bottom scatter dominates reflection even at grazing angles, so damp the
+		// fresnel term by the painted depth -- the light shelf colour stays readable from any
+		// distance instead of washing to the reflective deep look as the view angle flattens
+		// (which made the shallow tint appear to follow the player).
+		FogDensity=saturate(FogDensity + t * lerp(0.45, 1.0, depthAtten)); //saturate(t - transDot));
+
+	#endif
+
+	
+	
+	//FogDensity = saturate(FogDensity+viewReflect);
+	
+#ifdef GEOM_TYPE_FROND
+	float2 perspectiveFadeFactor = float2(1, -1);
+	float finalViewDepth = depth;
+	float edgeBlendFactor = saturate( _InvFade * viewDepth);
+	float2 offsetFactor = _GrabTexture_TexelSize.xy * _Refraction * perspectiveFadeFactor * edgeBlendFactor;
+    float2 offset = worldNormal.xz * offsetFactor;
+
+	// TODO: redo the caustics:
+	//https://developer.download.nvidia.com/books/HTML/gpugems/gpugems_ch02.html
+	
+	// TODO: the world position shoould be offset with water depth
+	float CausticsTime = _Time.x * _CausticsSpeed;
+
+	// use the worldnormal of the water bottom
+	half3 gNormal = worldNormal;
+	gNormal.y = -gNormal.y;
+	
+    float2 cTexUV = wpos.xz * _CausticsTiling       + offset;
+	float2 mainDir = bumpSpeed.xy;
+    half4 causticsSample = tex2D(_CausticTex, cTexUV + CausticsTime.xx * mainDir);
+	causticsSample += tex2D(_CausticTex, cTexUV * 0.78 + float2(-CausticsTime, -CausticsTime * 0.87) * mainDir + causticsSample.gb * _CausticsSelfDistortion );
+	causticsSample += tex2D(_CausticTex, cTexUV * 1.13 + float2(CausticsTime, 0.36) * mainDir - causticsSample.gb * _CausticsSelfDistortion );
+    float Caustics = causticsSample.r * saturate(gNormal.y - 0.15) * saturate( (gNormal.y - 0.15) * 2);
+     Caustics *= _CausticsScale * edgeBlendFactor * edgeBlendFactor;
+#endif
+
+		
+		
+#if defined(WATER_DEPTHGRADE) && !defined(WATERRIVER) && !defined(WATERMOAT)
+		// Deep-Atlantic depth grade: bright blue-green shallows -> deep navy-teal.
+		// depthAtten comes from the PAINTED per-tile vertex depth (baked in the mesh), so the grade
+		// is WORLD-anchored: a shallow shelf reads the same light blue from any camera distance.
+		// (The old view-distance convergence hid tile-border paint mismatches but made the shallow
+		// tone camera-dependent -- shelves went navy when viewed from afar.) Border mismatches are
+		// broken up instead with a world-XZ noise nudge on the grade, turning any straight paint
+		// seam into an irregular, unnoticeable transition. Rivers/moats stay excluded (their
+		// sectioned meshes seam even close up).
+		half seamBreak = (nrand3((worldPos.xz + WORLD_EYE_POS.xz) * 0.047).x - 0.5) * 0.14;   // worldPos is eye-relative here; add the eye back so the noise is world-pinned
+		half gradeT = saturate(depthAtten + seamBreak * saturate(depthAtten * (1.0 - depthAtten) * 4.0));
+		half3 Refraction = lerp(_ShallowColor, _DeepColor, gradeT);
+#else
+		half3 Refraction = _Color.rgb;
+#endif
+
+ #if defined(GEOM_TYPE_BRANCH_DETAIL)
+    
+	float height = _FoamParallax * worldNormal.z;
+    float2 foamViewDir;
+        
+	//float3 worldViewDir = normalize(CAMERA_DIRECTION);
+	
+	float3 camDirFoam = camViewDir;
+	
+    //  Compute parallax offset based on texture mapping
+    #if defined(UV_MAP)
+		float3 tangentSpaceViewDir = i.tspace0.xyz * camDirFoam.x + i.tspace1.xyz * camDirFoam.y + i.tspace2.xyz * camDirFoam.z;
+        foamViewDir = normalize(tangentSpaceViewDir.xy);
+    #else
+		foamViewDir = camDirFoam.xz;
+    #endif
+	
+    half FoamThreshold = tangentNormal.z * 2 - 1;
+
+#ifdef WATERFALL
+	    half FoamSample = _FOAMSOFTINTERSECTIONFACTOR;
+#else
+#if defined(WATERWAVES)
+	half FoamSoftIntersection = saturate( _FoamSoftIntersectionFactor * (i.color.y ));
+#else
+    half FoamSoftIntersection = saturate( _FoamSoftIntersectionFactor * (1-i.color.y ));
+#endif
+    half shorelineFoam = saturate(-FoamSoftIntersection * (1 + FoamThreshold.x) + 1 );
+    shorelineFoam = shorelineFoam * saturate(FoamSoftIntersection - FoamSoftIntersection * FoamSoftIntersection );
+    half FoamSample = shorelineFoam;
+#endif
+
+	//FoamSample *= saturate(1+(facing*0.5));
+
+	#if defined(_GERSTNERDISPLACEMENT)
+		half foamCaps = i.color.a;
+		FoamSample = max(FoamSample, foamCaps);
+		//FoamSample = foamCaps;
+	#endif
+	
+	half FoamMaskFromNormal = abs(tangentNormal.x * tangentNormal.z);
+	FoamMaskFromNormal = saturate(1.0h - FoamMaskFromNormal * _FoamNormalMaskScale);
+	FoamSample *= FoamMaskFromNormal;
+	FoamSample = saturate(1.0h - FoamSample* _FoamScale);
+
+	half4 Foam;
+	Foam.rgb = (_FOAMCOLOR).rgb;
+	float2 parallaxOffset = foamViewDir * height;
+#ifdef WATERFALL
+	//float2 foamUVS = BumpUVs.xy * _FOAMTILING+ _Time.xx * _FoamSpeed * bumpSpeed + parallaxOffset;
+	float2 foamUVS = i.texcoord * _FOAMTILING + parallaxOffset;
+	foamUVS.y -= frac(TOTAL_TIME*_FOAMSPEED);
+	
+#else
+	
+    float2 foamUVS = BumpUVs.xy * _FOAMTILING + _Time.xx * _FOAMSPEED * bumpSpeed.xy+ parallaxOffset;//  ;
+#endif
+	//float4 fuv = float4(foamUVS, 0, 1);
+    half4 rawFoamSample = tex2D(FoamSampler, foamUVS );//foamUVS
+	float FoamSample1 = saturate(smoothstep( FoamSample, /*saturate*/(FoamSample + 0.375h), rawFoamSample.a*0.9) );
+
+	half3 FoamNormal = UnpackScaleNormal(rawFoamSample.rgbr, FoamSample1);
+	
+#ifdef FOAM2
+#ifdef WATERFALL
+	float2 foamUVS2 = i.texcoord * _FOAMTILING2 + parallaxOffset;
+	foamUVS2.y -= frac(TOTAL_TIME*_FOAMSPEED2);
+	//BumpUVs.xy * _FOAMTILING2 + _Time.xx * _FOAMSPEED2 * bumpSpeed;
+#else
+    float2 foamUVS2 = BumpUVs.xy * _FOAMTILING2 + _Time.xx * _FOAMSPEED2 * bumpSpeed.xy  + parallaxOffset;
+#endif
+    half4 rawFoamSample2 = tex2D(FoamSampler, foamUVS2 );
+	float FoamSample2 = saturate(smoothstep( FoamSample, /*saturate*/(FoamSample + 0.375h), rawFoamSample2.a*0.9) );
+	FoamSample2 = saturate(FoamSample2 * _FOAMCOLOR.a);
+	half3 FoamNormal2 = UnpackScaleNormal(rawFoamSample2.rgbr, FoamSample2 );
+
+	Foam.a = (FoamSample1 + FoamSample2) *0.5;
+	FoamNormal = normalize(lerp(FoamNormal*FoamSample1, FoamSample2*FoamNormal2 ,_FOAMNORMALSCALE2));
+#else
+	Foam.a = FoamSample1;
+#endif
+
+	Foam.a = saturate(Foam.a * _FOAMCOLOR.a);
+	
+	
+	FoamNormal.z *= facing;
+	tangentNormal = lerp(tangentNormal, FoamNormal, _FOAMNORMALSCALE);
+	Smoothness = lerp(Smoothness, _FoamSmoothness, Foam.a);
+
+
+	#ifdef GEOM_TYPE_FROND
+		Caustics *= (1.0 - Foam.a);
+	#endif
+
+	//  Recalculate worldNormal
+	worldNormal = WorldNormal(i.tspace0.xyz, i.tspace1.xyz, i.tspace2.xyz, tangentNormal);
+	//#ifdef WATERWAVES
+	//	worldNormal.z = abs(worldNormal);
+	//	worldNormal = normalize(worldNormal);
+	//#endif
+	//worldNormal.z = abs(worldNormal);
+	//worldNormal = normalize(worldNormal);
+	
+	Refraction = lerp(Refraction, Refraction+Foam.rgb, Foam.a);
+	
+#endif
+
+	#ifdef GEOM_TYPE_FROND
+		half3 lightColor = PLANET_LIGHTCOLOR_COMMON.rgb;
+		half3 lightDir = -PLANET_LIGHTDIR_COMMON;
+		half diffuse_nl = saturate(dot(half3(0,1,0), lightDir));
+		half3 WaterCol = _Color.rgb;
+#if defined(WATER_DEPTHGRADE) && !defined(WATERRIVER) && !defined(WATERMOAT)
+		// Carry the painted depth grade into the OPAQUE fog endpoint too. Without this, distant
+		// water snaps to the flat deep colour no matter how shallow it is, while near water shows
+		// the real seabed through the transparency window -- so the light shallow look appeared to
+		// follow the viewer. Slightly lifted so the opaque shallow tint matches the apparent
+		// brightness of seabed-seen-through-water.
+		WaterCol = lerp(_ShallowColor * 1.25, _Color.rgb, gradeT);
+#endif
+		half3 diffuseUnderwaterLighting = lightColor * diffuse_nl * WaterCol;
+		
+		float3 fogPos = WORLD_EYE_POS.xyz;
+		float depthBelowSurface1 = saturate( ( worldPos.y - fogPos.y) / _MaxFogLightDepth);
+		float fogLightCancellation = saturate( exp2(-depthBelowSurface1 * depthBelowSurface1 * 8.0) );
+		diffuseUnderwaterLighting *= fogLightCancellation; 
+		
+		float depthBelowSurface2 = saturate( ( worldPos.y - i.BottomWorldPos.y ) / _MaxDirLightDepth);
+		float directionalLightCancellation = saturate( exp(-depthBelowSurface2 * depthBelowSurface2 * 8.0) );	
+		Refraction += Caustics * lightColor * diffuse_nl * directionalLightCancellation;
+		Refraction.rgb = lerp(Refraction.rgb, diffuseUnderwaterLighting, FogDensity);
+	#endif
+	
+	//Refraction.rgb *= ColorAbsorption;
+
+	float roughness = 1-Smoothness;
+	float4 finalColor = 0;
+
+#ifdef WATER_GLITTER
+	// Sun glints ("sea of diamonds"): a very tight lobe from the highest-frequency normal.
+	half3 glintN = tangentNormal;   // post-foam-blend normal: glints damp naturally on foam
+	float3 gN = WorldNormal(i.tspace0.xyz, i.tspace1.xyz, i.tspace2.xyz, glintN);
+	// Guard: view dir exactly opposite the light dir makes the half-vector zero-length (NaN on
+	// normalize) -- fade the glint out instead, mirroring the WATER_SCATTER sunH guard below.
+	float3 gHraw = -PLANET_LIGHTDIR_COMMON + worldViewDir;
+	float  gHLen = length(gHraw);
+	float3 gH = (gHLen > 1e-3) ? gHraw / gHLen : float3(0, 1, 0);
+	float  glint = pow(saturate(dot(gN, gH)), 256.0) * saturate(gHLen * 20.0);
+	// mask: sun above horizon, grazing-ish view, clamped hard to avoid HDR blowout
+	glint *= saturate(-PLANET_LIGHTDIR_COMMON.y * 2.0) * saturate(1.0 - worldViewDir.y);
+	float3 glitter = min(PLANET_LIGHTCOLOR_COMMON.rgb * glint * 2.0, 1.5);
+#else
+	float3 glitter = 0;
+#endif
+
+#ifdef WATER_SCATTER
+	// Sun-through-wave transmission: wave flanks between viewer and sun glow turquoise.
+	// - trans: view alignment with the horizontal sun direction (looking INTO the light)
+	// - waveHeight: how far this pixel rides above sea level (storm swells glow hardest);
+	//   worldPos is eye-relative -> add WORLD_EYE_POS.y back. 3.5 = sum of _SAmplitude.
+	// - calmGlow: small bump-normal tilt term so calm seas keep a subtle inner light
+	// - sunElev: kills the effect once the sun is below the horizon (night-safe)
+	// Guard: at solar noon the light dir is exactly (0,-1,0) -> zero horizontal vector; a raw
+	// normalize would produce NaN (and 0*NaN is still NaN). Fade trans out as the sun nears zenith.
+	float2 sunHxz = float2(-PLANET_LIGHTDIR_COMMON.x, -PLANET_LIGHTDIR_COMMON.z);
+	float  sunHLen = length(sunHxz);
+	float3 sunH = (sunHLen > 1e-3) ? float3(sunHxz.x / sunHLen, 0, sunHxz.y / sunHLen) : float3(0, 0, 1);
+	float  trans = pow(saturate(dot(-worldViewDir, sunH)), _ScatterPower) * saturate(sunHLen * 20.0);
+	float  waveHeight = saturate((worldPos.y + WORLD_EYE_POS.y - _SeaLevelY) / 3.5);
+	// calmGlow damped 0.35 -> 0.05: at 0.35 the turquoise transmission painted a broad viewer-
+	// following glow on FLAT water toward the sun all day (the "shallow patch follows my camera"
+	// report). The effect belongs on wave flanks -- storm swells still glow via waveHeight.
+	float  calmGlow  = saturate(1.0 - worldNormal.y) * 0.05;
+	float  sunElev   = saturate(-PLANET_LIGHTDIR_COMMON.y * 2.0);
+	// Gate by actual storm activity: waveHeight measures height above GLOBAL sea level (215), so
+	// any elevated coastal/harbor water (e.g. Somerstone ~227) saturated it to 1.0 and glowed
+	// turquoise all day in dead calm -- the viewer-following sun patch. Storms restore the full
+	// glowing wave flanks; calm seas keep only a whisper. (StormAmount only exists in the
+	// _GERSTNERDISPLACEMENT variants -- non-displacing water has no swell to glow anyway.)
+#if defined(_GERSTNERDISPLACEMENT)
+	float stormGate = saturate(StormAmount * 1.5 + 0.08);
+#else
+	float stormGate = 0.08;
+#endif
+	float3 scatterGlow = _ScatterColor * trans * saturate(waveHeight * 0.85 + calmGlow) * sunElev * stormGate;
+#else
+	float3 scatterGlow = 0;
+#endif
+
+
+	/*
+#if defined(SHADER_SHADOW_ENABLE) && !defined(SHADER_PS1) && !defined(WATERWAVES) && !defined(WATERFALL)
+	float4 shadowPos = float4(worldPos.xyz,1);
+	shadowPos.xz += worldNormal.xz*0.5f;
+	float L = CalculateCascadedShadowDirLight(shadowPos,i.grabUV.z);
+	L = saturate(L + SHADOW_AMBIENT);
+	//finalColor.rgb *= L;
+#else
+	float L=1;
+#endif
+*/
+
+	finalColor.rgb = LightingPBRWater( Refraction.rgb, roughness, worldNormal, -PLANET_LIGHTDIR_COMMON, normalize(EYE_POS.xyz-worldPos.xyz), backside/*, L*/);
+#if defined(WATER_SCATTER) || defined(WATER_GLITTER)
+	// scatterGlow / glitter are each 0 when their own define is off -- independent A/B toggles.
+	#if defined(GEOM_TYPE_BRANCH_DETAIL)
+	finalColor.rgb += (scatterGlow + glitter) * (1.0 - Foam.a);   // foam is matte -- no glow through caps
+	#else
+	finalColor.rgb += scatterGlow + glitter;
+	#endif
+#endif
+
+	// view-space lighting
+	//float3 viewNormal = normalize(mul(worldNormal,(float3x3)VIEW_MATRIX));
+	//float3 toLight = normalize(mul(-PLANET_LIGHTDIR_COMMON,(float3x3)VIEW_MATRIX));
+	//float3 toEye = normalize(mul(EYE_POS.xyz-worldPos.xyz,(float3x3)VIEW_MATRIX));
+	//finalColor.rgb = LightingPBRWater( Refraction.rgb, roughness, viewNormal, toLight, toEye, backside/*, L*/);
+	
+
+
+	finalColor.rgb = lerp(finalColor.rgb,FOG_COLOR.rgb,i.Fog);
+	finalColor.a = FogDensity;
+	#ifdef WATERWAVES
+		//finalColor.a = max(finalColor.a,Foam.a);
+	#endif
+	
+	#ifdef GEOM_TYPE_BRANCH_DETAIL
+	#ifdef WATERFALL
+		//#ifdef FOAM2
+		//	finalColor.a = saturate(finalColor.a+max(Foam.a, FoamSample2));
+		//#else
+			finalColor.a += Foam.a * (1-finalColor.a);
+		//#endif
+	#endif
+	#endif
+	
+	//#ifdef WATERCOAST
+	//	finalColor.rgb =  FogDensity;
+	//	finalColor.a = 1;
+	//#endif
+
+	//finalColor = 0;
+		//finalColor.rgb =  FogDensity;
+		//finalColor.rg =  frac(OBJECT_WORLD_POSITION.xy); ////i.color.rgb;
+		//finalColor.rgb = i.color.y;
+		//finalColor.a = 1;
+	finalColor = saturate(finalColor);
+	//finalColor.rgb = i.color.a;
+	//finalColor = i.color.x;
+	
+	o.Color = finalColor;
+	o.Effect = 0;
+#ifdef DEPTH_WRITE_ENABLE
+	o.Depth = SSAO_NO_EFFECT;
+#endif
+
+	
+	return o;
+}
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = RED|BLUE|GREEN; //Don't write to the alpha channel
+
+        AlphaBlendEnable = true;
+        AlphaTestEnable = false;
+
+		SrcBlend = SrcAlpha;
+		DestBlend = InvSrcAlpha;
+        
+        ZEnable = true;
+		#if !defined(WATERWAVES)
+		//defined(WATERFALLL)
+			ZWriteEnable = true;
+		#else	
+			ZWriteEnable = false;
+		#endif
+	
+		FogEnable = false;
+		//#ifdef WATERFALL
+		//	CullMode = CCW;
+		//#else
+			CullMode = NONE;
+		//#endif
+		
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+
+    }
+}
+// cache-buster: sky-occlusion enclosure test (snowocclusion.frag) 2026-08-22

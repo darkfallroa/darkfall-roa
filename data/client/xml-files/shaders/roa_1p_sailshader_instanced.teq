@@ -1,0 +1,18 @@
+// #423 prop instancing: family 6 (cloth), the ship-sail material (shadersails.xml,
+// roa_1p_shadersails.xml), instanced. Plain twin: roa_1p_sailshader.teq -- the same defines, in the
+// same order; the world matrix comes from the per-instance stream (INSTANCE_WORLDMAT, TEXCOORD5..8)
+// instead of the object block, so roa_1pshader.teq takes its ANIMATE_WORLD_INSTANCED arm
+// (animateSailInstanced). DF_INSTANCING=0 aliases this name back to roa_1p_sailshader.teq
+// (SFRenderShaderResourceManager). Caster already instanced:
+// shader_s_sails.xml -> s_sailshader_instancing.teq.
+#define NO_LIGHTMAP
+#define NO_OCMAP
+#define ANIMATE_SAIL
+#define ALPHATEST
+#define DOUBLESIDED
+#define NO_NMMAP
+#define INSTANCED
+#include "instancing.frag"
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+#include "roa_1pshader.teq"

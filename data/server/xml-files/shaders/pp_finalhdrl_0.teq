@@ -1,0 +1,80 @@
+//Final pass shader
+
+#include "shaderconfig.frag"
+#include "HDRLUtils.frag"
+
+
+texture BloomColor  : REPTexturePrevBlendTex;
+texture SceneColor  : REPTextureSceneColor;
+
+
+sampler2D BloomSampler =
+sampler_state
+{
+    Texture = <BloomColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Linear;
+    MagFilter = Linear;
+#endif	
+};
+
+sampler2D SceneSampler =
+sampler_state
+{
+    Texture = <SceneColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Point;
+#endif	
+};
+
+
+
+
+float4 FinalHDRL_1_1(in float2 Tex : TEXCOORD0 ,in float2 Tex2 :TEXCOORD1  ) : COLOR0
+{
+	float4 SceneC = tex2D(SceneSampler,Tex);
+	float4 BloomC = tex2D(BloomSampler,Tex2);
+	
+	
+	//first tonemap it
+	float4 OutColor = SceneC;
+	
+	OutColor += BloomC * BLOOM_MULTIPLIER;
+	//OutColor = 1.7f;
+	
+	return OutColor;
+}
+
+
+
+
+//
+//
+
+technique FinalHDRLTechnique
+<
+  float ScaleX = 4.0f;
+  float ScaleY = 4.0f;
+>
+{
+    pass P0
+    {
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+        ZEnable = FALSE;
+	ZWriteEnable = FALSE;
+	CullMode = CCW;
+   
+        VertexShader = null;
+        //PixelShader = compile ps_2_0 FinalHDRL();
+        PixelShader = compile ps_1_1 FinalHDRL_1_1();
+        ZEnable = false;
+    
+    }
+}

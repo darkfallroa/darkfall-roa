@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Alfar Big Male"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Mardahan the Blacksmith"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Blacksmith 01"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_blacksmith_basic.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList>
+      <TrainingItem>
+        <SFString Value="train_blacksmith_basic.xml"/>
+      </TrainingItem>
+    </TrainingList>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="n22_stone_for_mardahan.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="n22_timber_for_mardahan.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="n22_construction_in_deep_yishku.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="15"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

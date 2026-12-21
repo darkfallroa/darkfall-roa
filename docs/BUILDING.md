@@ -1,4 +1,6 @@
-# Building RC16
+# Building RC16c and developing with the RC17 kit
+
+For single-class edits use [Developing Java changes](DEVELOPING.md). The comparisons below exercise the original source groups.
 
 Use Windows x64, .NET SDK 8.0.422, Python 3.13, JDK 8 and JDK 21. Set JAVA8_HOME and JAVA21_HOME to their installation folders. Install both RC16 products. Start in a fresh checkout. The default NuGet configuration uses cached packages. On a connected build machine first run `dotnet restore src/launcher/Roa.csproj --source https://api.nuget.org/v3/index.json`.
 

@@ -1,0 +1,26 @@
+
+// test without caustics
+// #define GEOM_TYPE_FROND
+
+// water surface, not bottom
+//#define WATERBOTTOM
+
+// foam
+#define GEOM_TYPE_BRANCH_DETAIL
+
+// enable water waves
+#define _GERSTNERDISPLACEMENT
+
+// enable env map
+#define ENV_MAP_REFLECT
+
+#define ANIMATE_WIND
+
+//#define UV_MAP
+
+#define MIN_DEPTH 0
+#define MAX_DEPTH 7
+
+#define WATERLAKE
+
+#include "roa_water.teq"

@@ -1,0 +1,1317 @@
+<ClothChains>
+  <!--
+    Cape cloth-physics config (#310). Mesh-name-keyed; parsed by native SFClothChainConfig.
+
+    THE BONE LIST IS ROW-MAJOR AND ORDER-SIGNIFICANT.
+    With GridWidth="5" the 25 bones below are read as a 5-row x 5-column SHEET:
+        index = row*GridWidth + col
+        row 0  = the collar row and is PINNED (all 5 of its nodes)
+        rows increase DOWNWARD to the hem, columns run left -> centre -> right
+    The solver builds three kinds of distance constraint from this: structural DOWN each
+    column, structural ACROSS each row (CrossScale), and DIAGONAL shear (ShearScale).
+
+    Why a sheet and not three chains: three UNCOUPLED columns with the same rest shape
+    under the same uniform gravity/acceleration produce IDENTICAL rotations, so the edges
+    would still move exactly like the centre. The cross + shear constraints are what let
+    the edges flare and lag. That is the whole feature.
+
+    GridWidth="1" (or omitting it) falls back to a single centreline chain and is the
+    legacy behaviour, bit-for-bit. A GridWidth that does not divide the bone count is
+    rejected by the solver and also falls back to a 1D chain rather than misindexing.
+
+    Rest node positions are seeded from the cape's bind pose at attach time, NOT authored
+    here. Bone names must match capetest.sfam (cape_r<row>c<col>).
+  -->
+  <!--
+    The engine reports mesh 0's name WITH its extension (verified in-engine:
+    "renderMeshName='capetest.sfam'"), so the key must include it. The extension-less
+    entry below is a fallback in case a loader ever reports the bare name; both may
+    coexist as distinct keys.
+  -->
+  <ClothChain Mesh="capetest.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <!--
+      TUNING HISTORY (measured from CLOTHDIAG sim telemetry, not guessed):
+        ForceScale 39.3700787 = 1 / SF_ANIMATIONSCALE. The chain's nodes are bind-pose
+          bone positions in ENGINE units (~7.9 per segment) but the forces arrive in SI
+          metres (gravity 9.8). Without this the sim was under-driven 39x and the cape
+          looked rigid: equilibrium d = Dt^2*F/Stiffness put it ~0.3 deg off rest.
+          This is also the amplitude knob -- raise for floatier, lower for stiffer.
+        Stiffness 0.02 -> 0.004  the spring-to-rest was the dominant restoring force and
+          snapped the cape back like a hinged panel; gravity should do that job.
+        Damping   0.04 -> 0.18   was underdamped, so it rang forever (5-7 deg of deflection
+          was still being reported on frames where rootAccel was ~0, i.e. standing still).
+        WindScale 1.0  -> 0.35   wind jitters direction every frame; at ForceScale 39.37
+          that became ~2.8 units/s^2 of per-frame noise feeding the oscillation.
+        RelaxIterations 6        constraints now propagate across 5 rows AND 5 columns.
+        BendScale 0.7            THE SHEET FOLDED without this. Structural + shear links are
+          ALL preserved by an isometric fold -- crease the cape between two columns and every
+          edge and every diagonal keeps its rest length -- so nothing resisted it. Measured
+          in-game at GridWidth=5: hem columns 1 and 3 collapsed from 15.79 units apart to 0.76
+          and crossed over, while c1-c2 sat at 8.18 against a rest of 8.2. Bend links span TWO
+          columns, so a fold costs length. Lower this if the cape reads too rigid ACROSS its
+          width; it is the only thing stopping the fold, so do not set it to 0.
+        BendScaleDown 0.0        The same links DOWN the drape would resist the cape curling
+          under gravity, which is the motion we want, so they stay off. (At 0.5 they also
+          stiffened the legacy 1-wide chain enough to break test_capsule_pushes_node_out.)
+    -->
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.13" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <!--
+      CRUMPLE DIAGNOSED (2026-07-26), and it is NOT collision. Softening the collision response
+      (CollisionResponse 1.0 -> 0.45; measured max correction 5.20 -> 2.55 units) changed the
+      pushes but left the look identical. Clamping MaxAnglePerBone to 0.05 rad (2.9 deg) -- forcing
+      every bone near-parallel, well under the 0.4-7.5 deg the sim actually produces -- made the
+      cape stiff but SMOOTH, crumple essentially gone.
+      => The crumple is LINEAR-BLEND-SKINNING candy-wrapper collapse: vertices between two columns
+      receive a linear blend of those columns' rotations, and blending differing rotations shrinks
+      the surface between them. With only 3 columns across +/-17 units, most of the cape's width IS
+      "between columns", so there is a lot of surface to collapse.
+      => The FIX IS A DENSER RIG (more columns), not a solver parameter. MaxAnglePerBone is back at
+      its real value of 0.30 here; do NOT try to fix the crumple by lowering it -- that only trades
+      the crumple for a rigid cape.
+      Residual artifact at 0.05, reported by the user: "the side of the cape springs inwards/
+      outwards faster than the rest" = the EDGE columns leading/lagging the centre, i.e. the
+      cross/shear coupling stretched over too long a span. More columns shortens every span the
+      constraints carry, so the same rig change should address it.
+
+      APPLIED 2026-07-26: re-rigged 3 cols x 8 rows -> 5 cols x 5 rows (scratchpad build_5x5.py).
+      Columns are the axis that matters, and 25 bones stays under the ~26 per-subset bone-palette
+      ceiling. Two things changed besides the count:
+        * Bone positions are LEAST-SQUARES FITTED so the skinned bind surface reproduces the mesh,
+          instead of being placed on a nominal grid. The cape is not flat across its width -- at the
+          hem its edges sit at Z ~ +11.1 against +5.7 at the centre -- and one-Z-per-row could not
+          represent that curl. Measured reconstruction gap fell from mean 1.92 / p95 5.14 units
+          (3x8) to mean 1.45 / p95 3.25 (5x5), i.e. BETTER despite three fewer rows.
+        * Every bone now has the IDENTITY world orientation. getDeltaRotations() builds its deltas
+          in CAPE space, but SFAnimationController composes them onto each bone's LOCAL rotation, so
+          the delta lands in a frame set by the skeleton. The 3x8 root carried a ~125 deg rotation
+          and its outer columns carried extra roll, so the same cape-space delta hit a DIFFERENT
+          axis in each column -- a candidate mechanism for "the side springs faster than the rest".
+          With identity orientations parent space == cape space for all 25 bones, so the delta is
+          applied unchanged and identically in every column.
+    -->
+    <!--
+      MaxAnglePerBone 0.70 rad (40 deg) -> 0.26 rad (15 deg). NOT a physics tune: it is a
+      LINEAR-BLEND-SKINNING limit. When two columns rotate very differently, blending those
+      rotations linearly across the span between them collapses the geometry and splays it
+      into spikes (the torn flaps at the hem). Keeping per-bone rotation small keeps LBS in
+      its well-behaved range. If the cape ever needs a wider swing, widen the RIG (more
+      columns / bones closer to the hem edge) rather than raising this.
+
+      SUPERSEDED IN PART by the 5x5 re-rig. The original reasoning here rested on the hem
+      verts hanging ~6.4 units BEYOND the outermost bone column (verts +/-17.3 vs bones
+      +/-10.88), which gave LBS a long unsupported lever arm. The fitted 5x5 rig puts the
+      hem bones at +/-18.3, i.e. at or just past the hem verts, so that particular lever arm
+      is gone and the clamp has more headroom than it did. It is still a real LBS limit
+      between columns -- just a much less binding one now.
+    -->
+    <!--
+      HISTORICAL: the static <Capsule> entries were once authored in BODY space AND in
+      metres (Y0=0.2, Y1=-1.4) -- wrong on both counts, since they must be in the CAPE's own
+      object space and in ENGINE units (~39.37 per metre). Enabling them shoved every node
+      out to the radius and froze the cape at the MaxAnglePerBone clamp. They are now
+      superseded by the BodyTorso*/BodyLegs* attributes, which the engine re-derives in cape
+      space every frame; the static pair is kept only as the no-body-collider fallback.
+    -->
+    <!--
+      BODY COLLIDERS, measured (not guessed) from CLOTHDIAG bodyprobe in the live client.
+      The probe reports the wearer's own up-axis in CAPE OBJECT space in metres; these are
+      those values x39.3700787 (1/SF_ANIMATIONSCALE) because the solver's nodes are bind-pose
+      bone positions in ENGINE units. Measured axis:
+            neck  1.55m -> (-0.2,  24.1, -9.1)
+        shoulder  1.30m -> (-0.1,  14.2, -8.7)
+           chest  0.90m -> ( 0.0,  -1.5, -8.2)
+            feet  0.00m -> ( 0.3, -36.9, -7.1)
+      So the body runs down Z ~= -8 while the cape hangs at Z -3.6..+8.7: the cape is BEHIND
+      the body, and the gap narrows to ~5.8 units near the collar (measured minimum), which
+      is what let it sink into the shoulders and pass through the legs when leaning.
+
+      The previous values here were wrong twice over -- authored in BODY space AND in metres
+      (Y0=0.2, Y1=-1.4) -- which is why enabling them once pinned every node at the clamp.
+
+      A = torso: shoulder down to hip.  R=0.23 m (9.06 u) leaves the cape clear at rest --
+          the only bones inside it are r0c1 and r0c3, both on the PINNED collar row, and
+          collide() skips that row entirely (its loop starts at index GridWidth). No
+          simulated bone is inside at rest, so the torso pushes out only when motion drives
+          the cloth inward rather than holding it permanently splayed.
+      B/C = legs: hip down to each ankle, one capsule per leg.
+
+      LEG SIZING, re-measured against the 5x5 rig (scratchpad clearance_5x5.py); the older
+      figures here were taken against the 3x8 rig and no longer applied once the hem bones
+      moved. At rest the nearest cape BONE is 11.02 u = 0.280 m from the nearer leg axis and
+      the nearest VERT is 11.14 u -- so any radius below ~0.28 m is free and cannot hold the
+      cape splayed. Current R=0.13 m (5.12 u) leaves 5.9 u = 0.150 m of rest clearance.
+      Sep=0.10 keeps the two capsules overlapping across the centreline, so the hem's middle
+      column cannot slip between them. Do NOT go past ~0.28 -- that is where the collider
+      starts touching the cape at rest.
+
+      UNDER-THE-CAPSULE HAZARD, re-checked. BotH=0.05 once put the capsule bottoms at
+      Y=-34.96 while the hem bone row sat at Y=-36.47, so the hem passed UNDERNEATH the
+      colliders entirely and no radius could have stopped it. The fitted 5x5 hem sits lower
+      still (Y=-37.26..-38.42), so the check had to be redone: BotH=0.00 ends the axis at
+      the feet (Y=-36.93) and a capsule is a SWEPT SPHERE, so its effective bottom is one
+      radius further down at Y=-42.05 -- covering the lowest hem bone by 3.63 u.
+      CAVEAT: that is the STATIC fallback axis. The live capsules are animated from
+      hum_fLLeg1..hum_fLLegAnkle, and the ankle bone sits above the sole, so the real margin
+      is smaller than 3.63 u. Confirm it from CLOTHDIAG legbones in the client log before
+      concluding the hem is covered.
+
+      NOTE the overlap interacts with the solver: because the leg capsules overlap, centreline
+      nodes are inside BOTH, and the solver used to resolve the capsules as three SEQUENTIAL
+      push passes, so those corrections compounded and shoved the cape's bottom-centre out on
+      its own -- worse at larger radii, since a larger radius means a larger overlap. collide()
+      now resolves ONE correction per node against the DEEPEST capsule, which is what makes
+      this larger radius safe. Regression test:
+      test_overlapping_capsules_do_not_compound_the_push.
+    -->
+    <!--
+      Static capsules are DISABLED (Radius=0) and superseded by the BodyTorso*/BodyLegs*
+      attributes above, which the engine converts into cape object space EVERY FRAME.
+      Static values cannot work: the cape hangs off the ribcage, so leaning rotates the
+      cape's frame with the torso while the legs stay upright in world space -- a fixed
+      capsule is then in the wrong place and the cape passes through the legs. These are
+      kept only as the fallback path for a chain with no body collider configured.
+    -->
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+
+  <!-- Fallback: same sheet keyed WITHOUT the extension (see note above). -->
+  <ClothChain Mesh="capetest" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.13" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <!--
+      CRUMPLE DIAGNOSED (2026-07-26), and it is NOT collision. Softening the collision response
+      (CollisionResponse 1.0 -> 0.45; measured max correction 5.20 -> 2.55 units) changed the
+      pushes but left the look identical. Clamping MaxAnglePerBone to 0.05 rad (2.9 deg) -- forcing
+      every bone near-parallel, well under the 0.4-7.5 deg the sim actually produces -- made the
+      cape stiff but SMOOTH, crumple essentially gone.
+      => The crumple is LINEAR-BLEND-SKINNING candy-wrapper collapse: vertices between two columns
+      receive a linear blend of those columns' rotations, and blending differing rotations shrinks
+      the surface between them. With only 3 columns across +/-17 units, most of the cape's width IS
+      "between columns", so there is a lot of surface to collapse.
+      => The FIX IS A DENSER RIG (more columns), not a solver parameter. MaxAnglePerBone is back at
+      its real value of 0.30 here; do NOT try to fix the crumple by lowering it -- that only trades
+      the crumple for a rigid cape.
+      Residual artifact at 0.05, reported by the user: "the side of the cape springs inwards/
+      outwards faster than the rest" = the EDGE columns leading/lagging the centre, i.e. the
+      cross/shear coupling stretched over too long a span. More columns shortens every span the
+      constraints carry, so the same rig change should address it.
+
+      APPLIED 2026-07-26: re-rigged 3 cols x 8 rows -> 5 cols x 5 rows (scratchpad build_5x5.py).
+      Columns are the axis that matters, and 25 bones stays under the ~26 per-subset bone-palette
+      ceiling. Two things changed besides the count:
+        * Bone positions are LEAST-SQUARES FITTED so the skinned bind surface reproduces the mesh,
+          instead of being placed on a nominal grid. The cape is not flat across its width -- at the
+          hem its edges sit at Z ~ +11.1 against +5.7 at the centre -- and one-Z-per-row could not
+          represent that curl. Measured reconstruction gap fell from mean 1.92 / p95 5.14 units
+          (3x8) to mean 1.45 / p95 3.25 (5x5), i.e. BETTER despite three fewer rows.
+        * Every bone now has the IDENTITY world orientation. getDeltaRotations() builds its deltas
+          in CAPE space, but SFAnimationController composes them onto each bone's LOCAL rotation, so
+          the delta lands in a frame set by the skeleton. The 3x8 root carried a ~125 deg rotation
+          and its outer columns carried extra roll, so the same cape-space delta hit a DIFFERENT
+          axis in each column -- a candidate mechanism for "the side springs faster than the rest".
+          With identity orientations parent space == cape space for all 25 bones, so the delta is
+          applied unchanged and identically in every column.
+    -->
+    <!--
+      MaxAnglePerBone 0.70 rad (40 deg) -> 0.26 rad (15 deg). NOT a physics tune: it is a
+      LINEAR-BLEND-SKINNING limit. When two columns rotate very differently, blending those
+      rotations linearly across the span between them collapses the geometry and splays it
+      into spikes (the torn flaps at the hem). Keeping per-bone rotation small keeps LBS in
+      its well-behaved range. If the cape ever needs a wider swing, widen the RIG (more
+      columns / bones closer to the hem edge) rather than raising this.
+
+      SUPERSEDED IN PART by the 5x5 re-rig. The original reasoning here rested on the hem
+      verts hanging ~6.4 units BEYOND the outermost bone column (verts +/-17.3 vs bones
+      +/-10.88), which gave LBS a long unsupported lever arm. The fitted 5x5 rig puts the
+      hem bones at +/-18.3, i.e. at or just past the hem verts, so that particular lever arm
+      is gone and the clamp has more headroom than it did. It is still a real LBS limit
+      between columns -- just a much less binding one now.
+    -->
+    <!--
+      BODY COLLIDERS, measured (not guessed) from CLOTHDIAG bodyprobe in the live client.
+      The probe reports the wearer's own up-axis in CAPE OBJECT space in metres; these are
+      those values x39.3700787 (1/SF_ANIMATIONSCALE) because the solver's nodes are bind-pose
+      bone positions in ENGINE units. Measured axis:
+            neck  1.55m -> (-0.2,  24.1, -9.1)
+        shoulder  1.30m -> (-0.1,  14.2, -8.7)
+           chest  0.90m -> ( 0.0,  -1.5, -8.2)
+            feet  0.00m -> ( 0.3, -36.9, -7.1)
+      So the body runs down Z ~= -8 while the cape hangs at Z -3.6..+8.7: the cape is BEHIND
+      the body, and the gap narrows to ~5.8 units near the collar (measured minimum), which
+      is what let it sink into the shoulders and pass through the legs when leaning.
+
+      The previous values here were wrong twice over -- authored in BODY space AND in metres
+      (Y0=0.2, Y1=-1.4) -- which is why enabling them once pinned every node at the clamp.
+
+      A = torso: shoulder down to hip.  R=0.23 m (9.06 u) leaves the cape clear at rest --
+          the only bones inside it are r0c1 and r0c3, both on the PINNED collar row, and
+          collide() skips that row entirely (its loop starts at index GridWidth). No
+          simulated bone is inside at rest, so the torso pushes out only when motion drives
+          the cloth inward rather than holding it permanently splayed.
+      B/C = legs: hip down to each ankle, one capsule per leg.
+
+      LEG SIZING, re-measured against the 5x5 rig (scratchpad clearance_5x5.py); the older
+      figures here were taken against the 3x8 rig and no longer applied once the hem bones
+      moved. At rest the nearest cape BONE is 11.02 u = 0.280 m from the nearer leg axis and
+      the nearest VERT is 11.14 u -- so any radius below ~0.28 m is free and cannot hold the
+      cape splayed. Current R=0.13 m (5.12 u) leaves 5.9 u = 0.150 m of rest clearance.
+      Sep=0.10 keeps the two capsules overlapping across the centreline, so the hem's middle
+      column cannot slip between them. Do NOT go past ~0.28 -- that is where the collider
+      starts touching the cape at rest.
+
+      UNDER-THE-CAPSULE HAZARD, re-checked. BotH=0.05 once put the capsule bottoms at
+      Y=-34.96 while the hem bone row sat at Y=-36.47, so the hem passed UNDERNEATH the
+      colliders entirely and no radius could have stopped it. The fitted 5x5 hem sits lower
+      still (Y=-37.26..-38.42), so the check had to be redone: BotH=0.00 ends the axis at
+      the feet (Y=-36.93) and a capsule is a SWEPT SPHERE, so its effective bottom is one
+      radius further down at Y=-42.05 -- covering the lowest hem bone by 3.63 u.
+      CAVEAT: that is the STATIC fallback axis. The live capsules are animated from
+      hum_fLLeg1..hum_fLLegAnkle, and the ankle bone sits above the sole, so the real margin
+      is smaller than 3.63 u. Confirm it from CLOTHDIAG legbones in the client log before
+      concluding the hem is covered.
+
+      NOTE the overlap interacts with the solver: because the leg capsules overlap, centreline
+      nodes are inside BOTH, and the solver used to resolve the capsules as three SEQUENTIAL
+      push passes, so those corrections compounded and shoved the cape's bottom-centre out on
+      its own -- worse at larger radii, since a larger radius means a larger overlap. collide()
+      now resolves ONE correction per node against the DEEPEST capsule, which is what makes
+      this larger radius safe. Regression test:
+      test_overlapping_capsules_do_not_compound_the_push.
+    -->
+    <!--
+      Static capsules are DISABLED (Radius=0) and superseded by the BodyTorso*/BodyLegs*
+      attributes above, which the engine converts into cape object space EVERY FRAME.
+      Static values cannot work: the cape hangs off the ribcage, so leaning rotates the
+      cape's frame with the torso while the legs stay upright in world space -- a fixed
+      capsule is then in the wrong place and the cape passes through the legs. These are
+      kept only as the fallback path for a chain with no body collider configured.
+    -->
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+
+  <!--
+    Faction ornate cape nagast_cape_ornate.sfam. Same 25-bone 5x5 rig and rest pose as capetest, so the
+    sheet, colliders and comments above apply unchanged. Starting values for C5 in-game tuning.
+    Nagast: same parameters as capetest.
+  -->
+  <ClothChain Mesh="nagast_cape_ornate.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.13" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="nagast_cape_ornate" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.13" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+
+  <!--
+    Task D4b, Nagast "mantle that moves" (alfar_m, alfar_f): per-skeleton meshes nagast_cape_<race>
+    (Banner/Trimmed: the capetest sheet + a shoulder mantle) and nagast_cape_ornate_<race> (the Ornate with
+    its rigid spiked collar on row 0, unchanged, + the mantle under it). The 25 cloth bones and Params are
+    capetest's / nagast_cape_ornate's. The mantle is skinned to 4 leaf bones (children of row-0 cape_r0c3 /
+    cape_r0c1) that follow the wearer's collar bones and upper arms (D3p FollowBone), as for Raiders (D3q).
+  -->
+  <ClothChain Mesh="nagast_cape_alfar_m.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="nagast_cape_alfar_m" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="nagast_cape_ornate_alfar_m.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="nagast_cape_ornate_alfar_m" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="nagast_cape_alfar_f.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="nagast_cape_alfar_f" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="nagast_cape_ornate_alfar_f.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="nagast_cape_ornate_alfar_f" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+
+  <!--
+    Faction ornate cape raiders_cape_ornate.sfam. Same 25-bone 5x5 rig and rest pose as capetest, so the
+    sheet, colliders and comments above apply unchanged. Starting values for C5 in-game tuning.
+    Raiders: Stiffness 0.004 -> 0.006 for the shorter cape. Rows 3-4 mostly drive the charms
+    and tatters (hem at y -18, row 3 at about -22), so C5 may want a shorter or stiffer chain.
+  -->
+  <ClothChain Mesh="raiders_cape_ornate.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <Params Stiffness="0.006" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.13" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_ornate" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <Params Stiffness="0.006" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.13" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+
+  <!--
+    Task D3q, Raiders "mantle that moves" (ork_m, ork_f, mahirim_m, mahirim_f): per-skeleton meshes
+    raiders_cape_<race> (Banner/Trimmed: the capetest sheet + a shoulder mantle) and
+    raiders_cape_ornate_<race> (the Ornate with its fur mantle over the shoulders). The 25 cloth bones and
+    Params are capetest's / raiders_cape_ornate's. The mantle is skinned to 4 leaf bones (children of
+    row-0 cape_r0c3 / cape_r0c1) that follow the wearer's collar bones and upper arms (D3p FollowBone).
+  -->
+  <ClothChain Mesh="raiders_cape_ork_m.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_ork_m" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_ornate_ork_m.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.006" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_ornate_ork_m" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.006" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_ork_f.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_ork_f" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_ornate_ork_f.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.006" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_ornate_ork_f" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.006" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_mahirim_m.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.20" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_mahirim_m" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.20" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_ornate_mahirim_m.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.006" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.20" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_ornate_mahirim_m" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.006" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.20" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_mahirim_f.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_mahirim_f" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_ornate_mahirim_f.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.006" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="raiders_cape_ornate_mahirim_f" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.006" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+
+  <!--
+    Faction ornate cape trinity_cape_ornate.sfam. Same 25-bone 5x5 rig and rest pose as capetest, so the
+    sheet, colliders and comments above apply unchanged. Starting values for C5 in-game tuning.
+    Trinity: Damping 0.18 -> 0.24 and BendScale 0.7 -> 0.8 for the weighted hem.
+  -->
+  <ClothChain Mesh="trinity_cape_ornate.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.13" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_ornate" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.13" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+
+  <!--
+    Task D5b, Trinity "mantle that moves" (dwarf, hum, mirdain; m and f): per-skeleton meshes
+    trinity_cape_<race> (Banner/Trimmed: the capetest sheet + a shoulder mantle) and trinity_cape_ornate_<race>
+    (the Ornate with its ring collar and clasp on row 0, unchanged, + the mantle under them). Bones and Params are
+    capetest's / trinity_cape_ornate's. The mantle is skinned to 4 leaf bones (children of row-0 cape_r0c3 /
+    cape_r0c1) that follow the wearer's collar bones and upper arms (D3p FollowBone), as for Raiders (D3q).
+  -->
+  <ClothChain Mesh="trinity_cape_dwarf_m.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_dwarf_m" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_ornate_dwarf_m.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_ornate_dwarf_m" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_dwarf_f.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.18" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_dwarf_f" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.18" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_ornate_dwarf_f.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.18" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_ornate_dwarf_f" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.18" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_hum_m.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_hum_m" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_ornate_hum_m.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_ornate_hum_m" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_hum_f.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_hum_f" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_ornate_hum_f.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_ornate_hum_f" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_mirdain_m.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_mirdain_m" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_ornate_mirdain_m.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_ornate_mirdain_m" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_mirdain_f.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_mirdain_f" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.18" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.7" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_ornate_mirdain_f.sfam" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+  <ClothChain Mesh="trinity_cape_ornate_mirdain_f" FollowNodes="1">
+    <Bone Name="cape_r0c0"/><Bone Name="cape_r0c1"/><Bone Name="cape_r0c2"/><Bone Name="cape_r0c3"/><Bone Name="cape_r0c4"/>
+    <Bone Name="cape_r1c0"/><Bone Name="cape_r1c1"/><Bone Name="cape_r1c2"/><Bone Name="cape_r1c3"/><Bone Name="cape_r1c4"/>
+    <Bone Name="cape_r2c0"/><Bone Name="cape_r2c1"/><Bone Name="cape_r2c2"/><Bone Name="cape_r2c3"/><Bone Name="cape_r2c4"/>
+    <Bone Name="cape_r3c0"/><Bone Name="cape_r3c1"/><Bone Name="cape_r3c2"/><Bone Name="cape_r3c3"/><Bone Name="cape_r3c4"/>
+    <Bone Name="cape_r4c0"/><Bone Name="cape_r4c1"/><Bone Name="cape_r4c2"/><Bone Name="cape_r4c3"/><Bone Name="cape_r4c4"/>
+    <FollowBone CapeBone="tuck_L" WearerBone="hum_fLArmCollarBone"/>
+    <FollowBone CapeBone="tuck_R" WearerBone="hum_fRArmCollarBone"/>
+    <Params Stiffness="0.004" Damping="0.24" GravityScale="1.0" WindScale="0.35"
+            ForceScale="39.3700787"
+            GridWidth="5" CrossScale="1.0" ShearScale="0.6" CollisionResponse="0.45"
+            BendScale="0.8" BendScaleDown="0.0"
+            BodyTorsoTopH="1.32" BodyTorsoBotH="0.92" BodyTorsoRadius="0.23"
+            BodyLegsBotH="0.00" BodyLegsRadius="0.16" BodyLegsSeparation="0.10"
+            MaxStretch="0.10" MaxAnglePerBone="0.30" RelaxIterations="6" SimDistance="40"/>
+    <Capsule Which="A" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+    <Capsule Which="B" X0="0" Y0="0" Z0="0" X1="0" Y1="0" Z1="0" Radius="0.0"/>
+  </ClothChain>
+</ClothChains>

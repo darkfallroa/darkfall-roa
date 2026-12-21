@@ -1,0 +1,42 @@
+// Decompiled from the shipped class; may need hand fixes to recompile
+/*
+ * Decompiled with CFR 0.152.
+ */
+import spenefett.gamelogic.framework.object.level.SFLevelObject$Types;
+import spenefett.util.SFVector3;
+
+public class bgt
+extends ckm {
+    private SFVector3 Position;
+    private SFVector3 Rotation;
+    private String ResourceName;
+
+    public bgt() {
+        this.dHF = SFLevelObject$Types.GUARD_TOWER;
+    }
+
+    public String getResourceName() {
+        return this.ResourceName;
+    }
+
+    public void setResourceName(String string) {
+        this.ResourceName = string;
+    }
+
+    public SFVector3 getPosition() {
+        return this.Position;
+    }
+
+    public void setPosition(SFVector3 sFVector3) {
+        this.Position = sFVector3;
+    }
+
+    public SFVector3 getRotation() {
+        return this.Rotation;
+    }
+
+    public void setRotation(SFVector3 sFVector3) {
+        this.Rotation = sFVector3;
+    }
+}
+

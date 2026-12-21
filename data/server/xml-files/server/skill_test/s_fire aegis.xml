@@ -1,0 +1,351 @@
+<?xml version="1.0"?>
+<SFSkill>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFSkillClassName>
+    <SFString Value="SFContainerSpell"/>
+  </SFSkillClassName>
+  <SFSkillName>
+    <SFString Value="s_Fire Aegis"/>
+  </SFSkillName>
+  <SFAdvancementRate>
+    <SFFloat Value="0.0"/>
+  </SFAdvancementRate>
+  <SFBaseAttributeName>
+    <SFString Value="Intelligence"/>
+  </SFBaseAttributeName>
+  <SFBlockingModeName>
+    <SFString Value="Block This Skill"/>
+  </SFBlockingModeName>
+  <SFBlockingSkillName>
+    <SFString Value="AttachObjectSkill"/>
+  </SFBlockingSkillName>
+  <SFBlockingTimerBase>
+    <SFFloat Value="0.2"/>
+  </SFBlockingTimerBase>
+  <SFDelayTimerBase>
+    <SFFloat Value="2.0"/>
+  </SFDelayTimerBase>
+  <SFDurationBase>
+    <SFFloat Value="900.0"/>
+  </SFDurationBase>
+  <SFDurationSkillFunctionName>
+    <SFString Value="sf_Spell Duration Standard"/>
+  </SFDurationSkillFunctionName>
+  <SFDurationSkillModifier>
+    <SFFloat Value="300.0"/>
+  </SFDurationSkillModifier>
+  <SFFailureModifier>
+    <SFFloat Value="0.0"/>
+  </SFFailureModifier>
+  <SFFunctionName>
+    <SFString Value="Empty Function"/>
+  </SFFunctionName>
+  <SFImportance>
+    <SFFloat Value="0.0"/>
+  </SFImportance>
+  <SFMagnitudeBase>
+    <SFFloat Value="10.0"/>
+  </SFMagnitudeBase>
+  <SFMagnitudeModifier>
+    <SFFloat Value="5.0"/>
+  </SFMagnitudeModifier>
+  <SFManaCostMultiplier>
+    <SFFloat Value="1.0"/>
+  </SFManaCostMultiplier>
+  <SFProficiencyBase>
+    <SFFloat Value="0.0"/>
+  </SFProficiencyBase>
+  <SFSetupSynchronizedObjectGroups>
+    <SFBool Value="FALSE"/>
+  </SFSetupSynchronizedObjectGroups>
+  <SFSpecialEffectDuration>
+    <SFFloat Value="10.0"/>
+  </SFSpecialEffectDuration>
+  <SFStaminaMultiplier>
+    <SFFloat Value="1.0"/>
+  </SFStaminaMultiplier>
+  <SFSupportSpecialTargetObject>
+    <SFBool Value="TRUE"/>
+  </SFSupportSpecialTargetObject>
+  <SFSkillTimer>
+    <SFTimerName>
+      <SFString Value="Basic Timer"/>
+    </SFTimerName>
+    <SFGeneralSkillFunction>
+      <SFBool Value="TRUE"/>
+    </SFGeneralSkillFunction>
+    <SFRepeatCount>
+      <SFInteger Value="0"/>
+    </SFRepeatCount>
+    <SFSkillPartName>
+      <SFString Value="SkillPart Blocking"/>
+    </SFSkillPartName>
+    <SFTimerLengthSkillFunctionName>
+      <SFString Value="sf_Spell Timer Blocking"/>
+    </SFTimerLengthSkillFunctionName>
+  </SFSkillTimer>
+  <SFSkillTimer>
+    <SFTimerName>
+      <SFString Value="Basic Timer"/>
+    </SFTimerName>
+    <SFGeneralSkillFunction>
+      <SFBool Value="TRUE"/>
+    </SFGeneralSkillFunction>
+    <SFRepeatCount>
+      <SFInteger Value="0"/>
+    </SFRepeatCount>
+    <SFSkillPartName>
+      <SFString Value="SkillPart Delaying"/>
+    </SFSkillPartName>
+    <SFTimerLengthSkillFunctionName>
+      <SFString Value="sf_Spell Timer Casting"/>
+    </SFTimerLengthSkillFunctionName>
+  </SFSkillTimer>
+  <SFSkillTimer>
+    <SFGeneralSkillFunction>
+      <SFBool Value="TRUE"/>
+    </SFGeneralSkillFunction>
+    <SFTimerName>
+      <SFString Value="Basic Timer"/>
+    </SFTimerName>
+    <SFRepeatCount>
+      <SFInteger Value="0"/>
+    </SFRepeatCount>
+    <SFTimerLengthSkillFunctionName>
+      <SFString Value="sf_Spell Timer Charging"/>
+    </SFTimerLengthSkillFunctionName>
+    <SFSkillPartName>
+      <SFString Value="SkillPart Charging"/>
+    </SFSkillPartName>
+  </SFSkillTimer>
+  <SFXPHeir>
+    <SFXPHeirName>
+      <SFString Value="XPHeirSkill"/>
+    </SFXPHeirName>
+    <SFInheritancePortion>
+      <SFFloat Value="1.0"/>
+    </SFInheritancePortion>
+    <SFSkillName>
+      <SFString Value="s_Fire Magic"/>
+    </SFSkillName>
+  </SFXPHeir>
+  <SFXPHeir>
+    <SFXPHeirName>
+      <SFString Value="XPHeirAttribute"/>
+    </SFXPHeirName>
+    <SFInheritancePortion>
+      <SFFloat Value="0.5"/>
+    </SFInheritancePortion>
+    <SFAttributeName>
+      <SFString Value="Intelligence"/>
+    </SFAttributeName>
+    <SFAdvancementRateAttributeName>
+      <SFString Value="Intelligence AdvancementRate"/>
+    </SFAdvancementRateAttributeName>
+  </SFXPHeir>
+  <SFSpecialEffectInfo>
+    <SFProvideSourceRotation>
+      <SFBool Value="FALSE"/>
+    </SFProvideSourceRotation>
+    <SFProvidePower>
+      <SFBool Value="FALSE"/>
+    </SFProvidePower>
+    <SFProvideDuration>
+      <SFBool Value="FALSE"/>
+    </SFProvideDuration>
+    <SFProvideSourcePosition>
+      <SFBool Value="FALSE"/>
+    </SFProvideSourcePosition>
+    <SFProvideSourceObjectGUID>
+      <SFBool Value="FALSE"/>
+    </SFProvideSourceObjectGUID>
+    <SFRelativeStartTime>
+      <SFDouble Value="0.0"/>
+    </SFRelativeStartTime>
+    <SFVisibilityName>
+      <SFString Value="Visibility Public"/>
+    </SFVisibilityName>
+    <SFPreConfigureEffect>
+      <SFBool Value="FALSE"/>
+    </SFPreConfigureEffect>
+    <SFSkillPartName>
+      <SFString Value="SkillPart Skill Failure"/>
+    </SFSkillPartName>
+    <SFTargetObjectName>
+      <SFString Value="TargetObject WorldObject"/>
+    </SFTargetObjectName>
+    <SFSpecialEffectName>
+      <SFString Value="se_spellfail"/>
+    </SFSpecialEffectName>
+  </SFSpecialEffectInfo>
+  <SFSpecialEffectInfo>
+    <SFRelativeStartTime>
+      <SFDouble Value="0.0"/>
+    </SFRelativeStartTime>
+    <SFVisibilityName>
+      <SFString Value="Visibility Public"/>
+    </SFVisibilityName>
+    <SFPreConfigureEffect>
+      <SFBool Value="FALSE"/>
+    </SFPreConfigureEffect>
+    <SFProvideSourceObjectGUID>
+      <SFBool Value="FALSE"/>
+    </SFProvideSourceObjectGUID>
+    <SFProvideSourcePosition>
+      <SFBool Value="FALSE"/>
+    </SFProvideSourcePosition>
+    <SFProvidePower>
+      <SFBool Value="FALSE"/>
+    </SFProvidePower>
+    <SFProvideSourceRotation>
+      <SFBool Value="FALSE"/>
+    </SFProvideSourceRotation>
+    <SFProvideDuration>
+      <SFBool Value="FALSE"/>
+    </SFProvideDuration>
+    <SFSkillPartName>
+      <SFString Value="SkillPart Charging"/>
+    </SFSkillPartName>
+    <SFTargetObjectName>
+      <SFString Value="TargetObject WorldObject"/>
+    </SFTargetObjectName>
+    <SFSpecialEffectName>
+      <SFString Value="se_spellstart"/>
+    </SFSpecialEffectName>
+  </SFSpecialEffectInfo>
+  <SFSpecialEffectInfo>
+    <SFProvideDuration>
+      <SFBool Value="TRUE"/>
+    </SFProvideDuration>
+    <SFProvidePower>
+      <SFBool Value="FALSE"/>
+    </SFProvidePower>
+    <SFProvideSourceRotation>
+      <SFBool Value="FALSE"/>
+    </SFProvideSourceRotation>
+    <SFRelativeStartTime>
+      <SFDouble Value="0.0"/>
+    </SFRelativeStartTime>
+    <SFPreConfigureEffect>
+      <SFBool Value="FALSE"/>
+    </SFPreConfigureEffect>
+    <SFProvideSourceObjectGUID>
+      <SFBool Value="FALSE"/>
+    </SFProvideSourceObjectGUID>
+    <SFProvideSourcePosition>
+      <SFBool Value="FALSE"/>
+    </SFProvideSourcePosition>
+    <SFVisibilityName>
+      <SFString Value="Visibility Public"/>
+    </SFVisibilityName>
+    <SFTargetObjectName>
+      <SFString Value="TargetObject Skill Target"/>
+    </SFTargetObjectName>
+    <SFSkillPartName>
+      <SFString Value="SkillPart TargetObject Any Found"/>
+    </SFSkillPartName>
+    <SFSpecialEffectName>
+      <SFString Value="se_mana_missile_impact01"/>
+    </SFSpecialEffectName>
+  </SFSpecialEffectInfo>
+  <SFTargetInfo>
+    <SFTargetInfoName>
+      <SFString Value="TargetInfoLine"/>
+    </SFTargetInfoName>
+    <SFUseSpecialTarget>
+      <SFBool Value="FALSE"/>
+    </SFUseSpecialTarget>
+    <SFLength>
+      <SFFloat Value="10.0"/>
+    </SFLength>
+    <SFFindMultipleTargets>
+      <SFBool Value="FALSE"/>
+    </SFFindMultipleTargets>
+    <SFResourceName>
+      <SFString Value="r_Living Creatures"/>
+    </SFResourceName>
+  </SFTargetInfo>
+  <SFSkillController>
+    <SFSkillControllerName>
+      <SFString Value="SkillController Charging"/>
+    </SFSkillControllerName>
+    <SFStopControllerOperationName>
+      <SFString Value="ControllerOperation Start Skill"/>
+    </SFStopControllerOperationName>
+    <SFStartControllerOperationName>
+      <SFString Value="ControllerOperation Start Charging"/>
+    </SFStartControllerOperationName>
+    <SFUseMovementSensor>
+      <SFBool Value="TRUE"/>
+    </SFUseMovementSensor>
+    <SFSkipSensorSkillLevel>
+      <SFFloat Value="0.0"/>
+    </SFSkipSensorSkillLevel>
+    <SFAutoStartSkillOnChargingTimerTimeout>
+      <SFBool Value="FALSE"/>
+    </SFAutoStartSkillOnChargingTimerTimeout>
+    <SFMinimumChargingProgress>
+      <SFFloat Value="1.0"/>
+    </SFMinimumChargingProgress>
+    <SFCancelChargingEnabled>
+      <SFBool Value="FALSE"/>
+    </SFCancelChargingEnabled>
+  </SFSkillController>
+  <SFAnimationInfo>
+    <SFAnimationInfoName>
+      <SFString Value="AnimationInfo Simple"/>
+    </SFAnimationInfoName>
+    <SFTargetObjectName>
+      <SFString Value="TargetObject WorldObject"/>
+    </SFTargetObjectName>
+    <SFSkillPartName>
+      <SFString Value="SkillPart Delaying"/>
+    </SFSkillPartName>
+    <SFAnimationStateName>
+      <SFString Value="magic_fire_01"/>
+    </SFAnimationStateName>
+  </SFAnimationInfo>
+  <SFConstraint>
+    <SFConstraintName>
+      <SFString Value="AttributeFunctionValueConstraint"/>
+    </SFConstraintName>
+    <SFOperatorName>
+      <SFString Value=">="/>
+    </SFOperatorName>
+    <SFCheckInverse>
+      <SFBool Value="FALSE"/>
+    </SFCheckInverse>
+    <SFGeneralSkillFunction>
+      <SFBool Value="TRUE"/>
+    </SFGeneralSkillFunction>
+    <SFAttributeName>
+      <SFString Value="Stamina"/>
+    </SFAttributeName>
+    <SFSkillFunctionName>
+      <SFString Value="sf_Spell Stamina Cost"/>
+    </SFSkillFunctionName>
+  </SFConstraint>
+  <SFConstraint>
+    <SFConstraintName>
+      <SFString Value="AttributeFunctionValueConstraint"/>
+    </SFConstraintName>
+    <SFOperatorName>
+      <SFString Value=">="/>
+    </SFOperatorName>
+    <SFCheckInverse>
+      <SFBool Value="FALSE"/>
+    </SFCheckInverse>
+    <SFGeneralSkillFunction>
+      <SFBool Value="TRUE"/>
+    </SFGeneralSkillFunction>
+    <SFAttributeName>
+      <SFString Value="Mana"/>
+    </SFAttributeName>
+    <SFSkillFunctionName>
+      <SFString Value="sf_Spell Mana Cost"/>
+    </SFSkillFunctionName>
+  </SFConstraint>
+  <SFSubSkillName>
+    <SFString Value="s_Fire Ward_1"/>
+  </SFSubSkillName>
+</SFSkill>

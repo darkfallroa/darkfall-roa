@@ -1,0 +1,9 @@
+#define ANIMATE_TREE_VERTICAL
+#define ALPHATEST
+// This IS foliage: canopies, bushes, grass and flowers all render through ShaderTreePine.xml. Declares
+// the snow-occluder opt-out (so canopies do not print snow-free silhouettes on the ground) and the
+// vertical-billboard snow floor (so sideways-facing cards still frost). Everything else that merely
+// happens to be alpha-cutout -- roofs, awnings, tents, ropes -- must NOT set this. See roa_1pshader.teq.
+#define SNOW_FOLIAGE
+#define NO_NMMAP
+#include "roa_1pshader.teq"

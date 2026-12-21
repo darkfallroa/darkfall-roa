@@ -1,0 +1,184 @@
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "spenebump.frag"
+#include "planets.frag"
+#include "sampler.frag"
+#include "fog.frag"
+#include "mathconstants.frag"
+#include "atmosphere.frag"
+#include "environment.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "texture.frag"
+#include "sampler.frag"
+#include "time.frag"
+
+#include "instancing.frag"
+#include "shadowmap.frag"
+
+#include "ssao.frag"
+#include "lighting.frag"
+
+// Matrix Pallette
+static const int MAX_MATRICES = 26;
+float4x3    mWorldMatrixArray[MAX_MATRICES] : REAnimWorldMatrixArray;
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+float PowerMaterial : REPGlobalMaterialPower = 0.0f;
+
+
+///////////////////////////////////////////////////////
+
+struct VS_INPUT
+{
+    float4  Pos             : POSITION;
+    float4  BlendWeights    : BLENDWEIGHT;
+    float4  BlendIndices    : BLENDINDICES;
+    float3  Normal          : NORMAL;
+    float3  Tex0            : TEXCOORD0;
+};
+
+
+struct VS_OUTPUT
+{
+    float4  Pos     		: POSITION;
+    float2  Tex    		: TEXCOORD0;
+    float3 ViewNormal 		: TEXCOORD1;
+    float3 ViewEyeVec 		: TEXCOORD2;
+	float3 ViewLight		: TEXCOORD3;
+    float  Glow    			: TEXCOORD4;
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   		: TEXCOORD5;
+#endif 
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos 				: TEXCOORD6;
+#endif	
+    float   Fog	    : FOG;
+};
+
+
+
+VS_OUTPUT VShade_2Weight(VS_INPUT i)
+{
+    VS_OUTPUT   o = (VS_OUTPUT)0;
+    float3      Pos = 0.0f;
+    float3      Normal = 0.0f;    
+    float       LastWeight = 0.0f;
+    
+    // Compensate for lack of UBYTE4 on Geforce3
+    int4 IndexVector = D3DCOLORtoUBYTE4(i.BlendIndices);
+
+    // cast the vectors to arrays for use in the for loop below
+    float BlendWeightsArray[4] = (float[4])i.BlendWeights;
+    int   IndexArray[4]        = (int[4])IndexVector;
+    
+    // calculate the pos/normal using the "normal" weights 
+    //        and accumulate the weights to calculate the last weight
+
+    LastWeight = BlendWeightsArray[0];
+        
+    Pos = mul(i.Pos, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+    Normal = mul(i.Normal, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+
+    LastWeight = 1.0f - LastWeight; 
+
+    // Now that we have the calculated weight, add in the final influence
+    Pos += (mul(i.Pos, mWorldMatrixArray[IndexArray[1]]) * LastWeight);
+    Normal += (mul(i.Normal, mWorldMatrixArray[IndexArray[1]]) * LastWeight); 
+    
+    
+	float4 WorldPos = float4(Pos.xyz,1.0f);
+    // transform position from world space into view and then projection space
+    o.Pos = mul(WorldPos, VIEW_PROJECTION_MATRIX);
+
+#ifdef SHADER_SHADOW_ENABLE
+	o.WorldPos = WorldPos;
+#endif
+#ifdef DEPTH_WRITE_ENABLE
+	o.ZPos = o.Pos.z;
+#endif
+	
+    // normalize normals
+    Normal = normalize(Normal);
+	
+    float3 PView = mul(float4(Pos.xyz,1.0f),VIEW_MATRIX);
+    float3 LView = normalize(mul(-PLANET_LIGHTDIR_COMMON, (float3x3)VIEW_MATRIX));
+    float3 NView = normalize(mul(Normal, (float3x3)VIEW_MATRIX));
+
+	o.ViewNormal = NView;
+	o.ViewEyeVec = normalize(PView);
+	o.ViewLight = LView;
+    
+	
+	
+	float Time = abs(sin((TOTAL_TIME+i.Pos.y + i.Pos.x + i.Pos.z)*1.31f));
+	
+	
+    o.Glow = Time*Time*Time*Time;
+
+    o.Tex  = i.Tex0.xy;
+    
+    o.Fog = CalculateFog_3_0(o.Pos.z);
+
+
+    return o;
+}
+
+STD_PS_OUTPUT_3 PShade(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+	float4 Color;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	
+	Color = lightPixelSpecularDiffuseEnvironmentHDRLGlow(Input.ViewNormal,Input.ViewEyeVec,Input.ViewLight,BaseTex,Input.Glow,ALPHAGLOWMETAL_SPECULAR_EXPONENT,ALPHAGLOWMETAL_SPECULAR_CONTRIBUTION);
+	
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+	L = CalculateCascadedShadowDirLightAnimated(Input.WorldPos,Input.ZPos);
+	L = MaskShadowBySunFacing(L, mul((float3x3)VIEW_MATRIX, Input.ViewNormal), -PLANET_LIGHTDIR_COMMON);   // #296 back-face bleed gate
+	Color = GetShadowValue(Color,L);
+#endif
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+	
+		
+	Out.Color = Color;
+	Out.Effect = 0;
+#ifdef SSAO_ENABLE
+	Out.Depth = SSAO_getZVal(Input.ZPos);
+#endif
+	
+	return Out;
+
+}
+
+
+
+//////////////////////////////////////
+// Techniques specs follow
+//////////////////////////////////////
+technique t0
+{
+    pass p0
+    {
+    	FogEnable = false;
+
+        AlphaTestEnable = false;
+        
+        AlphaBlendEnable = false;
+        ZEnable = true;
+		ZWriteEnable = true;
+       	CullMode = CCW;
+        
+    	ColorWriteEnable = ALPHA|RED|BLUE|GREEN; 
+
+    	VertexShader = compile vs_3_0 VShade_2Weight();
+        PixelShader = compile ps_3_0 PShade();
+    }
+}
+

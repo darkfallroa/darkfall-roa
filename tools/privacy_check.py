@@ -29,11 +29,22 @@ for key,value in [('USERNAME',os.getenv('USERNAME') or getpass.getuser()),('COMP
 issues=set()
 def flag(label,reason):
     issues.add((label,reason))
+# Match complete attribution strings only. Never skip the rest of a line.
+credit_names = (b'Darkfall Infinite', b'DFInfinite')
+credit_paths = (b'DFInfiniteOfficial/DFInfinite',)
+credit_terms = credit_names + credit_paths + tuple(
+    prefix + path for prefix in (b'github.com/', b'https://github.com/') for path in credit_paths)
+credit_rx = re.compile(rb'(?<![\w./@-])(?:' + b'|'.join(map(re.escape, credit_terms))
+                       + rb')(?![\w/@?#-]|\.[\w])')
+blocked_credit = re.compile(rb'dt' + rb'majors|df' + rb'infinite|darkfall[ _-]+infinite|dfuw[ _-]+source', re.I)
+
 def scan(label,data):
     low=data.lower()
     for k,needles in runtime.items():
         if any(v in low for v in needles):flag(label,k)
     def text_scan(chunk):
+        if blocked_credit.search(credit_rx.sub(b' ',chunk)):
+            flag(label,'unapproved attribution')
         for k,rx in compiled.items():
             if (label,k) in issues:continue
             data_to_check=chunk

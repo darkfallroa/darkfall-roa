@@ -1,0 +1,15 @@
+// The turn-in "?" marker: roa_1ps_questicon.teq without the spin, turned to face the camera instead.
+//
+// Andreas 2026-09-26: "ensure questionmark is always stationary and not rotating. exclamation mark is
+// ok but i think questionmark must be correctly facing". A spinning "?" reads backwards for half of
+// every turn; FACE_CAMERA_Y (roa_1pshader.teq) yaws it toward the camera so it always reads right.
+// Set FACE_CAMERA_Y to 3.14159 if the glyph turns out to be modelled facing the other way.
+
+#define ALPHABLEND
+#define DOUBLESIDED
+#define NO_NMMAP
+// 0.0: the glyph is modelled thin along Z, so it faces +Z (0.0) or -Z (3.14159). The earlier 1.5708 / 4.7124 /
+// 4.5379 were tuned against a shader that faced a fixed WORLD direction (absolute eye minus eye-relative
+// position) - fixed in roa_1pshader.teq 2026-09-26. If the "?" now reads mirrored from every side: 3.14159.
+#define FACE_CAMERA_Y 0.0
+#include "roa_1pshader.teq"

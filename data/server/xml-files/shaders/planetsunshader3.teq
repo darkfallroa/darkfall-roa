@@ -1,0 +1,192 @@
+
+//Sun Planet Shader
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "periodic.frag"
+#include "matrix.frag"
+#include "time.frag"
+#include "clouds.frag"
+#include "camera.frag"
+#include "planets.frag"
+#include "objectmatrix.frag"
+#include "vectorfunctions.frag"
+#include "mathconstants.frag"
+#include "texture.frag"
+#include "ssao.frag"
+#include "camera.frag"
+
+
+
+
+
+
+float4 GlowColor     = float4(0.7f, 0.4f, 0.4f, 1.0f);
+float4 GlowAmbient   = float4(0.2f, 0.2f, 0.0f, 0.0f);
+float  GlowThickness = 1.5f;
+
+static const int ScalePow = 16;
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float4 Spec : COLOR1;
+    float2 Tex  : TEXCOORD0;
+    float2 Tex2  : TEXCOORD1;
+};
+
+
+VS_OUTPUT VS_3(
+    float4 Pos  : POSITION, 
+    float3 Norm : NORMAL, 
+    float2 Tex  : TEXCOORD0)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+	float TimeFloor = TOTAL_TIME*0.01f;
+	TimeFloor = frac(TimeFloor);
+
+
+	float3 NyPos = SFVectorRotateY(Pos,TimeFloor*(-SF_TWOPI));
+
+    float4x4 WVPMat = mul( WORLD_MATRIX, VIEW_PROJECTION_MATRIX);
+    
+
+    //Out.Pos = mul(float4(NyPos,1.0f),WVPMat);
+    
+
+    float Dot = dot(CAMERA_DIRECTION,-PLANET_LIGHTDIR_COMMON);
+    
+    Dot = pow(Dot,ScalePow);
+    
+    float4 NewPos = float4(NyPos,1.0f) * (1 + (2*Dot));
+    NewPos.w = 1.0f;
+
+
+    Out.Pos = mul(NewPos,WVPMat);
+
+
+    Out.Tex  = Tex;
+    Out.Spec = 1.0f;
+    
+    Out.Tex2 = Tex;
+    Out.Diff = 1.0f;    
+    //Out.Diff.w = 1.0f;//0.3f*abs(sin(TOTAL_TIME*0.27));
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT_3 PS_2(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+	float4 Texture = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	float4 Color = Texture*Input.Diff;
+	Color.xyz += Input.Spec.xyz;
+
+	Out.Color = Color;
+	Out.Effect = 0;
+#ifdef SSAO_ENABLE
+	Out.Depth = SSAO_NO_EFFECT;
+#endif
+	
+	return Out;
+
+}
+
+
+
+
+VS_OUTPUT VS_SANE(
+    float4 Pos  : POSITION, 
+    float3 Norm : NORMAL, 
+    float2 Tex  : TEXCOORD0)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+    
+    //need to rotate the incoming thingy
+    
+    
+	float TimeFloor = TOTAL_TIME*0.1f;
+	TimeFloor = frac(TimeFloor);
+	
+
+	float3 NyPos = SFVectorRotateY(Pos,TimeFloor*SF_TWOPI);
+
+    //NyPos *= 100.0f;
+
+    float4x4 WVPMat = mul( WORLD_MATRIX, VIEW_PROJECTION_MATRIX);
+    
+
+    Out.Pos = mul(float4(NyPos,1.0f),WVPMat);
+    
+    //float3 CamDir = normalize(CAMERA_DIRECTION);
+    
+    
+    float Dot = dot(CAMERA_DIRECTION,-PLANET_LIGHTDIR_COMMON);
+    
+    Dot = pow(Dot,ScalePow);
+    
+
+    Out.Spec = 0.0;
+    Out.Tex  = Tex;
+    
+    Out.Tex2 = Tex;
+    Out.Diff = 1.0f;        
+    //Out.Diff.w = 0.3f*abs(sin(TOTAL_TIME*0.13));
+
+    return Out;
+}
+
+
+//
+//
+
+technique T0
+{
+   pass P0
+    {
+
+        ZEnable = FALSE;
+		ZWriteEnable = FALSE;
+        AlphaTestEnable = false;
+        AlphaBlendEnable = TRUE;
+        
+        SrcBlend = SRCALPHA;
+        DestBlend = INVSRCALPHA;
+		//ColorWriteEnable = ALPHA|RED|BLUE|GREEN; 
+		ColorWriteEnable = RED; 
+        
+        
+		FogEnable = FALSE;
+        //CullMode = CCW;
+        CullMode = NONE;
+
+        VertexShader = compile vs_3_0 VS_SANE();
+        PixelShader  = compile ps_3_0 PS_2();
+
+    }
+    pass P1
+    {
+        AlphaBlendEnable = true;
+        ZEnable = FALSE;
+		ZWriteEnable = FALSE;
+        AlphaTestEnable = false;
+
+		FogEnable = FALSE;
+        CullMode = NONE;
+        
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN; 
+        SrcBlend = SRCALPHA;
+        DestBlend = INVSRCALPHA;
+   	
+        VertexShader = compile vs_3_0 VS_3();
+        PixelShader  = compile ps_3_0 PS_2();
+    }
+}
+
+
+
+

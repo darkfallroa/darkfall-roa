@@ -1,0 +1,111 @@
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "environment.frag"
+#include "atmosphere.frag"
+#include "time.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "texture.frag"
+
+
+float4 AmbMaterial : REPMaterialAmbient = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+
+struct VS_OUTPUT
+{
+    float4  Pos     : POSITION;
+    float4  Diffuse : COLOR0;
+    float2  Tex0    : TEXCOORD0;
+    float   Fog	    : FOG;
+};
+
+
+VS_OUTPUT VS(STD_VS_INPUT Input)
+{
+   VS_OUTPUT Out = (VS_OUTPUT)0;
+   
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+	
+	
+	float4x4 WVPMatrix = mul(WORLD_MATRIX,VIEW_PROJECTION_MATRIX);
+
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+
+    Out.Pos  = mul(Input.Pos, WVPMatrix);             // position (projected)
+    
+    
+    
+    
+
+    Out.Diffuse = saturate(saturate(dot(WorldNorm,L)) * PLANET_LIGHTCOLOR_COMMON + ATMOSPHERE_AMBIENT);
+    
+	float Time = abs(sin((TOTAL_TIME+Input.Pos.y + Input.Pos.x + Input.Pos.z)*1.31f));
+    Out.Diffuse.w = Time*Time*Time*Time;
+   
+ 
+    Out.Tex0.x  = Input.Tex.x;
+    Out.Tex0.y  = Input.Tex.y + AmbMaterial.x;
+    Out.Fog = CalculateFog(Out.Pos.z);   
+    
+    return Out;
+}
+
+
+
+
+
+
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex0);
+
+	Out = BaseTex;
+	Out *= Input.Diffuse;
+	Out.a = BaseTex.a*Input.Diffuse.a;
+	
+	return Out;
+
+}
+
+
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+    
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaTestEnable = false;
+
+        AlphaBlendEnable = false;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = TRUE;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_1_1 VS();
+        PixelShader  = compile ps_1_1 PS();
+       
+
+    }
+}

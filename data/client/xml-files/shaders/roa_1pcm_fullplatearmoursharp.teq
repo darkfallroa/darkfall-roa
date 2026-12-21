@@ -1,0 +1,21 @@
+
+#define TINTCOLOR
+#define TINTCOLOR_V2
+
+#define ALPHATEST
+#define NO_NMMAP
+#define ENV_MAP_REFLECT
+
+// specular to glow
+#define SPEC_GLOW
+//#define EMMISIVE_GLOW
+
+#define METAL 0.6
+#define ROUGH 0.2
+// dark-dye fix: route through the FULLPLATE_DYE path so dark dyes render (Alfar-only teq: boot).
+// Only adds the define, so ALPHATEST/SPEC_GLOW/ENV_MAP_REFLECT/METAL are all preserved.
+#define FULLPLATE_DYE
+#define ALFAR_DYE
+
+// include the common version
+#include "roa_1pshader.teq"

@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CharacterCreatorSetup>
+    <VersionInformation Incremental="0" Major="0" Minor="1"/>
+    <Race Type="Human" Title="cc_Human_title" Name="race_human">
+        <StartingVillageConfig texture="gui/character_creator/chr_cr_start_map_background_human.dds">
+            <StartingVillage index="1" x="43" y="84" bindstone_name="Sanguine" location_name="Sanguine" texture="gui/character_creator/chr_cr_start_map_ring1.dds"/>
+            <StartingVillage index="0" x="350" y="350" bindstone_name="Dawnshore" location_name="Dawnshore (Tutorial)" texture="gui/character_creator/chr_cr_start_map_ring1.dds"/>
+        </StartingVillageConfig>
+        <Description Text="cc_Human_description"/>
+        <FactionDescription Text="cc_Human_faction_description"/>
+        <EnvConfig>
+            <SFString Value="cc_human.xml"/>
+        </EnvConfig>
+        <CamPosRace>
+            <Position>
+                <SFVector3 X="-1848.4813" Y="220.32831" Z="1862.9811"/>
+            </Position>
+            <Rotation>
+                <SFVector3 X="-0.010809298" Y="2.4254262" Z="0.0"/>
+            </Rotation>
+        </CamPosRace>
+        <Female>
+            <MeshPosition>
+                <Position>
+                    <SFVector3 X="-1846.7279" Y="219.40482" Z="1860.6082"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="-0.0" Y="2.5256855" Z="0.0"/>
+                </Rotation>
+            </MeshPosition>
+            <FeatureSetConfig>
+                <SFString Value="cc_feature_set_human_female.xml"/>
+            </FeatureSetConfig>
+            <SkillSetConfig>
+                <SFString Value="cc_skill_set_human_female.xml"/>
+            </SkillSetConfig>
+            <CamPosCloseup>
+                <Position>
+                    <SFVector3 X="-1847.2899" Y="220.44374" Z="1862.2883"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="-0.03826609" Y="2.9404302" Z="5.183344E-6"/>
+                </Rotation>
+            </CamPosCloseup>
+            <CamPosCloseupFace>
+                <Position>
+                    <SFVector3 X="-1847.0729" Y="220.89377" Z="1861.2361"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.042513132" Y="2.7468078" Z="-1.2798622E-6"/>
+                </Rotation>
+            </CamPosCloseupFace>
+        </Female>
+        <Male>
+            <MeshPosition>
+                <Position>
+                    <SFVector3 X="-1846.0742" Y="219.3991" Z="1861.2812"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="-0.0" Y="1.8025022" Z="0.0"/>
+                </Rotation>
+            </MeshPosition>
+            <FeatureSetConfig>
+                <SFString Value="cc_feature_set_human_male.xml"/>
+            </FeatureSetConfig>
+            <SkillSetConfig>
+                <SFString Value="cc_skill_set_human_female.xml"/>
+            </SkillSetConfig>
+            <CamPosCloseup>
+                <Position>
+                    <SFVector3 X="-1847.7635" Y="220.47069" Z="1861.7975"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="-0.14572006" Y="2.0254264" Z="111772E-7"/>
+                </Rotation>
+            </CamPosCloseup>
+            <CamPosCloseupFace>
+                <Position>
+                    <SFVector3 X="-1846.6555" Y="221.00743" Z="1861.7603"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.09251038" Y="2.371805" Z="-1.1523166E-6"/>
+                </Rotation>
+            </CamPosCloseupFace>
+        </Male>
+    </Race>
+    <Race Type="Ork" Title="cc_Ork_title" Name="race_ork">
+        <StartingVillageConfig texture="gui/character_creator/chr_cr_start_map_background_ork.dds">
+            <StartingVillage index="1" x="43" y="84" bindstone_name="Flaming Skull" location_name="Flaming Skull" texture="gui/character_creator/chr_cr_start_map_ring1.dds"/>
+            <StartingVillage index="0" x="350" y="350" bindstone_name="Dawnshore" location_name="Dawnshore (Tutorial)" texture="gui/character_creator/chr_cr_start_map_ring1.dds"/>
+        </StartingVillageConfig>
+        <Description Text="cc_Ork_description"/>
+        <FactionDescription Text="cc_Ork_faction_description"/>
+        <EnvConfig>
+            <SFString Value="cc_ork.xml"/>
+        </EnvConfig>
+        <CamPosRace>
+            <Position>
+                <SFVector3 X="-1854.8291" Y="220.2462" Z="1877.8298"/>
+            </Position>
+            <Rotation>
+                <SFVector3 X="-0.06499674" Y="1.004996" Z="-3.3598557E-8"/>
+            </Rotation>
+        </CamPosRace>
+        <Female>
+            <MeshPosition>
+                <Position>
+                    <SFVector3 X="-1851.9177" Y="219.40367" Z="1879.2596"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="-0.0" Y="1.4974998" Z="0.0"/>
+                </Rotation>
+            </MeshPosition>
+            <FeatureSetConfig>
+                <SFString Value="cc_feature_set_ork_female.xml"/>
+            </FeatureSetConfig>
+            <SkillSetConfig>
+                <SFString Value="cc_skill_set_human_female.xml"/>
+            </SkillSetConfig>
+            <CamPosCloseup>
+                <Position>
+                    <SFVector3 X="-1853.7106" Y="220.67532" Z="1879.1831"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="-0.019992327" Y="1.6256752" Z="2.2915115E-6"/>
+                </Rotation>
+            </CamPosCloseup>
+            <CamPosCloseupFace>
+                <Position>
+                    <SFVector3 X="-1852.748" Y="221.0322" Z="1878.8063"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.092515215" Y="1.1443006" Z="-1.694804E-6"/>
+                </Rotation>
+            </CamPosCloseupFace>
+        </Female>
+        <Male>
+            <MeshPosition>
+                <Position>
+                    <SFVector3 X="-1852.5646" Y="219.41512" Z="1880.2301"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="-0.0" Y="0.6124984" Z="0.0"/>
+                </Rotation>
+            </MeshPosition>
+            <FeatureSetConfig>
+                <SFString Value="cc_feature_set_ork_male.xml"/>
+            </FeatureSetConfig>
+            <SkillSetConfig>
+                <SFString Value="cc_skill_set_human_female.xml"/>
+            </SkillSetConfig>
+            <CamPosCloseup>
+                <Position>
+                    <SFVector3 X="-1853.5886" Y="220.78003" Z="1878.465"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="-0.059992876" Y="0.63067067" Z="2.3735547E-6"/>
+                </Rotation>
+            </CamPosCloseup>
+            <CamPosCloseupFace>
+                <Position>
+                    <SFVector3 X="-1853.5225" Y="221.26596" Z="1879.7101"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.08751657" Y="1.1292933" Z="-1.6304665E-6"/>
+                </Rotation>
+            </CamPosCloseupFace>
+        </Male>
+    </Race>
+    <Race Type="Dwarf" Title="cc_Dwarf_title" Name="race_dwarf">
+        <StartingVillageConfig texture="gui/character_creator/chr_cr_start_map_background_dwarf.dds">
+            <StartingVillage index="1" x="43" y="84" bindstone_name="Sanguine" location_name="Sanguine" texture="gui/character_creator/chr_cr_start_map_ring1.dds"/>
+            <StartingVillage index="0" x="350" y="350" bindstone_name="Dawnshore" location_name="Dawnshore (Tutorial)" texture="gui/character_creator/chr_cr_start_map_ring1.dds"/>
+        </StartingVillageConfig>
+        <Description Text="cc_Dwarf_description"/>
+        <FactionDescription Text="cc_Dwarf_faction_description"/>
+        <EnvConfig>
+            <SFString Value="cc_dwarf.xml"/>
+        </EnvConfig>
+        <CamPosRace>
+            <Position>
+                <SFVector3 X="-1875.0736" Y="220.13083" Z="1888.2922"/>
+            </Position>
+            <Rotation>
+                <SFVector3 X="-0.047453936" Y="0.032494746" Z="-2.4276637E-6"/>
+            </Rotation>
+        </CamPosRace>
+        <Female>
+            <MeshPosition>
+                <Position>
+                    <SFVector3 X="-1874.6056" Y="219.3988" Z="1891.306"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="-0.0" Y="0.14499994" Z="0.0"/>
+                </Rotation>
+            </MeshPosition>
+            <FeatureSetConfig>
+                <SFString Value="cc_feature_set_dwarf_female.xml"/>
+            </FeatureSetConfig>
+            <SkillSetConfig>
+                <SFString Value="cc_skill_set_human_female.xml"/>
+            </SkillSetConfig>
+            <CamPosCloseup>
+                <Position>
+                    <SFVector3 X="-1875.4484" Y="220.49294" Z="1889.6356"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.0050013866" Y="0.5299975" Z="1.3876878E-6"/>
+                </Rotation>
+            </CamPosCloseup>
+            <CamPosCloseupFace>
+                <Position>
+                    <SFVector3 X="-1874.7858" Y="220.86652" Z="1890.2517"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.15002008" Y="0.23429155" Z="-1.8725009E-6"/>
+                </Rotation>
+            </CamPosCloseupFace>
+        </Female>
+        <Male>
+            <MeshPosition>
+                <Position>
+                    <SFVector3 X="-1875.7651" Y="219.39091" Z="1891.1829"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.0" Y="-0.5799994" Z="0.0"/>
+                </Rotation>
+            </MeshPosition>
+            <FeatureSetConfig>
+                <SFString Value="cc_feature_set_dwarf_male.xml"/>
+            </FeatureSetConfig>
+            <SkillSetConfig>
+                <SFString Value="cc_skill_set_human_female.xml"/>
+            </SkillSetConfig>
+            <CamPosCloseup>
+                <Position>
+                    <SFVector3 X="-1874.9645" Y="220.54134" Z="1889.3364"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.015000328" Y="-0.32750273" Z="1.3873611E-6"/>
+                </Rotation>
+            </CamPosCloseup>
+            <CamPosCloseupFace>
+                <Position>
+                    <SFVector3 X="-1875.4287" Y="220.89453" Z="1890.0013"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.13002984" Y="-0.16070865" Z="-2.0541434E-6"/>
+                </Rotation>
+            </CamPosCloseupFace>
+        </Male>
+    </Race>
+    <Race Type="Mahirim" Title="cc_Mahirim_title" Name="race_mahirim">
+        <StartingVillageConfig texture="gui/character_creator/chr_cr_start_map_background_mahirim.dds">
+            <StartingVillage index="1" x="43" y="84" bindstone_name="Flaming Skull" location_name="Flaming Skull" texture="gui/character_creator/chr_cr_start_map_ring1.dds"/>
+            <StartingVillage index="0" x="350" y="350" bindstone_name="Dawnshore" location_name="Dawnshore (Tutorial)" texture="gui/character_creator/chr_cr_start_map_ring1.dds"/>
+        </StartingVillageConfig>
+        <Description Text="cc_Mahirim_description"/>
+        <FactionDescription Text="cc_Mahirim_faction_description"/>
+        <EnvConfig>
+            <SFString Value="cc_mahirim.xml"/>
+        </EnvConfig>
+        <CamPosRace>
+            <Position>
+                <SFVector3 X="-1892.8624" Y="220.24934" Z="1887.1154"/>
+            </Position>
+            <Rotation>
+                <SFVector3 X="-0.064998776" Y="-1.057493" Z="2.669219E-7"/>
+            </Rotation>
+        </CamPosRace>
+        <Female>
+            <MeshPosition>
+                <Position>
+                    <SFVector3 X="-1895.7374" Y="219.39041" Z="1889.2091"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.0" Y="-0.55999976" Z="0.0"/>
+                </Rotation>
+            </MeshPosition>
+            <FeatureSetConfig>
+                <SFString Value="cc_feature_set_mahirim_female.xml"/>
+            </FeatureSetConfig>
+            <SkillSetConfig>
+                <SFString Value="cc_skill_set_human_female.xml"/>
+            </SkillSetConfig>
+            <CamPosCloseup>
+                <Position>
+                    <SFVector3 X="-1894.3999" Y="221.02124" Z="1887.9336"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.024996672" Y="-0.74250275" Z="1.0620395E-6"/>
+                </Rotation>
+            </CamPosCloseup>
+            <CamPosCloseupFace>
+                <Position>
+                    <SFVector3 X="-1894.8021" Y="221.324" Z="1888.6404"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.10753622" Y="-0.87820965" Z="-1.9858749E-6"/>
+                </Rotation>
+            </CamPosCloseupFace>
+        </Female>
+        <Male>
+            <MeshPosition>
+                <Position>
+                    <SFVector3 X="-1896.2561" Y="219.37866" Z="1887.949"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.0" Y="-1.5299973" Z="0.0"/>
+                </Rotation>
+            </MeshPosition>
+            <FeatureSetConfig>
+                <SFString Value="cc_feature_set_mahirim_male.xml"/>
+            </FeatureSetConfig>
+            <SkillSetConfig>
+                <SFString Value="cc_skill_set_human_female.xml"/>
+            </SkillSetConfig>
+            <CamPosCloseup>
+                <Position>
+                    <SFVector3 X="-1894.1167" Y="220.85762" Z="1888.296"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="-0.082500406" Y="-1.6725025" Z="7.476007E-9"/>
+                </Rotation>
+            </CamPosCloseup>
+            <CamPosCloseupFace>
+                <Position>
+                    <SFVector3 X="-1894.9918" Y="221.3608" Z="1887.2034"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.105037995" Y="-0.9632106" Z="-2.0340428E-6"/>
+                </Rotation>
+            </CamPosCloseupFace>
+        </Male>
+    </Race>
+    <Race Type="Alfar" Title="cc_Alfar_title" Name="race_alfar">
+        <StartingVillageConfig texture="gui/character_creator/chr_cr_start_map_background_alfar.dds">
+            <StartingVillage index="1" x="43" y="84" bindstone_name="Shoal" location_name="Shoal" texture="gui/character_creator/chr_cr_start_map_ring1.dds"/>
+            <StartingVillage index="0" x="350" y="350" bindstone_name="Dawnshore" location_name="Dawnshore (Tutorial)" texture="gui/character_creator/chr_cr_start_map_ring1.dds"/>
+        </StartingVillageConfig>
+        <Description Text="cc_Alfar_description"/>
+        <FactionDescription Text="cc_Alfar_faction_description"/>
+        <EnvConfig>
+            <SFString Value="cc_alfar.xml"/>
+        </EnvConfig>
+        <CamPosRace>
+            <Position>
+                <SFVector3 X="-1874.4393" Y="220.22011" Z="1850.4395"/>
+            </Position>
+            <Rotation>
+                <SFVector3 X="-0.046671342" Y="-3.03243" Z="4.334462E-5"/>
+            </Rotation>
+        </CamPosRace>
+        <Female>
+            <MeshPosition>
+                <Position>
+                    <SFVector3 X="-1875.0172" Y="219.42708" Z="1847.6199"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.0" Y="-2.6481857" Z="0.0"/>
+                </Rotation>
+            </MeshPosition>
+            <FeatureSetConfig>
+                <SFString Value="cc_feature_set_alfar_female.xml"/>
+            </FeatureSetConfig>
+            <SkillSetConfig>
+                <SFString Value="cc_skill_set_human_female.xml"/>
+            </SkillSetConfig>
+            <CamPosCloseup>
+                <Position>
+                    <SFVector3 X="-1874.0168" Y="220.42447" Z="1849.3275"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="-0.019168045" Y="-2.4099286" Z="4.331399E-5"/>
+                </Rotation>
+            </CamPosCloseup>
+            <CamPosCloseupFace>
+                <Position>
+                    <SFVector3 X="-1874.7675" Y="220.91104" Z="1848.3331"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.16004805" Y="-2.6007164" Z="-2.4490123E-6"/>
+                </Rotation>
+            </CamPosCloseupFace>
+        </Female>
+        <Male>
+            <MeshPosition>
+                <Position>
+                    <SFVector3 X="-1873.9452" Y="219.42082" Z="1847.6345"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="-0.0" Y="2.9350002" Z="0.0"/>
+                </Rotation>
+            </MeshPosition>
+            <FeatureSetConfig>
+                <SFString Value="cc_feature_set_alfar_male.xml"/>
+            </FeatureSetConfig>
+            <SkillSetConfig>
+                <SFString Value="cc_skill_set_human_female.xml"/>
+            </SkillSetConfig>
+            <CamPosCloseup>
+                <Position>
+                    <SFVector3 X="-1874.874" Y="220.43942" Z="1849.4132"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.00584331" Y="2.8407612" Z="4.3021493E-5"/>
+                </Rotation>
+            </CamPosCloseup>
+            <CamPosCloseupFace>
+                <Position>
+                    <SFVector3 X="-1874.2632" Y="220.92577" Z="1848.3884"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.13505344" Y="2.9724677" Z="-2.44933E-6"/>
+                </Rotation>
+            </CamPosCloseupFace>
+        </Male>
+    </Race>
+    <Race Type="Mirdain" Title="cc_Mirdain_title" Name="race_mirdain">
+        <StartingVillageConfig texture="gui/character_creator/chr_cr_start_map_background_mirdain.dds">
+            <StartingVillage index="1" x="43" y="84" bindstone_name="Sanguine" location_name="Sanguine" texture="gui/character_creator/chr_cr_start_map_ring1.dds"/>
+            <StartingVillage index="0" x="350" y="350" bindstone_name="Dawnshore" location_name="Dawnshore (Tutorial)" texture="gui/character_creator/chr_cr_start_map_ring1.dds"/>
+        </StartingVillageConfig>
+        <Description Text="cc_Mirdain_description"/>
+        <FactionDescription Text="cc_Mirdain_faction_description"/>
+        <EnvConfig>
+            <SFString Value="cc_mirdain.xml"/>
+        </EnvConfig>
+        <CamPosRace>
+            <Position>
+                <SFVector3 X="-1893.3403" Y="220.3658" Z="1875.4899"/>
+            </Position>
+            <Rotation>
+                <SFVector3 X="-0.034940884" Y="-2.0724804" Z="3.978244E-6"/>
+            </Rotation>
+        </CamPosRace>
+        <Female>
+            <MeshPosition>
+                <Position>
+                    <SFVector3 X="-1896.1285" Y="219.40976" Z="1874.1907"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.0" Y="-1.840686" Z="0.0"/>
+                </Rotation>
+            </MeshPosition>
+            <FeatureSetConfig>
+                <SFString Value="cc_feature_set_mirdain_female.xml"/>
+            </FeatureSetConfig>
+            <SkillSetConfig>
+                <SFString Value="cc_skill_set_human_female.xml"/>
+            </SkillSetConfig>
+            <CamPosCloseup>
+                <Position>
+                    <SFVector3 X="-1894.1404" Y="220.62944" Z="1874.3868"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="8.069845E-4" Y="-1.5274265" Z="4.8388625E-5"/>
+                </Rotation>
+            </CamPosCloseup>
+            <CamPosCloseupFace>
+                <Position>
+                    <SFVector3 X="-1895.5204" Y="221.087" Z="1874.9373"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.100040264" Y="-2.308216" Z="-2.34375E-6"/>
+                </Rotation>
+            </CamPosCloseupFace>
+        </Female>
+        <Male>
+            <MeshPosition>
+                <Position>
+                    <SFVector3 X="-1895.47" Y="219.39812" Z="1873.2885"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.0" Y="-2.4575016" Z="0.0"/>
+                </Rotation>
+            </MeshPosition>
+            <FeatureSetConfig>
+                <SFString Value="cc_feature_set_mirdain_male.xml"/>
+            </FeatureSetConfig>
+            <SkillSetConfig>
+                <SFString Value="cc_skill_set_human_female.xml"/>
+            </SkillSetConfig>
+            <CamPosCloseup>
+                <Position>
+                    <SFVector3 X="-1894.6445" Y="220.62144" Z="1875.056"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="-0.056670867" Y="-2.559931" Z="4.3502067E-5"/>
+                </Rotation>
+            </CamPosCloseup>
+            <CamPosCloseupFace>
+                <Position>
+                    <SFVector3 X="-1894.783" Y="221.11415" Z="1873.9523"/>
+                </Position>
+                <Rotation>
+                    <SFVector3 X="0.0825411" Y="-2.208216" Z="-2.4035446E-6"/>
+                </Rotation>
+            </CamPosCloseupFace>
+        </Male>
+    </Race>
+</CharacterCreatorSetup>

@@ -1,0 +1,303 @@
+<SFSkill>
+    <VersionInformation Incremental="0" Major="0" Minor="3" />
+    <SFSkillClassName>
+        <SFString Value="SFHarvestingSkill" />
+    </SFSkillClassName>
+    <SFSkillName>
+        <SFString Value="s_Mining" />
+    </SFSkillName>
+    <SFAdvancementRate>
+        <SFFloat Value="6.8" />
+    </SFAdvancementRate>
+
+<SFXPHeir>
+        <SFXPHeirName>
+            <SFString Value="XPHeirAttribute" />
+        </SFXPHeirName>
+        <SFInheritancePortion>
+            <SFFloat Value="0.2" />
+        </SFInheritancePortion>
+        <SFAttributeName>
+            <SFString Value="Quickness" />
+        </SFAttributeName>
+        <SFAdvancementRateAttributeName>
+            <SFString Value="Quickness AdvancementRate" />
+        </SFAdvancementRateAttributeName>
+    </SFXPHeir>
+<SFXPHeir>
+    <SFXPHeirName>
+        <SFString Value="XPHeirSkill" />
+    </SFXPHeirName>
+    <SFInheritancePortion>
+        <SFFloat Value="0.2" />
+    </SFInheritancePortion>
+    <SFSkillName>
+        <SFString Value="s_run" />
+    </SFSkillName>
+</SFXPHeir>
+    <SFDelaySkillConsuming>
+    <SFBool Value="false" />
+</SFDelaySkillConsuming>
+
+    <SFBlockingName>
+        <SFString Value="Block_All_Skills_Except_Movement_Skills" />
+    </SFBlockingName>
+    <SFFunctionName>
+        <SFString Value="f_Create Equipment" />
+    </SFFunctionName>
+    <SFImportance>
+        <SFFloat Value="0.0" />
+    </SFImportance>
+    <SFReportName>
+        <SFString Value="Report_Skill_Failure_And_Success" />
+    </SFReportName>
+    <SFSkillCheckAttributeModifier>
+        <SFFloat Value="0.25" />
+    </SFSkillCheckAttributeModifier>
+    <SFSkillCheckBase>
+        <SFFloat Value="0.5" />
+    </SFSkillCheckBase>
+    <SFSkillCheckModifier>
+        <SFFloat Value="0.2" />
+    </SFSkillCheckModifier>
+    <SFSpecialEffectDuration>
+        <SFFloat Value="0.0" />
+    </SFSpecialEffectDuration>
+    <SFAnimationInfo>
+        <SFAnimationInfoName>
+            <SFString Value="AnimationInfo_Simple" />
+        </SFAnimationInfoName>
+        <SFStartAnimationOnClient>
+            <SFBool Value="FALSE" />
+        </SFStartAnimationOnClient>
+        <SFOperationOnSkillPartExitName>
+            <SFString Value="Stop_Primary_Animation" />
+        </SFOperationOnSkillPartExitName>
+        <SFAnimationStateName>
+            <SFString Value="harvesting_pickaxe" />
+        </SFAnimationStateName>
+        <SFTargetObjectName>
+            <SFString Value="TargetObject_Mesh_Position" />
+        </SFTargetObjectName>
+        <SFSkillPartName>
+            <SFString Value="SkillPart_Performing" />
+        </SFSkillPartName>
+    </SFAnimationInfo>
+    <SFSkillController>
+        <SFSkillControllerName>
+            <SFString Value="SkillController_Simple" />
+        </SFSkillControllerName>
+        <SFStartControllerOperationName>
+            <SFString Value="Controller_Operation_Start_Skill" />
+        </SFStartControllerOperationName>
+        <SFStopControllerOperationName>
+            <SFString Value="Controller_Operation_Ignore" />
+        </SFStopControllerOperationName>
+    </SFSkillController>
+    <SFSkillTimer>
+        <SFSkillTimerName>
+            <SFString Value="SkillTimer" />
+        </SFSkillTimerName>
+        <SFTimerName>
+            <SFString Value="Repeating Timer" />
+        </SFTimerName>
+        <SFRepeatCount>
+            <SFInteger Value="0" />
+        </SFRepeatCount>
+        <SFGeneralSkillFunction>
+            <SFBool Value="TRUE" />
+        </SFGeneralSkillFunction>
+        <SFTimerLengthSkillFunctionName>
+            <SFString Value="sf_Harvesting Timer" />
+        </SFTimerLengthSkillFunctionName>
+        <SFSkillPartName>
+            <SFString Value="SkillPart_Performing" />
+        </SFSkillPartName>
+    </SFSkillTimer>
+    <SFXPHeir>
+        <SFXPHeirName>
+            <SFString Value="XPHeirAttribute" />
+        </SFXPHeirName>
+        <SFInheritancePortion>
+            <SFFloat Value="2.0" />
+        </SFInheritancePortion>
+        <SFAttributeName>
+            <SFString Value="Strength" />
+        </SFAttributeName>
+        <SFAdvancementRateAttributeName>
+            <SFString Value="Strength AdvancementRate" />
+        </SFAdvancementRateAttributeName>
+    </SFXPHeir>
+    <SFXPHeir>
+        <SFXPHeirName>
+            <SFString Value="XPHeirAttribute" />
+        </SFXPHeirName>
+        <SFInheritancePortion>
+            <SFFloat Value="2.5" />
+        </SFInheritancePortion>
+        <SFAttributeName>
+            <SFString Value="Vitality" />
+        </SFAttributeName>
+        <SFAdvancementRateAttributeName>
+            <SFString Value="Vitality AdvancementRate" />
+        </SFAdvancementRateAttributeName>
+    </SFXPHeir>
+    <SFXPHeir>
+        <SFXPHeirName>
+            <SFString Value="XPHeirAttribute" />
+        </SFXPHeirName>
+        <SFInheritancePortion>
+            <SFFloat Value="3.0" />
+        </SFInheritancePortion>
+        <SFAdvancementRateAttributeName>
+            <SFString Value="Wisdom AdvancementRate" />
+        </SFAdvancementRateAttributeName>
+        <SFAttributeName>
+            <SFString Value="Wisdom" />
+        </SFAttributeName>
+    </SFXPHeir>
+    <SFXPHeir>
+        <SFXPHeirName>
+            <SFString Value="XPHeirSkill" />
+        </SFXPHeirName>
+        <SFInheritancePortion>
+            <SFFloat Value="1.0" />
+        </SFInheritancePortion>
+        <SFSkillName>
+            <SFString Value="s_Mining Mastery" />
+        </SFSkillName>
+    </SFXPHeir>
+    <!--<SFXPHeir>
+        <SFXPHeirName>
+            <SFString Value="XPHeirSkill" />
+        </SFXPHeirName>
+        <SFInheritancePortion>
+            <SFFloat Value="1.6" />
+        </SFInheritancePortion>
+        <SFSkillName>
+            <SFString Value="s_Muscular" />
+        </SFSkillName>
+    </SFXPHeir>
+    <SFXPHeir>
+        <SFXPHeirName>
+            <SFString Value="XPHeirSkill" />
+        </SFXPHeirName>
+        <SFInheritancePortion>
+            <SFFloat Value="2.4" />
+        </SFInheritancePortion>
+        <SFSkillName>
+            <SFString Value="s_Sturdy" />
+        </SFSkillName>
+    </SFXPHeir>
+    <SFXPHeir>
+        <SFXPHeirName>
+            <SFString Value="XPHeirSkill" />
+        </SFXPHeirName>
+        <SFInheritancePortion>
+            <SFFloat Value="4.0" />
+        </SFInheritancePortion>
+        <SFSkillName>
+            <SFString Value="s_Dwarven Work Ethic" />
+        </SFSkillName>
+    </SFXPHeir>-->
+    <SFConstraint>
+        <SFConstraintName>
+            <SFString Value="Object_State_Value_Constraint" />
+        </SFConstraintName>
+        <SFCheckName>
+            <SFString Value="Check_Initial_And_Performing" />
+        </SFCheckName>
+        <SFInvertCheck>
+            <SFBool Value="FALSE" />
+        </SFInvertCheck>
+        <SFModeName>
+            <SFString Value="ModeType MovementMode" />
+        </SFModeName>
+        <SFModeValueName>
+            <SFString Value="MovementMode Idle" />
+        </SFModeValueName>
+    </SFConstraint>
+    <SFConstraint>
+        <SFConstraintName>
+            <SFString Value="Object_State_Value_Constraint" />
+        </SFConstraintName>
+        <SFCheckName>
+            <SFString Value="Check_Initial_And_Performing" />
+        </SFCheckName>
+        <SFInvertCheck>
+            <SFBool Value="FALSE" />
+        </SFInvertCheck>
+        <SFModeValueName>
+            <SFString Value="PostureMode Standing" />
+        </SFModeValueName>
+        <SFModeName>
+            <SFString Value="ModeType PostureMode" />
+        </SFModeName>
+    </SFConstraint>
+    <SFConstraint>
+        <SFConstraintName>
+            <SFString Value="Resource_Quantity_Constraint" />
+        </SFConstraintName>
+        <SFInvertCheck>
+            <SFBool Value="FALSE" />
+        </SFInvertCheck>
+        <SFQuantity>
+            <SFFloat Value="1.0" />
+        </SFQuantity>
+        <SFCheckName>
+            <SFString Value="Check_Initial_And_Performing" />
+        </SFCheckName>
+        <SFItemStateName>
+            <SFString Value="Item_Unsheathed" />
+        </SFItemStateName>
+        <SFLockConfigName>
+            <SFString Value="Do_Not_Lock_Items" />
+        </SFLockConfigName>
+        <SFResourceName>
+            <SFString Value="r_Pickaxe" />
+        </SFResourceName>
+    </SFConstraint>
+    <SFConstraint>
+        <SFConstraintName>
+            <SFString Value="Targeting_Constraint" />
+        </SFConstraintName>
+        <SFCheckName>
+            <SFString Value="Check_Initial_And_Performing" />
+        </SFCheckName>
+        <SFInvertCheck>
+            <SFBool Value="FALSE" />
+        </SFInvertCheck>
+        <SFTargetGroupName>
+            <SFString Value="tg_Mining" />
+        </SFTargetGroupName>
+    </SFConstraint>
+    <SFConstraint>
+        <SFConstraintName>
+            <SFString Value="Attribute_Performing_Constraint" />
+        </SFConstraintName>
+        <SFOperatorName>
+            <SFString Value=">=" />
+        </SFOperatorName>
+        <SFCreateSkillConsume>
+            <SFBool Value="TRUE" />
+        </SFCreateSkillConsume>
+        <SFGeneralSkillFunction>
+            <SFBool Value="TRUE" />
+        </SFGeneralSkillFunction>
+        <SFCheckName>
+            <SFString Value="Check_Initial_And_Performing" />
+        </SFCheckName>
+        <SFInvertCheck>
+            <SFBool Value="FALSE" />
+        </SFInvertCheck>
+        <SFInactivateRegeneration>
+            <SFBool Value="TRUE" />
+        </SFInactivateRegeneration>
+        <SFAttributeName>
+            <SFString Value="Stamina" />
+        </SFAttributeName>
+        <SFSkillFunctionName>
+            <SFString Value="sf_Harvesting Stamina Cost" />
+        </SFSkillFunctionName>
+    </SFConstraint>
+</SFSkill>

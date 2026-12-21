@@ -1,0 +1,1601 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFChatMessageCategories>
+  <!-- How a highlighted announcement is drawn at the notification tray icon.
+
+       A type opts in with Highlight="<name>"; the style says what that looks like, so retuning
+       every kill message at once is one edit rather than a dozen. An absent or unknown name falls
+       back to plain readable white, so a typo shows up rather than silently dropping the message.
+
+       Seconds  how long it stays fully readable, before the fade
+       Scale    text size, 1.0 being the tray list's own
+       Motion   none | flash | wave | shake - the same words the overhead chat bubbles use
+
+       COLOUR is not a style setting. Each message carries its own markup ("^Cred^WARNING^N^") and
+       that is what colours it, here exactly as in chat and in the tray list - so a highlight reads
+       as the message the player already knows, only louder. A style adds emphasis, not a repaint.
+
+       Tuning any of this needs no build. -->
+  <!-- One ladder, read top to bottom: the louder the style, the more it wants from
+       the player. Size and motion escalate together so the two never disagree, and
+       duration tracks how long the information stays useful rather than how loud it is.
+
+       Motion is a vocabulary, not decoration:
+         none  - read it if you like
+         wave  - good news, drawing the eye without demanding anything
+         flash - act on this
+         shake - you have lost something; nothing to do but know it -->
+  <HighlightStyles>
+    <!-- Deliberately the shortest and smallest: rewards arrive several at a time (one task stage
+         paid four), so they have to clear the stack quickly or they crowd out the completion line
+         they belong to. Subordinate by design - the reward is the detail, the completion is the
+         event. -->
+    <Style Name="reward"    Seconds="3.5"  Scale="0.9"  Motion="none"/>
+    <Style Name="kill"      Seconds="4.5"  Scale="0.95" Motion="none"/>
+    <Style Name="notice"    Seconds="6.0"  Scale="1.0"  Motion="none"/>
+    <Style Name="milestone" Seconds="5.0"  Scale="1.1"  Motion="wave"/>
+    <Style Name="alert"     Seconds="8.0"  Scale="1.15" Motion="flash"/>
+    <Style Name="critical"  Seconds="12.0" Scale="1.3"  Motion="shake"/>
+  </HighlightStyles>
+
+  <Categories>
+    <Category Key="eventupdates" Label="Active Event" Color="orange"/>
+    <Category Key="alignment" Label="Alignment" Color="light purple"/>
+    <Category Key="bindstone" Label="Travel" Color="cyan"/>
+    <Category Key="quest" Label="Quests" Color="gold"/>
+    <Category Key="combat" Label="Combat" Color="red"/>
+    <Category Key="market" Label="Market" Color="gold"/>
+    <Category Key="inventory" Label="Inventory" Color="silver"/>
+    <Category Key="system" Label="System" Color="silver"/>
+    <Category Key="worldevents" Label="World Event" Color="yellow"/>
+    <Category Key="social" Label="Social" Color="acid"/>
+    <Category Key="clan" Label="Holdings" Color="green"/>
+    <!-- The clan and party combat feeds. Separate from "combat" so a player can put their clan's
+         kills in their clan tab and their party's in party chat, instead of both being buried in
+         their own damage log. Colours match the clan and party CHANNELS so the feed reads as
+         belonging to them. -->
+    <Category Key="clankills" Label="Clan Kills" Color="green"/>
+    <Category Key="partykills" Label="Party Kills" Color="blue"/>
+    <Category Key="skill" Label="Skills" Color="blue"/>
+  </Categories>
+  <Types>
+    <!-- #781 declared faction sieges. -->
+    <Type Name="FACTION_SIEGE_DECLARED_DEFENDER" Category="clan" Highlight="alert"/>
+    <Type Name="FACTION_SIEGE_DECLARED_ATTACKER" Category="clan" Highlight="alert"/>
+    <Type Name="FACTION_SIEGE_PREPARATION_STARTED" Category="clan" Highlight="notice"/>
+    <Type Name="FACTION_SIEGE_STARTED_DEFENDER" Category="clan" Highlight="alert"/>
+    <Type Name="FACTION_SIEGE_STARTED_ATTACKER" Category="clan" Highlight="alert"/>
+    <Type Name="FACTION_SIEGE_DEFENDED" Category="clan" Highlight="milestone"/>
+    <Type Name="FACTION_SIEGE_FAILED" Category="clan" Highlight="notice"/>
+    <Type Name="FACTION_SIEGE_REFUSED" Category="clan" Highlight="notice"/>
+    <Type Name="NOTIFICATION_ACCEPTED_ANOTHER_INVITATION" Category="social"/>
+    <Type Name="NOTIFICATION_ACCESS_DENIED_INSUFFICIENT_ALIGNMENT" Category="alignment"/>
+    <Type Name="NOTIFICATION_ACCESS_DENIED_NOT_RACE_ALLIANCE_MEMBER_OR_ROGUE" Category="alignment"/>
+    <Type Name="NOTIFICATION_ADDITIONAL_BANK_SPACE_ADD_FAIL" Category="inventory"/>
+    <Type Name="NOTIFICATION_ADDITIONAL_BANK_SPACE_ADD_SUCCESS" Category="inventory"/>
+    <Type Name="NOTIFICATION_ADDITIONAL_BANK_SPACE_FULL" Category="inventory"/>
+    <Type Name="NOTIFICATION_ADMIN_GLOBAL" Category="system"/>
+    <Type Name="NOTIFICATION_ADMIN_GLOBAL_ONSCREEN" Category="system"/>
+    <Type Name="NOTIFICATION_ADMIN_PERSONAL_ONSCREEN" Category="system"/>
+    <Type Name="NOTIFICATION_AI_BEGIN_CHAMPION_STAGE" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_AI_ENTERED_CHAMPION_SPAWN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_AI_ONSCREEN_LARGE" Category="system"/>
+    <Type Name="NOTIFICATION_AI_ONSCREEN_SMALL" Category="system"/>
+    <Type Name="NOTIFICATION_AI_TALK_BEGINNING" Category="system"/>
+    <Type Name="NOTIFICATION_AI_TALK_COMBAT_LOOSING" Category="system"/>
+    <Type Name="NOTIFICATION_AI_TALK_COMBAT_SURPRISE" Category="system"/>
+    <Type Name="NOTIFICATION_AI_TALK_COMBAT_WINNING" Category="system"/>
+    <Type Name="NOTIFICATION_AI_TALK_END" Category="system"/>
+    <Type Name="NOTIFICATION_AI_TALK_FLEEING" Category="system"/>
+    <Type Name="NOTIFICATION_AI_TALK_IDLE" Category="system"/>
+    <Type Name="NOTIFICATION_AI_TALK_SYSTEM" Category="system"/>
+    <Type Name="NOTIFICATION_ALERT" Category="system"/>
+    <Type Name="NOTIFICATION_ALERT_CANCELABLE" Category="system"/>
+    <Type Name="NOTIFICATION_ALIGNMENT_INCREASE_FROM_MOB" Category="alignment"/>
+    <Type Name="NOTIFICATION_ALLIED_CLAN_VILLAGE_CONTROL_POINT_HEALTH_THRESHOLD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_ALLIED_CLAN_VILLAGE_CONTROL_POINT_SHIELDED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_ALLIED_CLAN_VILLAGE_CONTROL_POINT_SHIELD_LOST" Category="eventupdates" Highlight="critical"/>
+    <Type Name="NOTIFICATION_ALREADY_A_PENDING_QUEST_OFFER_IN_PARTY" Category="quest"/>
+    <Type Name="NOTIFICATION_ANNOTATION_ADDED" Category="system"/>
+    <Type Name="NOTIFICATION_ANNOTATION_LIST" Category="system"/>
+    <Type Name="NOTIFICATION_ANNOTATION_LIST_ITEM" Category="system"/>
+    <Type Name="NOTIFICATION_ANNOTATION_REMOVED" Category="system"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_BLUE_ENTERING_LAWFUL_AREA_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_BLUE_ENTERING_LAWFUL_AREA_OWNED_BY_PLAYERS_UNWELCOME_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_BLUE_ENTERING_LAWFUL_AREA_OWNED_BY_PLAYERS_WELCOME_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_BLUE_ENTERING_LAWLESS_AREA_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_BLUE_ENTERING_LAWLESS_VILLAGE_AREA_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ENTERING_CAPITAL_AREA" Category="alignment" Highlight="notice"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ENTERING_LAWFUL_AREA" Category="alignment" Highlight="notice"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ENTERING_LAWFUL_AREA_OWNED_BY_PLAYERS_UNWELCOME" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ENTERING_LAWFUL_AREA_OWNED_BY_PLAYERS_WELCOME" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ENTERING_LAWFUL_VILLAGE_AREA" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ENTERING_LAWLESS_AREA" Category="alignment" Highlight="notice"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ENTERING_LAWLESS_DUNGEON" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ENTERING_LAWLESS_VILLAGE_AREA" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_IN_LAWFUL_AREA" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_IN_LAWFUL_AREA_OWNED_BY_PLAYERS_UNWELCOME" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_IN_LAWFUL_AREA_OWNED_BY_PLAYERS_WELCOME" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_IN_LAWFUL_VILLAGE" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_IN_LAWLESS_AREA" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_IN_LAWLESS_AREA_AFTER_PRAYING" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_IN_LAWLESS_AREA_AFTER_PRAYING_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_IN_LAWLESS_VILLAGE" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_RED_ENTERING_LAWFUL_AREA_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_RED_ENTERING_LAWFUL_AREA_OWNED_BY_PLAYERS_UNWELCOME_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_RED_ENTERING_LAWFUL_AREA_OWNED_BY_PLAYERS_WELCOME_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_RED_ENTERING_LAWFUL_VILLAGE_AREA_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_RED_ENTERING_LAWLESS_AREA_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_RED_ENTERING_LAWLESS_VILLAGE_AREA_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ROGUE_ENTERING_LAWFUL_AREA_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ROGUE_ENTERING_LAWFUL_AREA_OWNED_BY_PLAYERS_UNWELCOME_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ROGUE_ENTERING_LAWFUL_AREA_OWNED_BY_PLAYERS_WELCOME_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ROGUE_ENTERING_LAWFUL_VILLAGE_AREA" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ROGUE_ENTERING_LAWFUL_VILLAGE_AREA_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ROGUE_ENTERING_LAWLESS_AREA_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_ALIGNMENT_ROGUE_ENTERING_LAWLESS_VILLAGE_AREA_FLUFF" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_PVPFLAG_FORCED" Category="alignment"/>
+    <Type Name="NOTIFICATION_AREA_PVPFLAG_FORCED_CHANGE_GRACE_PERIOD" Category="alignment"/>
+    <Type Name="NOTIFICATION_ATTRIBUTE_DOWN" Category="skill"/>
+    <Type Name="NOTIFICATION_ATTRIBUTE_MEDITATION_PROGRESS" Category="skill"/>
+    <Type Name="NOTIFICATION_ATTRIBUTE_UP" Category="skill"/>
+    <Type Name="NOTIFICATION_BINDSTONE_CAPITAL_BOUND" Category="bindstone"/>
+    <Type Name="NOTIFICATION_BINDSTONE_CAPITAL_LOST" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_CAPITAL_UNAVAILABLE" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_CHAOS_BOUND" Category="bindstone"/>
+    <Type Name="NOTIFICATION_BINDSTONE_CHAOS_LOST" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_CHAOS_UNAVAILABLE" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_CLAN_BOUND" Category="bindstone"/>
+    <Type Name="NOTIFICATION_BINDSTONE_CLAN_KICKED" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_CLAN_LOST" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_CLAN_UNAVAILABLE" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_FACTIONSTONE_UNAVAILABLE" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_FACTION_BOUND" Category="bindstone"/>
+    <Type Name="NOTIFICATION_BINDSTONE_FACTION_LOST" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_GREATER_BOUND" Category="bindstone"/>
+    <Type Name="NOTIFICATION_BINDSTONE_GREATER_LOST" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_GREATER_UNAVAILABLE" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_LESSER_BOUND" Category="bindstone"/>
+    <Type Name="NOTIFICATION_BINDSTONE_LESSER_LOST" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_LESSER_UNAVAILABLE" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_SIEGESTONE_UNAVAILABLE" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BINDSTONE_SIEGE_BOUND" Category="bindstone"/>
+    <Type Name="NOTIFICATION_BINDSTONE_SIEGE_LOST" Category="bindstone" Onscreen="true"/>
+    <Type Name="NOTIFICATION_BLUE_ENTERING_LAW_LESS_AREA_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_BLUE_EXITING_LAW_LESS_AREA_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_BLUE_IN_LAW_LESS_AREA_AFTER_PRAYING_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_BOAT_DEPTH_CHARGER_COOLING_DOWN" Category="combat"/>
+    <Type Name="NOTIFICATION_BOAT_DEPTH_CHARGER_LOCKED" Category="combat"/>
+    <Type Name="NOTIFICATION_BOAT_FISHING_FAILED" Category="inventory"/>
+    <Type Name="NOTIFICATION_BOAT_FISHING_SUCCESSFULL" Category="inventory"/>
+    <Type Name="NOTIFICATION_BOAT_FISH_BARREL_FULL" Category="system"/>
+    <Type Name="NOTIFICATION_BOAT_INVALID_FISHING_TILE" Category="inventory"/>
+    <Type Name="NOTIFICATION_BOAT_INVALID_STATE" Category="combat"/>
+    <Type Name="NOTIFICATION_BOAT_NO_DEPTH_CHARGER_DEPLOYED" Category="combat"/>
+    <Type Name="NOTIFICATION_BOAT_RESOURCE_WATER_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_CANNOT_DRINK" Category="combat"/>
+    <Type Name="NOTIFICATION_CANNOT_DRINK_NECTAR" Category="combat"/>
+    <Type Name="NOTIFICATION_CANNOT_DRINK_WITH_TIME_LEFT" Category="combat"/>
+    <Type Name="NOTIFICATION_CANNOT_EAT" Category="combat"/>
+    <Type Name="NOTIFICATION_CANNOT_LOOT_OTHER_CORPSE_WITH_ANTI_GRIEF_ENABLED" Category="alignment"/>
+    <Type Name="NOTIFICATION_CANNOT_LOOT_OTHER_CORPSE_WITH_NEWBIE_PROTECTION" Category="alignment"/>
+    <Type Name="NOTIFICATION_CANNOT_MOUNT_OTHER_PLAYERS_MOUNT_WITH_NEWBIE_PROTECTION" Category="alignment"/>
+    <Type Name="NOTIFICATION_CANNOT_UNSPAWN_OTHER_PLAYERS_MOUNT_WITH_ANTI_GRIEF_ENABLED" Category="alignment"/>
+    <Type Name="NOTIFICATION_CANNOT_UNSPAWN_OTHER_PLAYERS_MOUNT_WITH_NEWBIE_PROTECTION" Category="alignment"/>
+    <Type Name="NOTIFICATION_CANNOT_USE_OTHER_PLAYERS_ATTACHABLE_NEUTRAL_STANCE" Category="alignment"/>
+    <Type Name="NOTIFICATION_CANNOT_USE_OTHER_PLAYERS_ATTACHABLE_PEACEFUL_STANCE" Category="alignment"/>
+    <Type Name="NOTIFICATION_CHAT_ACCESS_DENIED" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_ACCESS_DENIED_COOLDOWN" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_ACCESS_DENIED_COOLDOWN_MINUTES" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_ACCESS_DENIED_COOLDOWN_SECONDS" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_ACCESS_DENIED_FOR_NON_REDS" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_ACCESS_DENIED_FOR_REDS" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_ACCESS_DENIED_NEWPLAYERS" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_HELP_REQUEST_RECEIVED" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_IGNORED" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_RATE_LIMITED" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_RED_RESTRICTIONS_DISABLED" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_RED_RESTRICTIONS_ENABLED" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_REPORT_RECEIVED" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_SENT_MESSAGE" Category="social"/>
+    <Type Name="NOTIFICATION_CHAT_TARGET_BLOCKED_BY_SENDER" Category="social"/>
+    <Type Name="NOTIFICATION_CHEST_CHEST_WAS_HARVESTED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CHEST_CHEST_WAS_OPENED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CHEST_COULD_NOT_BE_OPENED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CHEST_EPIC_ITEM" Category="inventory"/>
+    <Type Name="NOTIFICATION_CHEST_IS_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_CHEST_KEY_NOT_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_ADD_ADD_ON_ALREADY_PRESENT" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_ADD_ADD_ON_ALTAR_ALREADY_HAS_OBELISK" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_ADD_ADD_ON_ALTAR_BEING_CHALLENGED" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_ADD_ADD_ON_ALTAR_RESTORING" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_ADD_ADD_ON_ALTAR_VULNERABLE" Category="clan" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_ADD_ADD_ON_STRUCTURE_DISABLED" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_ASSUMED_STRUCTURE_STATE_NOT_CORRECT" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_CAN_NOT_UPGRADE_STRUCTURE_IS_DISABLED" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_CLAN_UNKNOWN" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_NOT_ENOUGH_CLAN_VAULT_RESOURCES" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_NOT_ENOUGH_RESOURCES_IN_BACKPACK" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_RANK_NOT_SUFFICIENT" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_STRCUTURE_ALREADY_AT_TARGET_LEVEL" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_STRUCTURE_BEING_UPGRADED" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_STRUCTURE_TIME_ERROR" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_TARGET_LEVEL_WRONG" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_UNKNOWN_ERROR" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_BUILDING_UNKNOWN_STRUCTURE" Category="clan"/>
+    <Type Name="NOTIFICATION_CITY_MAINTENANCE_NOT_ENOUGH_RESOURCES_IN_BACKPACK" Category="clan"/>
+    <Type Name="NOTIFICATION_CLANMEMBER_OFFLINE" Category="clan"/>
+    <Type Name="NOTIFICATION_CLANMEMBER_ONLINE" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_APPLICATION_TARGET_ON_TUTORIAL_ISLAND" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_BANK_POLICY_CHANGED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CAPTURE_GLYPH" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_ALIGNMENT_CHANGE_PENDING_WARNING" Category="clan" Highlight="alert"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_ATTACK_END_RABBIT_KILLED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_ATTACK_END_RABBIT_LEFT_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_ATTACK_END_RABBIT_LOGGED_OUT" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_ATTACK_END_RABBIT_LOST" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_ATTACK_START_CHALLENGE_GLOBAL" Category="worldevents" Highlight="notice"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_ATTACK_START_CHALLENGE_NON_RABBIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_ATTACK_START_CHALLENGE_RABBIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_BANK_ACCESS_DENIED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_BANK_DISABLED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_LOST_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_LOST_ATTACKER_RABBIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_LOST_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_LOST_DEFENDER_RABBIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_PEACE_TREATY" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_PEACE_TREATY_ATTACKER_RABBIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_PEACE_TREATY_DEFENDER_RABBIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_PEACE_TREATY_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_TIMED_OUT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_TIMED_OUT_ATTACKER_RABBIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_TIMED_OUT_DEFENDER_RABBIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_TIMED_OUT_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_WON" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_WON_ATTACKER_RABBIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_WON_DEFENDER_RABBIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CHALLENGE_WON_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CITY_VULNERABLE_CAN_NOT_BUILD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CLAN_PLAYER_ENTERED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CLAN_PLAYER_LEFT" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CLIENT_PLAYER_ENTERED" Category="bindstone" Highlight="notice"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CLIENT_PLAYER_ENTERED_ACTIVE_SIEGE" Category="eventupdates" Highlight="alert"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CLIENT_PLAYER_ENTERED_FREE_CITY" Category="bindstone" Highlight="notice"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CLIENT_PLAYER_LEFT" Category="bindstone" Highlight="notice"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_CLIENT_PLAYER_LEFT_FREE_CITY" Category="bindstone" Highlight="notice"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_DEFEND_END_RABBIT_DEAD" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_DEFEND_START_CHALLENGE_WITHOUT_RABBIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_DEFEND_START_CHALLENGE_WITH_RABBIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_GOLD_INCOME_REPORT" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_LOST" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_FUNHULK_ENTERED_ALLIED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_FUNHULK_ENTERED_ENEMY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_FUNHULK_ENTERED_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_MOUNT_ENTERED_ALLIED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_MOUNT_ENTERED_ENEMY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_MOUNT_ENTERED_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_NONCLAN_FUNHULK_ENTERED_ENEMY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_NONCLAN_FUNHULK_ENTERED_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_NONCLAN_MOUNT_ENTERED_ENEMY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_NONCLAN_MOUNT_ENTERED_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_NONCLAN_SHIP_ENTERED_ENEMY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_NONCLAN_SHIP_ENTERED_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_NONCLAN_WARHULK_ENTERED_ENEMY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_NONCLAN_WARHULK_ENTERED_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_SHIP_ENTERED_ALLIED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_SHIP_ENTERED_ENEMY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_SHIP_ENTERED_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_THIS_CLAN_FUNHULK_ENTERED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_THIS_CLAN_MOUNT_ENTERED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_THIS_CLAN_SHIP_ENTERED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_THIS_CLAN_WARHULK_ENTERED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_WARHULK_ENTERED_ALLIED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_WARHULK_ENTERED_ENEMY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MANNED_WARHULK_ENTERED_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MAYOR_ADDED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_MAYOR_REMOVED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NEW_OWNER" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NEW_OWNER_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NONCLAN_PLAYER_BOUND" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NONCLAN_PLAYER_ENTERED_ENEMY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NONCLAN_PLAYER_ENTERED_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NONCLAN_PLAYER_LEFT_ENEMY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NONCLAN_PLAYER_LEFT_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NONCLAN_PLAYER_UNBOUND" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NOT_THIS_CLAN_PLAYER_BOUND" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NOT_THIS_CLAN_PLAYER_ENTERED_ALLIED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NOT_THIS_CLAN_PLAYER_ENTERED_ENEMY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NOT_THIS_CLAN_PLAYER_ENTERED_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NOT_THIS_CLAN_PLAYER_LEFT_ALLIED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NOT_THIS_CLAN_PLAYER_LEFT_ENEMY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NOT_THIS_CLAN_PLAYER_LEFT_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_NOT_THIS_CLAN_PLAYER_UNBOUND" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_OTHER_CLAN_NOT_VULNERABLE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_OWNER_NEW_CLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_OWNER_NO_CLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_PLAYER_BOUND" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_PLAYER_UNBOUND" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_RESOURCE_SPAWN_USED_BY_MEMBER" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_RESOURCE_SPAWN_USED_BY_NONMEMBER" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_RESOURCE_SPAWN_USED_BY_NONMEMBER_CLANLESS" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_STATIONARY_CANNON_ENTERED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_STRUCTURE_CREATED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_STRUCTURE_DESTROYED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_STRUCTURE_DISABLED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_STRUCTURE_DOWNGRADED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_STRUCTURE_ENABLED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_STRUCTURE_UPGRADED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_UNMANNED_FUNHULK_ENTERED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_UNMANNED_MOUNT_ENTERED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_UNMANNED_SHIP_ENTERED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_UNMANNED_WARHULK_ENTERED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_USE_STRUCTURE_ACCESS_DENIED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_USE_STRUCTURE_DISABLED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_VULNERABLE_ATTACKER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_VULNERABLE_DEFENDER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_WORKSTATION_USED_BY_MEMBER" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_WORKSTATION_USED_BY_NONMEMBER" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_CITY_WORKSTATION_USED_BY_NONMEMBER_CLANLESS" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_GLYPH_ATTACK_START" Category="clan" Highlight="alert"/>
+    <Type Name="NOTIFICATION_CLAN_GLYPH_UNDER_ATTACK" Category="clan" Highlight="alert"/>
+    <!-- Fires to the whole area the moment any glyph's challenge window opens, so it reaches
+         players with no clan involvement. Alert rather than critical: there is a five-minute
+         window and something to DO with it. -->
+    <Type Name="NOTIFICATION_GLYPH_CHALLENGE_STARTED" Category="clan" Highlight="alert"/>
+    <!-- The OWNING alliance's warning. Same style as the area broadcast above, because the
+         defender has strictly more to do about it than the bystanders who get that one. -->
+    <Type Name="NOTIFICATION_GLYPH_CHALLENGE_DEFENDER_WARNING" Category="clan" Highlight="alert"/>
+    <!-- A refusal, not an event. Categorised only so it stops falling through to [System]. -->
+    <Type Name="NOTIFICATION_PLAYER_GLYPH_CONQUEST_RACE_ALLIANCE_ALREADY_OWNS" Category="clan"/>
+    <!-- Rune Glyph Conquest. Onscreen="true" draws the line over the world as well as in the tray;
+         alert = something to act on now (the glyph is draining, about to fall or fallen, or a
+         declaration was refused), notice = the battle's milestones. -->
+    <Type Name="NOTIFICATION_RUNE_DECLARED" Category="clan" Highlight="notice" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_BATTLE_STARTED" Category="clan" Highlight="notice" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_ALTAR_CAPTURED" Category="clan" Highlight="notice" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_GLYPH_VULNERABLE" Category="clan" Highlight="alert" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_DRAIN_ACCELERATED" Category="clan" Highlight="notice" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_CONNECTION_DISRUPTED" Category="clan" Highlight="notice" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_NEARING_COMPLETION" Category="clan" Highlight="alert" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_OVERTIME" Category="clan" Highlight="notice" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_CONQUERED" Category="clan" Highlight="alert" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_DEFENDED" Category="clan" Highlight="notice" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_VOIDED" Category="clan" Highlight="notice" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_REFUSED_BATTLE_RUNNING" Category="clan" Highlight="alert" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_REFUSED_PROTECTED" Category="clan" Highlight="alert" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_REFUSED_WINDOW_CLOSED" Category="clan" Highlight="alert" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_REFUSED_NOT_ENOUGH_PLAYERS" Category="clan" Highlight="alert" Onscreen="true"/>
+    <Type Name="NOTIFICATION_RUNE_REFUSED_UNAVAILABLE" Category="clan" Highlight="alert" Onscreen="true"/>
+    <Type Name="NOTIFICATION_GLYPH_HARVEST_FULL" Category="clan" Highlight="notice" Onscreen="true"/>
+    <Type Name="NOTIFICATION_GLYPH_HARVEST_COLLECTED" Category="clan" Highlight="alert" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CLAN_GUARDTOWER_KOS_POLICY_CHANGED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_HOLDING_MAINTENANCE_WARNING_1HR" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_HOLDING_MAINTENANCE_WARNING_HR" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_HOLDING_NEUTRAL_WARNING_24H" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_HOLDING_WENT_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_CLAN_CLOSED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_PENDING_REQUEST" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_SOURCE_ADDED_IN_IGNORE" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_SOURCE_IN_IGNORED_LIST" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_SOURCE_NOT_A_MEMBER" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_SOURCE_NOT_SUFFICIENT_RANK" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_SOURCE_PLAYER_ALREADY_CLAN_MEMBER" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_SOURCE_TARGET_SAME" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_TARGET_ACCEPTED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_TARGET_ALIGNMENT_TOO_HIGH" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_TARGET_ALIGNMENT_TOO_LOW" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_TARGET_ALREADY_INVITED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_TARGET_DECLINED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_TARGET_DID_NOT_RESPONDED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_TARGET_IN_KOS" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_TARGET_IS_BANNED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_TARGET_NOT_LOGGED_IN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_TARGET_ON_TUTORIAL_ISLAND" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_TARGET_PLAYER_HAS_ANOTHER_ACTIVE_CHECK" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_TARGET_PLAYER_MEMBER_OF_CLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVITATION_TARGET_RACE_NOT_ALLOWED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_INVULNERABLE" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_JOIN_REFUSED_ON_TUTORIAL_ISLAND" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_KOSLIST_NOCLAN_PLAYER_ADDED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_KOSLIST_NONCLAN_PLAYER_REMOVED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_KOSLIST_PLAYER_ADDED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_KOSLIST_PLAYER_REMOVED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_LOST_GLYPH" Category="clan" Highlight="critical"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYERBINDLIST_ADDED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYERBINDLIST_NOCLAN_ADDED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYERBINDLIST_NOCLAN_REMOVED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYERBINDLIST_REMOVED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_APPLICATION_REJECTED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_BANNED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_BANNED_NOCLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_BANNED_PERSONAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_DEMOTED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_DEMOTED_PERSONAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_INVITATION_ACCEPTED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_INVITATION_ACCEPTED_PERSONAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_JOINED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_JOINED_PERSONAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_KICKED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_KICKED_FROM_BINDSTONE" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_KICKED_PERSONAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_LEFT" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_LEFT_PERSONAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_NO_ACCESS_TO_CLAN_ALLIANCE_CHAT" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_PROMOTED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_PROMOTED_PERSONAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_UNBANNED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_UNBANNED_NOCLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PLAYER_UNBANNED_PERSONAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_ALLIED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_ALLIED_GLOBAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_ALLIED_OTHERCLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_ENEMY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_ENEMY_GLOBAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_ENEMY_OTHERCLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_FRIENDLY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_FRIENDLY_GLOBAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_FRIENDLY_OTHERCLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_NEUTRAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_NEUTRAL_GLOBAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_NEUTRAL_OTHERCLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_PEACE_TREATY_ACCEPTED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_PEACE_TREATY_ACCEPTED_GLOBAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_PEACE_TREATY_ACCEPTED_OTHERCLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_PEACE_TREATY_CANCELLED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_PEACE_TREATY_CANCELLED_OTHERCLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_PEACE_TREATY_OFFERED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_PEACE_TREATY_OFFERED_OTHERCLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_PEACE_TREATY_REJECTED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_PEACE_TREATY_REJECTED_OTHERCLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_WARY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_WARY_GLOBAL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_WARY_OTHERCLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_WAR_WAIT_OTHERCLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_CHANGE_AFFILIATION_WAR_WAIT_THISCLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_POLITICS_WAR_EXPIRED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PORTAL_CHAMBER_INACTIVE" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PORTAL_CHAMBER_IN_USE" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PORTAL_CHAMBER_NOT_ENOUGH_PORTAL_SHARDS" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PORTAL_CHAMBER_NO_EXIT" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PORTAL_CHAMBER_NO_OWNER" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PORTAL_CHAMBER_PROCESS_CANCELED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PORTAL_CHAMBER_RECHARGING" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PORTAL_CHAMBER_RESTORING" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PORTAL_PLAYER_FAR_FROM_CHAMBER" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_PORTAL_PLAYER_HAS_ALREADY_STARTED_A_SESSION" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_STATION_ALREADY_PROCESSING_APPLICATION" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_STATION_APPLCIATION_FAILED_ALIGNMENT_TOO_HIGH" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_STATION_APPLCIATION_FAILED_ALIGNMENT_TOO_LOW" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_STATION_APPLCIATION_FAILED_CLAN_CLOSED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_STATION_APPLCIATION_FAILED_PLAYER_ALREADY_APPLIED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_STATION_APPLCIATION_FAILED_PLAYER_BANNED" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_STATION_APPLCIATION_FAILED_SYSTEM_NOT_READY" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_STATION_APPLCIATION_FAILED_WRONG_RACE" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_STATION_APPLICATION_SUCCESSFULL" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_STATION_APPLICATION_TOO_SOON" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_STATION_NO_OWNER" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_STATION_PLAYER_ALREADY_HAS_CLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_CLAN_STATION_PLAYER_IN_KOS" Category="clan"/>
+    <Type Name="NOTIFICATION_CLIENT_CONNECT" Category="system"/>
+    <Type Name="NOTIFICATION_CLIENT_DISCONNECT" Category="system"/>
+    <Type Name="NOTIFICATION_CONNECTED_GM" Category="system"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_CITIES_VULNERABLE_ATTACKER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_CITIES_VULNERABLE_DEFENDER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_CITIES_VULNERABLE_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_CLAN_SIZE_DROPPED_BELOW_LIMIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_CLAN_SIZE_OK" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_ENOUGH_WALLS_DESTROYED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_ENOUGH_WALLS_DESTROYED_RUBBING_IT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_SIEGE_STONES_AND_CITIES_VULNERABLE_ATTACKER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_SIEGE_STONES_AND_CITIES_VULNERABLE_DEFENDER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_SIEGE_STONES_AND_CITIES_VULNERABLE_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_SIEGE_STONES_VULNERABLE_ATTACKER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_SIEGE_STONES_VULNERABLE_DEFENDER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_SIEGE_STONES_VULNERABLE_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_ATTACKER_WALL_DESTROYED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_ATTACK_START" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_ATTACK_START_DEFENDERS" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_ATTACK_START_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_ABORTED_BY_ADMIN_CITY" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_ABORTED_BY_ADMIN_CLAN" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_CLAN_DISBANDED_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_CLAN_DISBANDED_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_CLAN_SIZE_TOO_LOW_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_CLAN_SIZE_TOO_LOW_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_CLAN_SIZE_TOO_LOW_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_NOT_ENOUGH_SIEGE_STONES_PLACED_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_NOT_ENOUGH_SIEGE_STONES_PLACED_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_NOT_ENOUGH_SIEGE_STONES_PLACED_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_NO_CITIES_REMAINING_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_NO_CITIES_REMAINING_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_NO_CITIES_REMAINING_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_NO_SIEGE_STONES_REMAINING_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_NO_SIEGE_STONES_REMAINING_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_NO_SIEGE_STONES_REMAINING_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_PEACE_TREATY_NEGOTIATED_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_PEACE_TREATY_NEGOTIATED_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_ATTACKER_PEACE_TREATY_NEGOTIATED_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_CHALLENGE_TIMED_OUT_DEFENDER_WIN_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_CHALLENGE_TIMED_OUT_DEFENDER_WIN_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_CHALLENGE_TIMED_OUT_DEFENDER_WIN_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_CHALLENGE_TIMED_OUT_DRAW_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_CHALLENGE_TIMED_OUT_DRAW_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_CHALLENGE_TIMED_OUT_DRAW_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_CITY_LOST_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_CITY_LOST_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_CITY_LOST_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_CITY_LOST_WINNER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_CLAN_DISBANDED_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_CLAN_DISBANDED_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_ENOUGH_POWER_POINTS_GATHERED_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_ENOUGH_POWER_POINTS_GATHERED_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_ENOUGH_POWER_POINTS_GATHERED_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_NO_MORE_ATTACKERS_BUT_WAITING_FOR_TIME_OUT_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_NO_MORE_ATTACKERS_BUT_WAITING_FOR_TIME_OUT_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_NO_MORE_ATTACKERS_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_END_FOR_DEFENDER_NO_MORE_ATTACKERS_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_INITIATED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_INITIATED_ATTACKER_PHASE_ONE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_INITIATED_ATTACKER_PHASE_TWO" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_INITIATED_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_INITIATED_JOINED_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_INITIATED_JOINED_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_INITIATED_NEW_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_INITIATED_NEW_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_PEACE_TREATY_ATTACKER_NO_CITIES" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_SIGE_STONE_LOST" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CHALLENGE_WON_ATTACKER_NO_CITIES" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CLAN_CITY_GRACE_PERIOD_ACTIVE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CLAN_EXTENSION_SHARD_ACTIVATED_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CLAN_EXTENSION_SHARD_ACTIVATED_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_CLAN_PROTECTION_SHARD_ACTIVATED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_COUTDOWN_TIME_EXTENDED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_DEFENDER_CITY_VULNERABLE_ATTACKER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_DEFENDER_CITY_VULNERABLE_DEFENDER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_DEFENDER_CITY_VULNERABLE_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_DEFENDER_CITY_VULNERABLE_WALLS_STANDING_ATTACKER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_DEFENDER_CITY_VULNERABLE_WALLS_STANDING_DEFENDER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_DEFENDER_CITY_VULNERABLE_WALLS_STANDING_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_DEFENDER_CITY_WALLS_DESTROYED_ENOUGH" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_DEFENDER_CITY_WALLS_DESTROYED_MORE_THAN_ENOUGH" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_DEFENDER_CITY_WALLS_DESTROYED_NOT_ENOUGH" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_DEFENDER_CITY_WALLS_INITIAL_MESSAGE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_DEFENDER_ENOUGH_WALLS_DESTROYED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_DEFENDER_ENOUGH_WALLS_DESTROYED_RUBBING_IT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_DEFENDER_WALL_DESTROYED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_NOT_ENOUGH_WALLS_DESTROYED_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_NOT_ENOUGH_WALLS_DESTROYED_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGESTONES_ATTACKER_HAS_CITIES" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGESTONES_ATTACKER_HAS_NO_CITIES" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGESTONES_DEFENDER_DESTROYED_NO_LEFT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGESTONES_DEFENDER_DESTROYED_SOME_LEFT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGESTONE_PLACED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGESTONE_PLACEMENT_OVER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGE_STONE_LOST_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGE_STONE_LOST_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGE_STONE_MAXIMUM_PLACED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGE_STONE_PLACED_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGE_STONE_PLACED_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGE_STONE_PLACED_VULNERABLE_ATTACKER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGE_STONE_PLACED_VULNERABLE_DEFENDER" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGE_STONE_PLACED_VULNERABLE_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGE_STONE_PLACEMENT_END_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGE_STONE_PLACEMENT_END_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGE_STONE_PLACEMENT_NOT_ALLOWED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_SIEGE_STONE_PLACEMENT_START" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_WAGER_CUT_RECEIVED_FOR_DESTROYING_SIEGE_STONE_ATTACKER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONQUEST_WAGER_CUT_RECEIVED_FOR_DESTROYING_SIEGE_STONE_DEFENDER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ALIGNMENT_TOO_HIGH" Category="alignment"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ALIGNMENT_TOO_LOW" Category="alignment"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ATTRIBUTE_NEWBIE_PROTECTION_PREVENTS_SKILL" Category="alignment"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ATTRIBUTE_REQUIRED_VALUE_INVALID" Category="skill"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ATTRIBUTE_VALUE_TOO_LARGE" Category="skill"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ATTRIBUTE_VALUE_TOO_SMALL" Category="skill"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ATTRIBUTE_VALUE_WRONG" Category="skill"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_CARRYING_OBELISK" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_CONQUEST_RABBIT" Category="clan"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_CRAFTING_INGREDIENT_NOT_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_CRAFTING_INVALID_NO_MASTERY_IN_THIS_TILE" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_CRAFTING_INVALID_PLAYER" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_CRAFTING_INVALID_SKILL_LEVEL" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_CRAFTING_INVALID_TRIAL_ACCOUNT" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_CRAFTING_RECIPE_LOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_CRAFTING_RECIPE_NOT_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_DISTANCE_TOO_CLOSE" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_DISTANCE_TOO_FAR_AWAY" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_DUPLICATE_ENCHANTMENT_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_ENCHANTING_NOT_ALLOWED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_ENCHANTMENT_POSTFIX_ALREADY_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_ENCHANTMENT_PREFIX_ALREADY_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_GOLD_NOT_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_INGREDIENT_IS_LOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_INGREDIENT_NOT_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_INGREDIENT_QUALITY_TOO_HIGH" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_INVALID_INGREDIENT" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_INVALID_INGREDIENT_QUANTITY" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_INVALID_ITEM" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_INVALID_ITEM_QUANTITY" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_ITEM_IS_LOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_ENCHANTING_ITEM_NOT_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_EVENT_OCCURED" Category="skill"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_GEM_ENCHANTING_INTERACTION_COULD_NOT_START" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_GEM_ENCHANTING_INTERACTION_SUCCESS_ENCHANT" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_GEM_ENCHANTING_INTERACTION_SUCCESS_TRANSMUT" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_GEM_ENCHANTING_INTERACTION_TARGET_ALREADY_HAS" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_GEM_ENCHANTING_INTERACTION_TARGET_ALREADY_TRANSMUT" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_GEM_ENCHANTING_INTERACTION_TARGET_TOO_MANY" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_GEM_ENCHANTING_INTERACTION_WRONG_TARGET_GROUP" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_GEM_ENCHANTING_INTERACTION_WRONG_TARGET_PARENT" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_GEM_ENCHANTING_TOO_MANY_INGREDIENTS" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_HOUSE_NOT_FOUND" Category="bindstone"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_INVENTORY_ITEM_ATTACHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_INVENTORY_ITEM_MOUNTED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_INVENTORY_ITEM_SESSION_STARTED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_INVENTORY_OVERWEIGHT" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_INVENTORY_SHIELD_ATTACHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_STATE_GROUNDED" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_STATE_HOLDING_TOOL" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_STATE_HOLDING_WEAPON" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_STATE_IDLE" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_STATE_NOT_ATTACHED" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_STATE_NOT_CROUCHING" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_STATE_NOT_MOUNTED" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_STATE_NOT_SUBMERGED" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_STATE_NOT_SWIMMING" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_STATE_NO_FIRING_WHILE_SUBMERGED" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_STATE_STAND_STRAIGHT" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_STATE_UNARMED" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_STATE_WRONG_POSTURE_MODE" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_OBJECT_VELOCITY_TOO_HIGH" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_RESOURCE_ATTACHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_RESOURCE_COMBINATION_ATTACHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_RESOURCE_COMBINATION_DETACHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_RESOURCE_COMBINATION_UNSHEATHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_RESOURCE_DETACHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_RESOURCE_NOT_ATTACHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_RESOURCE_NOT_DETACHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_RESOURCE_NOT_UNSHEATHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_RESOURCE_UNSHEATHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_SENSOR_REVIVE" Category="combat"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_SENSOR_UNSPAWN" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_SKILL_CANNOT_MARK_TELEPORT_RUNE_WHILE_TRADING" Category="skill"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_SKILL_CANNOT_TELEPORT_WHILE_TRADING" Category="skill"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_SKILL_CANT_BE_STARTED" Category="skill"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_SKILL_LEVEL_TOO_LARGE" Category="skill"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_SKILL_LEVEL_TOO_SMALL" Category="skill"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_SPECIAL_CHECK_KEY_NOT_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_SPECIAL_CHECK_MOUNTED_AND_MOVING" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_TARGETING_INVALID_TARGET" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_TARGETING_TARGET_CHANGED" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_TARGETING_TARGET_TOO_FAR_AWAY" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_TRADE_ROUTE_RUN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_UNSPAWNABLE_OBJECT_IS_BROKEN" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_UNSPAWNABLE_OBJECT_IS_DEAD" Category="system"/>
+    <Type Name="NOTIFICATION_CONSTRAINT_UNSPAWNABLE_OBJECT_NOT_FOUND" Category="system"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_CANNOT_REPAIR" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_CAN_NOT_CONQUER_BECAUSE_OF_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_CAPTURED_CLAN" Category="eventupdates" Highlight="notice"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_CAPTURED_GLOBAL" Category="worldevents" Highlight="notice"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_CAPTURED_PARTY" Category="eventupdates" Highlight="notice"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_HOUSE_NUMBER_UPDATE_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_LOST_TIMEOUT_CLAN" Category="eventupdates" Highlight="critical"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_LOST_TO_OTHER_CLAN_CLAN" Category="eventupdates" Highlight="critical"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_RE_CAPTURED_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_TAXES_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_TAXES_FOR_CAPTURER_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_TAXES_PERSONAL" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_VULNERABLE_CLAN" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_CONTROL_POINT_VULNERABLE_SOON_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_CRAFTING_SKILLS_NOT_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_CRAFTING_SKILL_GAINED_LESS_XP" Category="inventory"/>
+    <Type Name="NOTIFICATION_CREATE_PARTY_NOT_ALLOWED_AS_A_MONSTER" Category="social"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECTS_NOT_A_DEPLOYABLE_ITEM" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECTS_PLAYER_ACCESS_LEVEL_NOT_SATISFIED" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECTS_PLAYER_ALREADY_DEPLOYING_OBJECT" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECTS_TOO_MANY_OBJECTS_IN_AREA" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_ALREADY_DEPLOYING" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_BOAT_CAN_NOT_DEPLOY_OBJECT" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_BOAT_HAVE_ALREADY_THE_OBJECT" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_BOAT_NO_VALID_REQUEST" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_BOAT_NO_VALID_RESOURCE" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_COULD_NOT_FIND_SUITABLE_PLACEMENT" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_DESTROYED_BY_CLAN_PLAYER" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_DESTROYED_BY_MONSTER" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_DESTROYED_BY_MONSTER_LOOTABLE" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_DESTROYED_BY_PLAYER" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_DESTROYED_UNKNOWN_KILLER" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_DESTROYED_UNKNOWN_KILLER_LOOTABLE" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_NOT_ALLOWED_IN_DUNGEON" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_TIMED_OUT" Category="inventory"/>
+    <Type Name="NOTIFICATION_DEPLOYABLE_OBJECT_TOO_MANY_OBJECTS_PLACED_BY_PLAYER" Category="inventory"/>
+    <Type Name="NOTIFICATION_DUEL_ACCEPTED_ANOTHER_INVITE" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_ACCEPTED_YOUR_INVITE" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_ALREADY_CREATING" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_ALREADY_IN_DUEL" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_A_TEAM_WON" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_INVITATION" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_INVITE_ALREADY_IN_ANOTHER_DUEL" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_INVITE_ALREADY_IN_SAME_DUEL" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_INVITE_CANNOT_ACCEPT_AT_THIS_TIME" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_INVITE_CANNOT_INVITE_YOURSELF" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_INVITE_COULD_NOT_FIND_PLAYER" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_INVITE_DECLINED" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_INVITE_JOINED_DIFFERENT_DUEL" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_INVITE_NO_RESPONSE" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_INVITE_PLAYER_ADDED_YOU_TO_IGNORE_LIST" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_INVITE_PLAYER_NOT_LOGGED_IN" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_INVITE_YOU_ARE_IN_IGNORE_LIST" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_PLAYER_ABANDONED" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_PLAYER_DEFEATED_OTHER_PLAYER" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_PLAYER_DEFEATED_THEMSELVES" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_PLAYER_SURRENDERED" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_UNKNOWN_ERROR" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_YOUR_TEAM_LOST" Category="social"/>
+    <Type Name="NOTIFICATION_DUEL_YOUR_TEAM_WON" Category="social"/>
+    <Type Name="NOTIFICATION_EVENT_ALIGNMENT_EVIL_CHANGE" Category="alignment"/>
+    <Type Name="NOTIFICATION_EVENT_ALIGNMENT_GOOD_CHANGE" Category="alignment"/>
+    <Type Name="NOTIFICATION_EVENT_ALIGNMENT_NEGATIVE_CHANGE" Category="alignment"/>
+    <Type Name="NOTIFICATION_EVENT_ALIGNMENT_POSITIVE_CHANGE" Category="alignment"/>
+    <Type Name="NOTIFICATION_EVENT_ALIGNMENT_SUSPICIOUS_FALSE" Category="alignment" Highlight="notice"/>
+    <Type Name="NOTIFICATION_EVENT_ALIGNMENT_SUSPICIOUS_TRUE" Category="alignment" Highlight="alert"/>
+    <Type Name="NOTIFICATION_EVENT_BOOST_PRODUCED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_BOOST_RECEIVED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_BOOST_SELF_INFLICTED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_DEATH_ASSIST_PRODUCED_TO_PLAYER" Category="clankills"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_DEATH_PRODUCED_TO_CANNON" Category="clankills"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_DEATH_PRODUCED_TO_CLANSTONE_CITY" Category="clankills"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_DEATH_PRODUCED_TO_CLANSTONE_HAMLET" Category="clankills"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_DEATH_PRODUCED_TO_CLAN_STRUCTURE" Category="clankills"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_DEATH_PRODUCED_TO_MOUNT" Category="clankills"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_DEATH_PRODUCED_TO_PLAYER" Category="clankills"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_DEATH_PRODUCED_TO_SHIP" Category="clankills"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_DEATH_PRODUCED_TO_WARHULK" Category="clankills"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_DEATH_RECEIVED_FROM_MONSTER" Category="clankills"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_DEATH_RECEIVED_FROM_PLAYER" Category="clankills"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_DEATH_SELF_INFLICTED" Category="clankills"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_GANK_PRODUCED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_GANK_RECEIVED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_REVIVE_PRODUCED" Category="combat" Highlight="kill"/>
+    <Type Name="NOTIFICATION_EVENT_CLAN_REVIVE_RECEIVED" Category="combat" Highlight="kill"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_PRODUCED_TO_CANNON" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_PRODUCED_TO_CLANSTONE_CITY" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_PRODUCED_TO_CLANSTONE_HAMLET" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_PRODUCED_TO_CLAN_STRUCTURE" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_PRODUCED_TO_FACTIONSTONE_CITY" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_PRODUCED_TO_FACTIONSTONE_HAMLET" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_PRODUCED_TO_MONSTER" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_PRODUCED_TO_MOUNT" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_PRODUCED_TO_OTHER" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_PRODUCED_TO_PLAYER" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_PRODUCED_TO_SHIP" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_PRODUCED_TO_WARHULK" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_RECEIVED_FROM_MONSTER" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_RECEIVED_FROM_OTHER" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_RECEIVED_FROM_PLAYER" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DAMAGE_SELF_INFLICTED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_ASSISTED_TO_MONSTER" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_ASSIST_PRODUCED_TO_PLAYER" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_PRODUCED_TO_CANNON" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_PRODUCED_TO_CLANSTONE_CITY" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_PRODUCED_TO_CLANSTONE_HAMLET" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_PRODUCED_TO_CLAN_STRUCTURE" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_PRODUCED_TO_MONSTER" Category="combat" Highlight="kill"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_PRODUCED_TO_MOUNT" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_PRODUCED_TO_OTHER" Category="combat" Highlight="kill"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_PRODUCED_TO_PLAYER" Category="combat" Highlight="kill"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_PRODUCED_TO_PLAYER_HOUSE" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_PRODUCED_TO_SHIP" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_PRODUCED_TO_WARHULK" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_RECEIVED_FROM_MONSTER" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_RECEIVED_FROM_OTHER" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_RECEIVED_FROM_PLAYER" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_SELF_INFLICTED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DEATH_SELF_INFLICTED_PARTY" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DRAIN_PRODUCED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DRAIN_RECEIVED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_DRAIN_SELF_INFLICTED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_GANK_PRODUCED" Category="combat" Highlight="kill"/>
+    <Type Name="NOTIFICATION_EVENT_GANK_RECEIVED" Category="combat" Highlight="kill"/>
+    <Type Name="NOTIFICATION_EVENT_GANK_SELF_INFLICTED" Category="combat" Highlight="kill"/>
+    <Type Name="NOTIFICATION_EVENT_HEAL_PRODUCED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_HEAL_RECEIVED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_HEAL_SELF_INFLICTED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_MARKED_RECEIVED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_MARKED_SELF_INFLICTED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_MARKED_SENT" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_DEATH_ASSIST_PRODUCED_TO_PLAYER" Category="partykills"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_DEATH_PRODUCED_TO_CANNON" Category="partykills"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_DEATH_PRODUCED_TO_CLANSTONE_CITY" Category="partykills"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_DEATH_PRODUCED_TO_CLANSTONE_HAMLET" Category="partykills"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_DEATH_PRODUCED_TO_CLAN_STRUCTURE" Category="partykills"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_DEATH_PRODUCED_TO_MOUNT" Category="partykills"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_DEATH_PRODUCED_TO_PLAYER" Category="partykills"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_DEATH_PRODUCED_TO_SHIP" Category="partykills"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_DEATH_PRODUCED_TO_WARHULK" Category="partykills"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_DEATH_RECEIVED_FROM_MONSTER" Category="partykills"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_DEATH_RECEIVED_FROM_PLAYER" Category="partykills"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_DEATH_SELF_INFLICTED" Category="partykills"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_GANK_PRODUCED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_GANK_RECEIVED" Category="combat"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_REVIVE_PRODUCED" Category="combat" Highlight="kill"/>
+    <Type Name="NOTIFICATION_EVENT_PARTY_REVIVE_RECEIVED" Category="combat" Highlight="kill"/>
+    <Type Name="NOTIFICATION_EVENT_REVIVE_PRODUCED" Category="combat" Highlight="kill"/>
+    <Type Name="NOTIFICATION_EVENT_REVIVE_RECEIVED" Category="combat" Highlight="kill"/>
+    <Type Name="NOTIFICATION_EVENT_REVIVE_SELF_INFLICTED" Category="combat"/>
+    <Type Name="NOTIFICATION_FORTRESS_SYSTEM_CAN_NOT_CONQUER_BECAUSE_OF_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_FORTRESS_SYSTEM_CAPTURED_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_FORTRESS_SYSTEM_CAPTURED_FROM_CLAN_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_FORTRESS_SYSTEM_CAPTURED_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_FORTRESS_SYSTEM_LOST_TIMEOUT_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_FORTRESS_SYSTEM_LOST_TO_OTHER_CLAN_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_FORTRESS_SYSTEM_REWARD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_FORTRESS_SYSTEM_RE_CAPTURED_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_FORTRESS_SYSTEM_VULNERABLE_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_FOUND_ITEM" Category="inventory"/>
+    <Type Name="NOTIFICATION_FREE_CAPITAL_RECALL_REMAINING" Category="bindstone"/>
+    <!-- SLAYER AND PVE MASTERY.
+
+         Until 2026-09-20 every one of these sent as NOTIFICATION_GENERIC, which lands in
+         "system" - so a finished contract, a mastery level and a bank error were the same
+         thing to every filter, colour and highlight in the tray.
+
+         A contract is a TASK, so the contract lines go to "quest" with the rest of the
+         questing feed. The talisman it pays out is an ITEM arriving, which is the one thing
+         a player wants to see land in their bag, so it goes to "inventory" wearing the
+         "reward" style - deliberately the quietest, because a reward is the detail and the
+         completion is the event. Levels and mastery progress are "skill", and only the two
+         that happen rarely - a slayer level, a mastery level - are loud enough to be
+         milestones. -->
+    <!-- CATEGORY "system", which is where NOTIFICATION_GENERIC put these and where they were
+         VISIBLE. Moving them to quest/inventory/skill routed them to tabs that were not open,
+         and the result read as them disappearing entirely (Andreas 2026-09-20: "slayer
+         notificatiosn no longer show up anywhere ... you removed it from regular status
+         chat"). Visibility first: a message in the wrong tab is worse than a message in a
+         busy one.
+
+         The TYPES stay, and they are what was actually worth having - a highlight attaches to
+         a type, and these can now be filtered and coloured as a group, which GENERIC never
+         allowed. Re-categorising is a one-word edit per line here and needs no build, so it
+         can be done deliberately once the tabs are set up to receive them. -->
+    <Type Name="NOTIFICATION_SLAYER" Category="system"/>
+    <Type Name="NOTIFICATION_SLAYER_REWARD" Category="system" Highlight="reward"/>
+    <!-- Faction war score earned (kills, sieges, glyphs). No Highlight: it can fire on every
+         kill in a fight, and a highlight would fly each one out beside the tray icon. -->
+    <Type Name="NOTIFICATION_FACTION_WAR_SCORE" Category="system"/>
+    <!-- Faction war rank reached: rare, so it flies out like a slayer milestone. -->
+    <Type Name="NOTIFICATION_FACTION_WAR_RANK_REACHED" Category="system" Highlight="milestone"/>
+    <Type Name="NOTIFICATION_FACTION_WAR_RANK_TITLE_WRONG_ALLIANCE" Category="system"/>
+    <!-- Faction quartermaster (faction war 2c): purchases, refusals and refunds; skin refusals and XP boosts. -->
+    <Type Name="NOTIFICATION_FACTION_QM_REFUSED_ALLIANCE" Category="system"/>
+    <Type Name="NOTIFICATION_FACTION_QM_NOT_ENOUGH_POINTS" Category="system"/>
+    <Type Name="NOTIFICATION_FACTION_QM_RANK_TOO_LOW" Category="system"/>
+    <Type Name="NOTIFICATION_FACTION_QM_BOUGHT" Category="system"/>
+    <Type Name="NOTIFICATION_FACTION_QM_REFUNDED" Category="system"/>
+    <Type Name="NOTIFICATION_FACTION_QM_SKIN_OWNED" Category="system"/>
+    <Type Name="NOTIFICATION_FACTION_QM_SKIN_UNAVAILABLE" Category="system"/>
+    <Type Name="NOTIFICATION_XP_BOOST_ADDED" Category="system"/>
+    <Type Name="NOTIFICATION_XP_BOOST_ACTIVE" Category="system"/>
+    <Type Name="NOTIFICATION_XP_BOOST_ENDED" Category="system"/>
+    <Type Name="NOTIFICATION_XP_BOOST_CAP_REACHED" Category="system"/>
+    <Type Name="NOTIFICATION_SLAYER_MILESTONE" Category="system" Highlight="milestone"/>
+    <Type Name="NOTIFICATION_MASTERY" Category="system"/>
+    <!-- NO Highlight: a highlight makes the message fly out beside the tray icon and the
+         icon pulse, and this one fires on EVERY credited kill. That is the one line in
+         the set that must arrive quietly - it goes into the tray like the kill message
+         beside it and waits to be read. -->
+    <Type Name="NOTIFICATION_MASTERY_PROGRESS" Category="system"/>
+    <Type Name="NOTIFICATION_MASTERY_MILESTONE" Category="system" Highlight="milestone"/>
+    <Type Name="NOTIFICATION_GENERIC" Category="system"/>
+    <Type Name="NOTIFICATION_GENERIC_ERROR" Category="system"/>
+    <Type Name="NOTIFICATION_GENERIC_ON_SCREEN_LARGE" Category="system"/>
+    <Type Name="NOTIFICATION_GENERIC_ON_SCREEN_MEDIUM" Category="system"/>
+    <Type Name="NOTIFICATION_GENERIC_ON_SCREEN_SMALL" Category="system"/>
+    <Type Name="NOTIFICATION_GENERIC_QUEST_MESSAGE_ERROR" Category="quest"/>
+    <Type Name="NOTIFICATION_GLYPH_TAXES_CLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_GLYPH_UPDATED" Category="clan"/>
+    <Type Name="NOTIFICATION_GLYPH_UPDATED_USAGE_COST" Category="clan"/>
+    <Type Name="NOTIFICATION_GM_BROADCAST_CENTER" Category="system"/>
+    <Type Name="NOTIFICATION_GM_CLAN_FOUND_BUT_PLAYER_NOT_MEMBER" Category="system"/>
+    <Type Name="NOTIFICATION_GM_CLAN_NEW_RANK_SET" Category="system"/>
+    <Type Name="NOTIFICATION_GM_CLAN_PLAYER_ACCESS_LEVEL" Category="system"/>
+    <Type Name="NOTIFICATION_GM_CLAN_SUPREME_GENERAL" Category="system"/>
+    <Type Name="NOTIFICATION_GM_GENERAL_ERROR_IN_INPUT_OF_THIS_MESSAGE" Category="system"/>
+    <Type Name="NOTIFICATION_GM_GENERAL_UNKNOWN_RESULT" Category="system"/>
+    <Type Name="NOTIFICATION_GM_PERSONAL" Category="system"/>
+    <Type Name="NOTIFICATION_GM_PERSONAL_POPUP" Category="system"/>
+    <Type Name="NOTIFICATION_GM_RECIPE_LOCKED" Category="system"/>
+    <Type Name="NOTIFICATION_GM_RECIPE_NOT_FOUND" Category="system"/>
+    <Type Name="NOTIFICATION_GM_RECIPE_UNLOCKED" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_ALREADY_A_TENANT" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_ALREADY_INVITING_OTHER_PLAYER" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_ALREDY_CLAIMED" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_BEING_ATTACKED" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_CLAIM_SUCCESSFUL" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_COULD_NOT_GET_REQUIRED_BUILDABLE" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_COULD_NOT_TRANSFER" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_CURRENTLY_UPGRADING" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_DOOR_DESTROYED" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_DOOR_NOT_AVAILABLE" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_FULL" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_GOT_BANK_ACCESS" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_HOT_A_HOUSE" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_LOST_BANK_ACCESS" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_LOST_DUE_TO_NO_TAX_PAYMENT" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_LOST_DUE_TO_TRANSFER" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_NOT_CORRECT_OWNER" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_NOT_ENOUGH_GOLD_IN_BACKPACK" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_NOT_OWNED" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_NOT_PLAYER_OWNED" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_NO_DEED_IN_BACKPACK" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_NO_TAX_TO_PAY" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_PLAYER_ALREADY_HAS_A_HOUSE" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_PLAYER_ALREADY_OWN" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_PLAYER_DOES_NOT_OWN" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_PLAYER_IS_A_TRIAL" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_PLAYER_NOT_ACCEPT_REPLACEMENT" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_PLAYER_NOT_OWNER" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_PLAYER_TOO_FAR_AWAY_FOR_UPGRADE" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_PRE_REQS_NOT_SATISFIED" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_SAME_UPGRADE_EXISTS" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_SUCCESSFULLY_BECAME_A_TENANT" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_SUCCESSFULLY_TRANSFERRED" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_SUCCESSFUL_PLAYER_TRANSFER" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TAXES_CAN_ONLY_BE_PAID_BY_TENANT_OR_OWNER" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TAXES_PAID_OK" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TAX_PAID_BY_PLAYER" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TAX_REMINDER" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_INVITE_HOUSE_FULL" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_INVITE_NO_LONGER_OWN_HOUSE" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_INVITE_OTHER_PLAYER_ACCEPTED" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_INVITE_OTHER_PLAYER_ALREADY_BOUND" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_INVITE_OTHER_PLAYER_DECLINED" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_INVITE_OTHER_PLAYER_NOT_LOGGED_IN" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_KICKED" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_LOST_DUE_TO_KICKED_BY_PLAYER" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_LOST_DUE_TO_NO_TAX_PAYMENT" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_LOST_DUE_TO_TRANSFER" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_LOST_DUE_TO_UPGRADE_REMOVED" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_MAX_TENANTS_CHANGED" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_NEW_PLAYER_LIVING" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_PLAYER_NO_LONGER_LIVING" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_TENANT_SUCCESSFULLY_LEFT" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_UNKNOWN_ERROR" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_UPGRADE_ALREADY_IN_PROCESS" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_UPGRADE_NOT_AVAILABLE" Category="system"/>
+    <Type Name="NOTIFICATION_HOUSE_UPGRADE_SUCCESSFULLY_INSTALLED" Category="system"/>
+    <Type Name="NOTIFICATION_INVALID_QUEST_NAME" Category="quest"/>
+    <Type Name="NOTIFICATION_INVENTORY_ACCESS_DENIED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_BROKEN_ITEM_REMOVED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_CONTAINER_ITEM_NOT_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_CURRENCY_ITEM_COULD_NOT_BE_LOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_CYCLIC_TREE_NOT_ALLOWED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_ACTIVATION_NOT_ALLOWED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_ADDED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_ADDED_CHANGE_QUANTITY" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_ATTACHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_COULD_NOT_BE_LOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_DESTROYED_ON_DEATH" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_DETACHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_DURABILITY_CONSUMED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_NEVER_MOVED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_NON_LOOTABLE" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_NOT_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_QUANTITY_CHANGED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_REMOVED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_SHEATHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_SUBTRACTED_CHANGE_QUANTITY" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_TO_BE_MERGED_COULD_NOT_BE_LOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_TO_MERGE_COULD_NOT_BE_LOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_TO_REMOVE_COULD_NOT_BE_LOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_TO_SELL_COULD_NOT_BE_LOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_TO_SPLIT_COULD_NOT_BE_LOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_TO_TRANSFER_COULD_NOT_BE_LOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_ITEM_UNSHEATHED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_MAX_DEPTH_EXCEEDED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_MAX_NUMBER_OF_EQUAL_ITEMS_EXCEEDED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_MAX_NUMBER_OF_ITEMS_EXCEEDED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_MISSING_WEAPON_SKILL" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_NOT_ENOUGH_GOLD" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_NO_OPERATION_ALLOWED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_NO_STORAGE_SESSION_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_OLD_STARTING_WEAPON_NOT_AVAILABLE" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_OPERATION_ATTACH_ARMOR_BLOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_OPERATION_DELETE_BLOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_OPERATION_DETACH_ARMOR_BLOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_OPERATION_DROP_BLOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_OPERATION_DROP_LIMIT_EXCEDED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_OPERATION_DROP_NOT_ALLOWED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_OPERATION_FAILED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_OPERATION_GENERAL_BLOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_OPERATION_PAPERDOLL_BLOCKED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_OWNER_NOT_FOUND" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_STARTING_WEAPON_SLOT_COUNT_CHANGE_NOT_ALLOWED" Category="inventory"/>
+    <Type Name="NOTIFICATION_INVENTORY_TRANSFER_CHECKS_NOT_COMPLETED" Category="inventory"/>
+    <Type Name="NOTIFICATION_LOTTERY_GLOBAL" Category="system"/>
+    <Type Name="NOTIFICATION_LOTTERY_LARGE" Category="system"/>
+    <Type Name="NOTIFICATION_LOTTERY_MEDIUM" Category="system"/>
+    <Type Name="NOTIFICATION_LOTTERY_SMALL" Category="system"/>
+    <Type Name="NOTIFICATION_MARKET" Category="market"/>
+    <Type Name="NOTIFICATION_MARKET_CANCELLED_BUY_ORDER" Category="market"/>
+    <Type Name="NOTIFICATION_MARKET_CANCELLED_SELL_ORDER" Category="market"/>
+    <Type Name="NOTIFICATION_MARKET_CANCEL_ORDER_FAILED" Category="market"/>
+    <Type Name="NOTIFICATION_MARKET_CANCEL_ORDER_NO_ITEMS" Category="market"/>
+    <Type Name="NOTIFICATION_MARKET_ITEM_BOUGHT" Category="market"/>
+    <Type Name="NOTIFICATION_MARKET_ITEM_SOLD" Category="market"/>
+    <Type Name="NOTIFICATION_MARKET_PRICE_ADJUST_FAIL" Category="market"/>
+    <Type Name="NOTIFICATION_MARKET_PRICE_ADJUST_SUCCESS" Category="market"/>
+    <Type Name="NOTIFICATION_MARKET_REFRESH" Category="market"/>
+    <Type Name="NOTIFICATION_MARKET_RETURNED_BUY_ORDER" Category="market"/>
+    <Type Name="NOTIFICATION_MARKET_RETURNED_SELL_ORDER" Category="market"/>
+    <Type Name="NOTIFICATION_MARKET_UNCLAIMED_ITEMS" Category="market"/>
+    <Type Name="NOTIFICATION_MARKET_WRONG_REGION" Category="market"/>
+    <Type Name="NOTIFICATION_MODIFIER_ADDED" Category="combat"/>
+    <Type Name="NOTIFICATION_MODIFIER_REMOVED" Category="combat"/>
+    <Type Name="NOTIFICATION_MONSTER_ANNOUNCEMENT_DEMONLORD_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_MONSTER_ANNOUNCEMENT_DEVIl_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_MONSTER_ANNOUNCEMENT_FIREDRAGON_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_MONSTER_ANNOUNCEMENT_HEALTH_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_MONSTER_ANNOUNCEMENT_ICEDRAGON_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_DISABLED_SYSTEM" Category="alignment"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_ENABLED" Category="alignment"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_LOST" Category="alignment"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_NO_LONGER_OUT_OF_AREA" Category="alignment"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_ON_SOURCE_PREVENTS_DAMAGE_ON_OBJECT_SOURCE" Category="combat"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_ON_SOURCE_PREVENTS_DAMAGE_ON_PLAYER_SOURCE" Category="combat"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_ON_SOURCE_PREVENTS_DAMAGE_TARGET" Category="combat"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_ON_TARGET_PREVENTS_DAMAGE_SOURCE" Category="combat"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_ON_TARGET_PREVENTS_DAMAGE_TARGET" Category="combat"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_OUT_OF_AREA_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_PREVENTS_ATTACHING_AND_MOUNTING" Category="alignment"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_PREVENTS_DAMAGE_ON_PLAYER_SOURCE" Category="combat"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_PREVENTS_DAMAGE_ON_PLAYER_TARGET" Category="combat"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_PREVENTS_GANKING" Category="combat"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_PREVENTS_SPAWNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_PREVENTS_TELEPORTING" Category="alignment"/>
+    <Type Name="NOTIFICATION_NEWBIE_PROTECTION_STOPPED_EFFECT" Category="alignment"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_MUTED" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_CHANNEL_REMINDER" Category="newplayers"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_ALIGNMENT_DISABLED" Category="alignment"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_ALIGNMENT_ENABLED" Category="alignment"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_MUTED_GM" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_MUTED_GM_REASON" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_HELPER_ALREADY_MEMBER" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_HELPER_CONVERTED" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_HELPER_JOINED" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_HELPER_JOINED_GM" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_HELPER_LEFT" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_HELPER_LEFT_GM" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_HELPER_NOT_MEMBER" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_HELPER_PENDING" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_LEFT_REJOIN" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_MUTED_BY_GM" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_MUTED_BY_GM_REASON" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_UNMUTED" Category="social"/>
+    <Type Name="NOTIFICATION_NEWPLAYER_UNMUTED_GM" Category="social"/>
+    <Type Name="NOTIFICATION_NICK_NOT_FOUND" Category="social"/>
+    <Type Name="NOTIFICATION_NOT_ENOUGH_GOLD_TO_TELEPORT_TO_VILLAGE" Category="bindstone"/>
+    <Type Name="NOTIFICATION_NO_CLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_NO_PARTY" Category="social"/>
+    <Type Name="NOTIFICATION_NPC_CITY_CLIENT_ENTERED" Category="bindstone" Highlight="notice"/>
+    <Type Name="NOTIFICATION_NPC_CITY_CLIENT_LEFT" Category="bindstone" Highlight="notice"/>
+    <Type Name="NOTIFICATION_OBELISK_ALTAR_CHALLENGER_CHALLENGE_COUNTDOWN_FINISHED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_OBELISK_ALTAR_CHALLENGER_CHALLENGE_FAILED_ACTIVITY_WINDOW" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_OBELISK_ALTAR_CHALLENGER_CHALLENGE_FAILED_ALREADY_COUNTING_DOWN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_OBELISK_ALTAR_CHALLENGER_CHALLENGE_FAILED_ALREADY_VULNERABLE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_OBELISK_ALTAR_CHALLENGER_CHALLENGE_FAILED_GENERIC" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_OBELISK_ALTAR_CHALLENGER_CHALLENGE_FAILED_NO_OBELISK" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_OBELISK_ALTAR_CHALLENGER_CHALLENGE_ISSUED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_OBELISK_ALTAR_CLAN_REWARD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_OBELISK_ALTAR_USE_NOT_VULNERABLE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_OBELISK_ALTAR_USE_NO_OBELISK" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_OBELISK_ALTAR_USE_OBELISK_STOLEN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_BLUE_ENTERING_LAW_LESS_AREA_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_BLUE_EXITING_LAW_LESS_AREA_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_BOAT_FISHING_SUCCESSFULL_COMMON" Category="inventory"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_BOAT_FISHING_SUCCESSFULL_DANGER" Category="inventory"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_BOAT_FISHING_SUCCESSFULL_OUTER" Category="inventory"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_BOAT_FISH_BARREL_FULL" Category="inventory"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_BOAT_INVALID_FISHING_TILE" Category="inventory"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_BOAT_RESOURCE_WATER_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_CLAN_CITY_CLIENT_PLAYER_ENTERED" Category="bindstone"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_CLAN_CITY_CLIENT_PLAYER_LEFT" Category="bindstone"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_RED_ENTERING_LAW_LESS_AREA_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_RED_EXITING_LAW_LESS_AREA_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_ROGUE_ENTERING_LAW_LESS_AREA_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_ROGUE_EXITING_LAW_LESS_AREA_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_SUB_QUEST_STARTS" Category="quest"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_TEMPLE_ATTRIBUTE_LOW" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_TEMPLE_NOT_ENOUGH_GOLD" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_TEMPLE_NO_NEED_TO_PRAY" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_TEMPLE_STAND_STILL" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_TEMPLE_SUCCESSFULL" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_TEMPLE_UNARMED" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_TEMPLE_UNSUCCESSFULL" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_TEMPLE_WAIT" Category="alignment"/>
+    <Type Name="NOTIFICATION_ONLY_ON_SCREEN_WELCOME_MESSAGE" Category="quest"/>
+    <Type Name="NOTIFICATION_OUR_CLAN_VILLAGE_CONTROL_POINT_OWNERSHIP_EXPIRED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_OUR_CLAN_VILLAGE_CONTROL_POINT_SHIELDED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_OUR_CLAN_VILLAGE_CONTROL_POINT_SHIELD_LOST" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_OWNED_VENDOR_DISCONNECT_PLAYER_ISBUSY" Category="market"/>
+    <Type Name="NOTIFICATION_OWNED_VENDOR_GOODBYE_OWNER" Category="market"/>
+    <Type Name="NOTIFICATION_OWNED_VENDOR_GOODBYE_PLAYER_NOPURCHASE" Category="market"/>
+    <Type Name="NOTIFICATION_OWNED_VENDOR_GOODBYE_PLAYER_PURCHASE" Category="market"/>
+    <Type Name="NOTIFICATION_OWNED_VENDOR_GREET_OWNER" Category="market"/>
+    <Type Name="NOTIFICATION_OWNED_VENDOR_GREET_PLAYER_HAVEITEMS" Category="market"/>
+    <Type Name="NOTIFICATION_OWNED_VENDOR_GREET_PLAYER_ISBUSY" Category="market"/>
+    <Type Name="NOTIFICATION_OWNED_VENDOR_GREET_PLAYER_NOITEMS" Category="market"/>
+    <Type Name="NOTIFICATION_OWNED_VENDOR_PLAYER_PURCHASE" Category="market"/>
+    <Type Name="NOTIFICATION_OWNED_VENDOR_SPAM_GOODS" Category="market"/>
+    <Type Name="NOTIFICATION_PARTY_ACCEPTED_INVITATION" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_ADDED_IN_INGORE_LIST" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_ALREADY_A_MEMBER" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_CREATED" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_CREATION_IN_PROCCESS" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_DECLINED_INVITATION" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_LINK_ENEMY_FACTION" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_LINK_LAWFUL_LAWLESS" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_DID_NOT_RESPOND" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_INVITATION" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_INVITED_YOURSELF" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_IN_INGORE_LIST" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_IS_NOT_CREATED_YET" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_MEMBER_LEFT" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_MERGE_INVITATION" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_MESSAGE" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_NOT_A_MEMBER_IN_A_PARTY" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_NOT_FOUNDER" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_PLAYER_BECOMING_A_MEMBER" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_PLAYER_CAN_NOT_BE_A_PARTY_MEMBER" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_PLAYER_NOT_FOUND" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_PLAYER_NOT_LOGGED_IN" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_TARGET_PLAYER_ALREADY_IN_A_PARTY" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_WAS_REMOVED" Category="social"/>
+    <Type Name="NOTIFICATION_PARTY_YOU_ARE_BECOMING_A_MEMBER" Category="social"/>
+    <Type Name="NOTIFICATION_PEACEFUL_PLAYER_CAN_NOT_USE_CANNONS" Category="alignment"/>
+    <Type Name="NOTIFICATION_PEACEFUL_PLAYER_CAN_NOT_USE_WARHULKS" Category="alignment"/>
+    <Type Name="NOTIFICATION_PICK_UP_ITEM" Category="inventory"/>
+    <Type Name="NOTIFICATION_PLAYER_ADDED_GAME_TIME" Category="system"/>
+    <Type Name="NOTIFICATION_PLAYER_ADDED_YOU_IN_IGNORED_LIST" Category="social"/>
+    <Type Name="NOTIFICATION_PLAYER_ALREAD_GETTING_A_QUEST" Category="quest"/>
+    <Type Name="NOTIFICATION_PLAYER_CLAN_CAPTURE_GLYPH" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_ACTIVE_DEFENSE_CHALLENGE_IN_PROGRESS" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_ATTACKERS_CANNOT_REJOIN_CHALLENGES_AFTER_BEING_REMOVED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CANNOT_ACTIVATE_EXTENSION_SHARD_FOR_CHALLENGE_SO_FAR_PROGRESSED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CANNOT_ACTIVATE_EXTENSION_SHARD_FOR_CITY_NOT_IN_CONQUEST" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CANNOT_ACTIVATE_EXTENSION_SHARD_FOR_CITY_NOT_OWNED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CANNOT_ACTIVATE_MORE_EXTENSION_SHARDS_YET" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CANNOT_ACTIVATE_MORE_PROTECTION_SHARDS_YET" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CANNOT_ACTIVATE_PROTECTION_SHARD_FOR_CITY_IN_CONQUEST" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CANNOT_ACTIVATE_PROTECTION_SHARD_FOR_CITY_IN_GRACE_PERIOD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CANNOT_ACTIVATE_PROTECTION_SHARD_FOR_CITY_NOT_OWNED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CANNOT_ACTIVATE_PROTECTION_SHARD_WHILE_INITIATION_IN_PROGRESS" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CANNOT_JOIN_CHALLENGES_WITHOUT_CITIES" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CHALLENGE_ALREADY_BEING_INITIATED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CHALLENGE_ALREADY_RUNNING" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CITY_IS_ALREADY_IN_ACTIVE_CHALLENGE_BY_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CITY_IS_IMMUNE_TO_CHALLENGES_DUE_TO_GRACE_PERIOD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CLAN_ALREADY_DEFENDING_MAXIMUM_NUMBER_OF_CITIES" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CLAN_ALREADY_OWNS_THIS_CITY" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CLAN_IS_ATTACKING_IN_ANOTHER_CHALLENGE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CLAN_NOT_AT_WAR" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CLAN_SIZE_INSUFFICIENT_TO_START_A_CHALLENGE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CLIENT_DECLINED_CONFIRMATION_REQUEST" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CONFIRMATION_REQUEST_TIMED_OUT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_CONQUEST_INITIATION_REQUEST_QUEUED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_GENERIC_ERROR" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_GLYPH_IS_ALREADY_IN_ACTIVE_CHALLENGE_BY_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_MAX_ACTIVE_ATTACKER_CHALLENGES_REACHED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_MAX_ACTIVE_DEFENDER_CHALLENGES_REACHED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_MAX_ATTACKERS_PER_CITY_REACHED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_MEMBER_RANK_NOT_SUFFICIENT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_MEMBER_RANK_NOT_SUFFICIENT_EXTENSION_SHARD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_MEMBER_RANK_NOT_SUFFICIENT_PROTECTION_SHARD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_NEUTRAL_CITY_MUST_WAIT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_NOT_ENOUGH_GOLD_IN_CLANVAULT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_NO_CITIES_AND_NOT_ENOUGH_GOLD_IN_CLANVAULT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_OTHER_CLAN_HAS_RECENTLY_BEEN_IN_A_CHALLENGE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_OTHER_CLAN_IN_CHALLENGE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_PLAYER_CANNOT_USE_PROTECTION_SHARDS_ON_FACTION_CITIES" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_PLAYER_NOT_CLAN_MEMBER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_PLAYER_NOT_CLAN_MEMBER_EXTENSION_SHARD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_PLAYER_NOT_CLAN_MEMBER_PROTECTION_SHARD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_ANOTHER_CLAN_MEMBER_IS_IN_THE_PROCESS_OF_PLACING_ONE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_CANT_PLACE_CONQUEST_BEING_SET_UP" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_INSIDE_ANOTHER_HOLDING" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_IN_THE_PROCESS_OF_CHECKING" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_MAX_NUMBER_OF_SIEGE_STONES_REACHED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_MUST_STAND_STILL_TO_PLACE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_NOT_IN_A_CONQUEST" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_NOT_IN_CORRECT_CONQUEST_STAGE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_NOT_MEMBER_OF_A_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_NOT_SUFFICIENT_RANK" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_NO_SUITABLE_PLACEMENT_FOUND" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_PLAYER_IN_NEWBIE_PROTECTION_ZONE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_TOO_CLOSE_TO_CHALLENGED_CITY_LIMITS" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_TOO_CLOSE_TO_OTHER_SIEGE_STONE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_TOO_FAR_AWAY_FROM_CHALLENGED_CITY_LIMITS" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SIEGE_STONE_WRONG_SIEGE_STONE_TYPE_FOR_THIS_CHALLENGE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_SUCCESS" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_TOO_FAR_FROM_CITY_TO_ACTIVATE_EXTENSION_SHARD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_TOO_FAR_FROM_CITY_TO_ACTIVATE_PROTECTION_SHARD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_TOO_LATE_TO_JOIN_ACTIVE_CHALLENGE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_CONQUEST_TOO_SOON_TO_START_ANOTHER_CHALLENGE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_GLYPH_CONQUEST_CLAN_ALREADY_OWNS_THIS_CITY" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_GLYPH_CONQUEST_PLAYER_NOT_CLAN_MEMBER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_GLYPH_CONQUEST_SUCCESS" Category="clan"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_SHIELDED" Category="market"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_CAN_NOT_BUY_EXTRA_SLOTS" Category="inventory"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_CAN_NOT_DAMAGE_CLAN_ASSETS" Category="combat"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_CAN_NOT_LEARN_THIS_SKILL" Category="skill"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_CAN_NOT_OWN_HOUSE" Category="system"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_CAN_NOT_REPAIR_CLAN_STRUCTURES" Category="clan"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_CAN_NOT_USE_BOATS" Category="system"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_CAN_NOT_USE_CANNONS" Category="system"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_CAN_NOT_USE_SKILL" Category="skill"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_CAN_NOT_USE_WARHULKS" Category="system"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_CITY_CONQUEST_NOT_PERMITTED" Category="clan"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_CONTROL_POINT_CONQUEST_NOT_PERMITTED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_FORTRESS_CONQUEST_NOT_PERMITTED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_SKILL_EXTENSION_NOT_PERMITTED" Category="skill"/>
+    <Type Name="NOTIFICATION_PLAYER_IS_TRIAL_ACCOUNT_WARNING" Category="system"/>
+    <Type Name="NOTIFICATION_PLAYER_KOSLIST_REMOVED_BECAUSE_OF_CLAN_JOIN" Category="clan"/>
+    <Type Name="NOTIFICATION_PLAYER_MUTED_NON_SILENT" Category="social"/>
+    <Type Name="NOTIFICATION_PLAYER_MUTED_SILENT" Category="social"/>
+    <Type Name="NOTIFICATION_PLAYER_MUTE_EXPIRED" Category="social"/>
+    <Type Name="NOTIFICATION_PLAYER_NAME_HISTORY_VEILED" Category="system"/>
+    <Type Name="NOTIFICATION_PLAYER_PERSONAL_KOSLIST_ADDED" Category="clan"/>
+    <Type Name="NOTIFICATION_PLAYER_PERSONAL_KOSLIST_REMOVED" Category="clan"/>
+    <Type Name="NOTIFICATION_PLAYER_PERSONAL_PLAYERBINDLIST_ADDED" Category="bindstone"/>
+    <Type Name="NOTIFICATION_PLAYER_PERSONAL_PLAYERBINDLIST_REMOVED" Category="bindstone"/>
+    <Type Name="NOTIFICATION_PLAYER_PERSONAL_PLAYERBINDSTONE_KICKED" Category="bindstone"/>
+    <Type Name="NOTIFICATION_PLAYER_PLAYERBINDLIST_REMOVED_BECAUSE_OF_CLAN_JOIN" Category="clan"/>
+    <Type Name="NOTIFICATION_PLAYER_REMOVED_YOU_FROM_IGNORED_LIST" Category="social"/>
+    <Type Name="NOTIFICATION_PLAYER_SESSION_WRONG_POSTURE_MODE" Category="system"/>
+    <Type Name="NOTIFICATION_PLAYER_USE_EASTER_EGGS" Category="system"/>
+    <Type Name="NOTIFICATION_PLAYER_USE_FLAGS_AREA_PLAYER_FOUND_FLAG" Category="system"/>
+    <Type Name="NOTIFICATION_PLAYER_USE_FLAGS_PERSONAL_PLAYER_FOUND_FLAG" Category="system"/>
+    <Type Name="NOTIFICATION_PLAYER_USE_MYSTERIOUS_ESSENCE" Category="system"/>
+    <Type Name="NOTIFICATION_PLAYER_VENDOR_NOT_TERRAIN" Category="market"/>
+    <Type Name="NOTIFICATION_PLAYER_VENDOR_TOO_CLOSE" Category="market"/>
+    <Type Name="NOTIFICATION_PLAY_MONSTER_NOT_ALLOWED_DUE_A_PARTY" Category="social"/>
+    <Type Name="NOTIFICATION_PRAYING_ERROR_NO_NEED_TO_PRAY" Category="alignment"/>
+    <Type Name="NOTIFICATION_PVP_FLAG_ERROR_CHURCH_REQUIRED" Category="alignment"/>
+    <Type Name="NOTIFICATION_PVP_FLAG_ERROR_IN_CLAN" Category="alignment"/>
+    <Type Name="NOTIFICATION_PVP_FLAG_ERROR_IN_COMBAT" Category="alignment"/>
+    <Type Name="NOTIFICATION_PVP_FLAG_ERROR_NO_NEED_TO_PRAY" Category="alignment"/>
+    <Type Name="NOTIFICATION_PVP_FLAG_ERROR_SAME_VALUE" Category="alignment"/>
+    <Type Name="NOTIFICATION_QUEST_TRIGGER_PROMPT" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_COMPLEX_QUESTS_UNLOCKED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_COMPLEX_QUEST_ENDS" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_COMPLEX_QUEST_STARTS" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_GENERIC_COMPLEX_QUEST_COMPLETED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_HIGHSCORE_ANOTHER_QUEST_TARGET_KILLED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_HIGHSCORE_NO_REWARD" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_HIGHSCORE_QUEST_ENDED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_HIGHSCORE_QUEST_TARGET_KILLED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_MAX_ACTIVE_QUESTS_NUMBER_REACHED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_MEDITATION_REWARD" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_PUT_OBJECTS_IN_BACKPACK" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_ACHIEVEMENT_ACTIVATED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_ACHIEVEMENT_DISABLED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_ACHIEVEMENT_EARNED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_CANCELED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_EMPTY" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_FINISHED_TEXT" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_HAS_TO_START_FROM_THE_BEGINNING" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_INFO" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_NO_VALID" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_OBJECT_CREATED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_OBJECT_GATHERED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_OBJECT_LOST" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_TARGET_KILLED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_QUEST_USED_SKILL_ON_TARGETS" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_REWARD" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_REWARD_BONUS" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_SOURCE_PLAYER_ALREADY_GETTING_A_QUEST" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_SOURCE_PLAYER_ALREADY_HAVE_A_HIGHSCORE_QUEST_ACTIVE" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_SOURCE_PLAYER_DOES_NOT_MEET_REQUIREMENTS" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_SOURCE_PLAYER_HAS_ALREADY_TIME_LIMIT_QUEST" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_SOURCE_PLAYER_HAS_ALREADY_TRAINING_QUEST" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_SOURCE_PLAYER_HAS_NOT_SOLVED_ENOUGH_FACTION_QUESTS" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_SOURCE_PLAYER_HAS_NOT_SOLVED_ENOUGH_QUESTS" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_SOURCE_PLAYER_HAS_SOLVED_TRAINING_QUEST_FROM_OTHER_TILE" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_SOURCE_PLAYER_QUEST_ALREADY_ACTIVE" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_SOURCE_PLAYER_QUEST_TIME_WINDOW_STILL_ACTIVE" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_SUB_QUEST_ENDS" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_SURVIVAL_QUEST_FAILED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_TIME_LIMIT_QUEST_FAILED" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_WELCOME_MESSAGE" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_WELCOME_MESSAGE_REPEATING" Category="quest"/>
+    <Type Name="NOTIFICATION_QUEST_TAB_WELCOME_MESSAGE_SECOND" Category="quest"/>
+    <Type Name="NOTIFICATION_RACE_ALLIANCE_CITY_CONQUERED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_RACE_ALLIANCE_CITY_LOST" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_RACE_ALLIANCE_CITY_MODIFY_ADD_ADDON_INSUFFICIENT_ALIGNMENT" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_RACE_ALLIANCE_CITY_MODIFY_NOT_RACE_ALLIANCE_MEMBER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_RACE_ALLIANCE_CITY_NEW_OWNER_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_RACE_ALLIANCE_PLAYER_JOINED" Category="clan"/>
+    <Type Name="NOTIFICATION_RACE_ALLIANCE_PLAYER_LEFT" Category="clan"/>
+    <Type Name="NOTIFICATION_RED_ENTERING_LAW_LESS_AREA_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_RED_EXITING_LAW_LESS_AREA_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_REQUEST_MAX_SIMULTANEOUS_TRADING_SESSION" Category="market"/>
+    <Type Name="NOTIFICATION_REQUEST_TRADING_PLAYER_DEAD" Category="market"/>
+    <Type Name="NOTIFICATION_RESEARCH_ITEM_COMPLETED" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESEARCH_ITEM_NOT_AVAILABLE" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESEARCH_ITEM_NOT_CRAFTED" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESEARCH_BAG_NOT_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESEARCH_ITEM_NO_SKILL" Category="inventory"/>
+    <Type Name="NOTIFICATION_RECIPE_LEARNED" Category="inventory" Highlight="milestone"/>
+    <Type Name="NOTIFICATION_RECIPE_ALREADY_KNOWN" Category="inventory"/>
+    <Type Name="NOTIFICATION_RECIPE_SKILL_MISSING" Category="inventory"/>
+    <Type Name="NOTIFICATION_RECIPE_CEILING_RAISED" Category="inventory"/>
+    <Type Name="NOTIFICATION_SKILL_RESEARCH_ONLY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESEARCH_AT_CEILING" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESEARCH_INSTANT_GAIN" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESEARCH_QUEUED" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_AREA_PVPFLAG_FORCED_CHANGE_GRACE_PERIOD" Category="alignment"/>
+    <Type Name="NOTIFICATION_RESOURCE_HARVESTING_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_HERBS_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_LOGGING_TREE_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_METAL_ROCK_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_MINE_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_MINE_FARM_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_MINE_METAL_01_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_MINE_METAL_02_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_MINE_METAL_03_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_MINE_STONE_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_MINE_TIMBER_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_ROCK_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_WATER_EMPTY" Category="inventory"/>
+    <Type Name="NOTIFICATION_RESOURCE_WATER_NO_CATCH" Category="inventory"/>
+    <Type Name="NOTIFICATION_ROGUE_ENTERING_LAW_LESS_AREA_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_ROGUE_EXITING_LAW_LESS_AREA_INTO_OWNED_CITY_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_ROGUE_EXITING_LAW_LESS_AREA_WARNING" Category="alignment"/>
+    <Type Name="NOTIFICATION_ROLL_RESULT_CLAN" Category="clan"/>
+    <Type Name="NOTIFICATION_ROLL_RESULT_PARTY" Category="social"/>
+    <Type Name="NOTIFICATION_ROLL_RESULT_PERSONAL" Category="social"/>
+    <Type Name="NOTIFICATION_SHIP_REPAIR_LIMIT_REACHED" Category="system"/>
+    <!-- #321 (2026-10-04): the glyph contester's leash notices ride this type (SFChaosStoneServer
+         #sendLeashNotice): the rule when the challenge opens, then "you left - come back within
+         60 s", the 30 s / 10 s reminders, "you are back" and "your challenge failed". A warning
+         to return is no use arriving quietly in the tray mid-fight, so this draws over the world.
+         Nothing else sends this type. -->
+    <Type Name="NOTIFICATION_SINGLE_PARAM_ONSCREEN_LARGE" Category="system" Onscreen="true"/>
+    <Type Name="NOTIFICATION_SINGLE_PARAM_ONSCREEN_MEDIUM" Category="system"/>
+    <Type Name="NOTIFICATION_SINGLE_PARAM_ONSCREEN_SMALL" Category="system"/>
+    <Type Name="NOTIFICATION_SINGLE_PARAM_SYSTEM" Category="system"/>
+    <Type Name="NOTIFICATION_SKILL_ADDED" Category="skill" Highlight="milestone"/>
+    <Type Name="NOTIFICATION_SKILL_CANNOT_USE_RUNE_BOOK_WITHOUT_CHARGES" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_CANT_BIND_IN_DUNGEONS" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_CANT_TELEPORT_TO_PLAYER_CITIES" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_FAILURE" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_MANUAL_SKILL_ALREADY_MAXED" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_MANUAL_SKILL_INCREASED" Category="skill" Highlight="notice"/>
+    <Type Name="NOTIFICATION_SKILL_MANUAL_SKILL_TOO_HIGH" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_MANUAL_SKILL_UNKNOWN" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_MEDITATION_PROGRESS" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_MISSING" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_NOT_STARTED" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_POINT_UP" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_POWERGROUP_MAX" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_POWERGROUP_UP" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_CRAFTING_TIER_UP" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_READ_NOT_STARTED" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_STOPPED" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_SUCCESS" Category="skill"/>
+    <Type Name="NOTIFICATION_SKILL_TOO_CLOSE_TO_PLAYER_CITY" Category="skill"/>
+    <Type Name="NOTIFICATION_SKINNING_ALREADY_PERFORMED" Category="inventory"/>
+    <Type Name="NOTIFICATION_SLOT_MACHINE_IN_USE" Category="system"/>
+    <Type Name="NOTIFICATION_SLOT_MACHINE_JACKPOT" Category="system"/>
+    <Type Name="NOTIFICATION_SLOT_MACHINE_JACKPOT_GLOBAL" Category="system"/>
+    <Type Name="NOTIFICATION_SLOT_MACHINE_NORMAL_WIN" Category="system"/>
+    <Type Name="NOTIFICATION_SLOT_MACHINE_NOT_ENOUGH_RESOURCES_IN_BACKPACK" Category="system"/>
+    <Type Name="NOTIFICATION_SOCIAL_FRIEND_OFFLINE" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_FRIEND_ONLINE" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_FRIEND_REQUEST_ALREADY_FRIENDS" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_FRIEND_REQUEST_ALREADY_PENDING" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_FRIEND_REQUEST_ALREADY_PENDING_FROM_TARGET" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_FRIEND_REQUEST_IN_IGNORE_LIST" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_FRIEND_REQUEST_PLAYER_NOT_FOUND" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_FRIEND_REQUEST_SUCCESS" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_FRIEND_REQUEST_TARGET_IN_IGNORE_LIST" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_OTHER_FRIENDSHIP_ADDED" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_OTHER_FRIENDSHIP_REMOVED" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_OTHER_FRIEND_PENDING_REQUESTS" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_OTHER_FRIEND_REQUEST_MADE" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_OTHER_FRIEND_REQUEST_REJECTED" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_OTHER_IGNORED_PLAYER_ADDED" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_OTHER_IGNORED_PLAYER_REMOVED" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_OTHER_REQUEST_FROM_PLAYER_DELETED" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_SOURCE_FRIENDSHIP_ADDED" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_SOURCE_FRIENDSHIP_REMOVED" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_SOURCE_FRIEND_PENDING_REQUESTS" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_SOURCE_FRIEND_REQUEST_MADE" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_SOURCE_FRIEND_REQUEST_REJECTED" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_SOURCE_IGNORED_PLAYER_ADDED" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_SOURCE_IGNORED_PLAYER_REMOVED" Category="social"/>
+    <Type Name="NOTIFICATION_SOCIAL_SOURCE_REQUEST_TO_PLAYER_DELETED" Category="social"/>
+    <Type Name="NOTIFICATION_SPECIAL_EFFECT_ADD_FAIL" Category="skill"/>
+    <Type Name="NOTIFICATION_SPECIAL_EFFECT_ADD_SUCCESS" Category="skill"/>
+    <Type Name="NOTIFICATION_SPECIAL_EFFECT_ALREADY_OWNS" Category="skill"/>
+    <Type Name="NOTIFICATION_SPRAIN_EFFECT_PREVENTS_JUMPING" Category="system"/>
+    <Type Name="NOTIFICATION_STRONGBOX_ACCESS_DENIED" Category="inventory"/>
+    <Type Name="NOTIFICATION_STRONGBOX_HEALTH_CHANGED" Category="inventory"/>
+    <Type Name="NOTIFICATION_STRONGBOX_TIMED_OUT" Category="inventory"/>
+    <Type Name="NOTIFICATION_STRONGBOX_TIMEOUT_WARNING" Category="inventory"/>
+    <Type Name="NOTIFICATION_SUCCESSFUL_ENCHANT" Category="inventory"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_ACCEPTED_QUEST_OFFER" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_ALREADY_HAVE_A_HIGHSCORE_QUEST_ACTIVE" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_ALREADY_HAVE_A_TIME_LIMIT_QUEST_ACTIVE" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_DID_NOT_ACCEPT_QUEST_OFFER" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_DID_NOT_RESPOND_TO_OFFER" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_DOES_NOT_MEET_REQS" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_HAS_ALREADY_A_TRAINING_QUEST" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_HAS_ALREADY_SOLVED_A_TRAINING_QUEST_FROM_OTHER_TILE" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_HAS_MAX_ACTIVE_QUESTS" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_HAS_NOT_SOLVED_ENOUGH_FACTION_QUESTS" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_HAS_NOT_SOLVED_ENOUGH_QUESTS" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_IS_NOT_A_MEMBER_IN_THIS_PARTY" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_IS_NOT_LOGGED_IN" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_QUEST_IS_ALREADY_ACTIVE" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_PLAYER_QUEST_IS_ALREADY_SOLVED" Category="quest"/>
+    <Type Name="NOTIFICATION_TARGET_QUEST_TIME_WINDOW_AVAILABILITY_ACTIVE" Category="quest"/>
+    <Type Name="NOTIFICATION_TASK_TAB_MEDITATION_REWARD" Category="quest"/>
+    <Type Name="NOTIFICATION_TASK_TAB_REWARD" Category="quest" Highlight="reward"/>
+    <Type Name="NOTIFICATION_TASK_TAB_STAGE_COMPLETED" Category="quest" Highlight="notice"/>
+    <Type Name="NOTIFICATION_TASK_TAB_TASK_COMPLETED" Category="quest" Highlight="milestone"/>
+    <Type Name="NOTIFICATION_TASK_TAB_TASK_RARE_REWARD" Category="quest"/>
+    <Type Name="NOTIFICATION_TASK_TAB_TASK_RESET" Category="quest"/>
+    <Type Name="NOTIFICATION_TASK_TAB_TASK_UNLOCKED" Category="quest"/>
+    <Type Name="NOTIFICATION_TELEPORTER_ALREADY_HAVE_AN_ENTRANCE" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_ALREADY_HAVE_AN_EXIT" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_COULD_NOT_FIND_SUITABLE_PLACEMENT" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_COULD_NOT_REMOVE_TELEPORTER_ITEM_FROM_BACKPACK" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_DESTROYED_ENTRANCE" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_DESTROYED_EXIT" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_ENTRANCE_ATTACKED" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_ENTRANCE_TIMEOUT" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_EXIT_ATTACKED" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_EXIT_TOO_CLOSE" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_GENERAL_TIMEOUT" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_NEED_ENTRANCE_BEFORE_EXIT" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_NOT_A_TELEPORTER_ENTRANCE" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_PLACEMENT_GENERAL" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_PLAYER_CLAN_ACCESS" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_PLAYER_CLAN_DESTROYED_ENTRANCE" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_PLAYER_CLAN_DESTROYED_EXIT" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_PLAYER_NONCLAN_ACCESS" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_PLAYER_NONCLAN_DESTROYED_ENTRANCE" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_PLAYER_NONCLAN_DESTROYED_EXIT" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_REMOVED_MAXIMUM_TELEPORTS_REACHED" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_TELEPORTER_DEAD" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_TELEPORTER_NO_ACCESS" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORTER_TELEPORTER_WAITING" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TELEPORT_RUNE_MARKED_TOO_CLOSE_TO_PLAYER_CITY" Category="bindstone"/>
+    <Type Name="NOTIFICATION_TEMPLE_ATTRIBUTE_LOW" Category="alignment"/>
+    <Type Name="NOTIFICATION_TEMPLE_INVALID_REQUEST" Category="alignment"/>
+    <Type Name="NOTIFICATION_TEMPLE_NOT_ENOUGH_GOLD" Category="alignment"/>
+    <Type Name="NOTIFICATION_TEMPLE_NO_NEED_TO_PRAY" Category="alignment"/>
+    <Type Name="NOTIFICATION_TEMPLE_PENDING_REQUEST" Category="alignment"/>
+    <Type Name="NOTIFICATION_TEMPLE_STAND_STILL" Category="alignment"/>
+    <Type Name="NOTIFICATION_TEMPLE_SUCCESSFULL" Category="alignment"/>
+    <Type Name="NOTIFICATION_TEMPLE_SYSTEM_DISABLED" Category="alignment"/>
+    <Type Name="NOTIFICATION_TEMPLE_UNARMED" Category="alignment"/>
+    <Type Name="NOTIFICATION_TEMPLE_UNSUCCESSFULL" Category="alignment"/>
+    <Type Name="NOTIFICATION_TEMPLE_WAIT" Category="alignment"/>
+    <Type Name="NOTIFICATION_TITLE_ADDED" Category="skill"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_ALREADY_HAVE_A_START_FLAG_PLACED" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_ALREADY_HAVE_END_FLAG" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_CANT_PLACE_END_FLAG_BEFORE_START_FLAG" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_CANT_PLACE_END_FLAG_WITHOUT_MIDDLE_FLAGS" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_CANT_PLACE_IN_DUNGEON" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_CANT_PLACE_MIDDLE_FLAG_AFTER_END_FLAG" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_CAN_NOT_ACTIVATE_AT_THIS_POINT" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_CAN_NOT_ACTIVATE_NOT_OWNER" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_COULD_NOT_FIND_SUITABLE_PLACEMENT" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_MAXIMUM_NUMBER_OF_FLAGS_REACHED" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_NEED_START_FLAG_BEFORE_MIDDLE_FLAG" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_PERSONAL_PLAYER_PASSED_END_GATE" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_PERSONAL_PLAYER_PASSED_FIRST_GATE" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_PERSONAL_PLAYER_PASSED_MIDDLE_GATE" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_PERSONAL_PRESS_USE_TO_START_RACE" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_PERSONAL_RACE_OVER" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_PERSONAL_RACE_STARTED" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_PERSONAL_RACE_STARTING_SOON" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_PERSONAL_REMOVING_TIME_OUT" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_PERSONAL_RESULT_LIST" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_PERSONAL_WINNER_PASSED_END_GATE" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_PLAYER_PASSED_END_GATE" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_PLAYER_PASSED_FIRST_GATE" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_PLAYER_PASSED_MIDDLE_GATE" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_RACE_OVER" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_RACE_STARTED" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_RACE_STARTING_SOON" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_REMOVING_TIME_OUT" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_RESULT_LIST" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_TOO_CLOSE_TO_OTHER_FLAGS" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_TOO_MANY_STARTING_FLAGS_IN_AREA" Category="system"/>
+    <Type Name="NOTIFICATION_TRACK_FLAG_WINNER_PASSED_END_GATE" Category="system"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_ACCEPTED" Category="eventupdates" Onscreen="true"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_DELIVERY_NOT_ACCEPTED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_DELIVERY_SUCCESSFUL_WITH_ADDITIONAL_REWARD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_DELIVERY_SUCCESSFUL_WITH_REWARD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_DELIVERY_SUCCESSFUL_WITH_REWARD_AND_BONUS" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_DELIVERY_TOO_LATE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_DELIVERY_TOO_SOON" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_EMPTY" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_MAX_DELIVERY_REACHED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_NOT_ENOUGH_RESOURCE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_PROCEED_TO_END" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_SKIPPED_MIDDLE" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_SYSTEM_CLOSED_EMPTY_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_SYSTEM_CLOSED_TIMER_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_SYSTEM_NOT_OPEN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_SYSTEM_OPENED_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_WRONG_ENDSTATION" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADE_ROUTE_YOU_DONT_HAVE_ANYTHING_TO_DELIVER" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_TRADING_DISTANCE_TOO_FAR" Category="market"/>
+    <Type Name="NOTIFICATION_TRADING_REQUEST_ADD_IN_IGNORE_LIST" Category="market"/>
+    <Type Name="NOTIFICATION_TRADING_REQUEST_IN_IGNORE_LIST" Category="market"/>
+    <Type Name="NOTIFICATION_TRADING_REQUEST_REJECTED" Category="market"/>
+    <Type Name="NOTIFICATION_TRADING_REQUEST_TIMED_OUT" Category="market"/>
+    <Type Name="NOTIFICATION_TREASURE_MAP_DIGGING_FAILED" Category="inventory"/>
+    <Type Name="NOTIFICATION_TREASURE_MAP_NOTHING_HERE" Category="inventory"/>
+    <Type Name="NOTIFICATION_TREASURE_MAP_RANDOM_ITEMS" Category="inventory"/>
+    <Type Name="NOTIFICATION_TREASURE_MAP_SOMETHING_HERE" Category="inventory"/>
+    <Type Name="NOTIFICATION_TREASURE_MAP_SUCCESS" Category="inventory"/>
+    <Type Name="NOTIFICATION_TRIAL_ACCOUNT_CANNOT_CREATE_PARTY" Category="social"/>
+    <Type Name="NOTIFICATION_TRIAL_ACCOUNT_MEDITATION_POINTS_CAPPED" Category="skill"/>
+    <Type Name="NOTIFICATION_VENDOR_FOUND_PENDING_TRANSACTION" Category="market"/>
+    <Type Name="NOTIFICATION_VENDOR_ITEMS_NOT_BOUGHT" Category="market"/>
+    <Type Name="NOTIFICATION_VENDOR_ITEMS_NOT_SOLD" Category="market"/>
+    <Type Name="NOTIFICATION_VENDOR_ITEMS_WERE_BOUGHT" Category="market"/>
+    <Type Name="NOTIFICATION_VENDOR_ITEMS_WERE_SOLD" Category="market"/>
+    <Type Name="NOTIFICATION_VENDOR_REPAIR_COMPLETED" Category="market"/>
+    <Type Name="NOTIFICATION_VENDOR_REPAIR_NOT_ENOUGH_GOLD" Category="market"/>
+    <Type Name="NOTIFICATION_VENDOR_REPAIR_NOTHING_TO_REPAIR" Category="market"/>
+    <Type Name="NOTIFICATION_VENDOR_SKILL_EXTENSION_NOT_BOUGHT" Category="skill"/>
+    <Type Name="NOTIFICATION_VENDOR_SKILL_EXTENSION_NOT_FOUND" Category="skill"/>
+    <Type Name="NOTIFICATION_VENDOR_SKILL_EXTENSION_WAS_BOUGHT" Category="skill"/>
+    <Type Name="NOTIFICATION_VENDOR_SKILL_EXTENSION_WAS_REMOVED" Category="skill"/>
+    <Type Name="NOTIFICATION_VENDOR_SKILL_NOT_LEARNED" Category="skill"/>
+    <Type Name="NOTIFICATION_VENDOR_SKILL_VISUAL_FEATURES_CHANGED" Category="skill"/>
+    <Type Name="NOTIFICATION_VENDOR_SKILL_VISUAL_FEATURES_NOT_CHANGED" Category="skill"/>
+    <Type Name="NOTIFICATION_VENDOR_SKILL_WAS_LEARNED" Category="skill" Highlight="milestone"/>
+    <Type Name="NOTIFICATION_VENDOR_TOO_FAST" Category="market"/>
+    <Type Name="NOTIFICATION_VILLAGE_BILLBOARD_SICKNESS_CANNOT_TELEPORT_NOW" Category="bindstone"/>
+    <Type Name="NOTIFICATION_VILLAGE_CAPTURE_PARTY" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_VILLAGE_CAPTURE_PARTY_LAWFUL_CAPPED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_VILLAGE_CAPTURE_PARTY_REWARD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_VILLAGE_CAPTURE_PARTY_TRIAL_CAPPED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_VILLAGE_CONTROL_POINT_CAPTURED_BY_PARTY_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_VILLAGE_CONTROL_POINT_CAPTURED_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_VILLAGE_CONTROL_POINT_CAPTURED_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_VILLAGE_CONTROL_POINT_HEALTH_THRESHOLD" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_VILLAGE_CONTROL_POINT_HEALTH_THRESHOLD_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_VILLAGE_CONTROL_POINT_LOST_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_VILLAGE_CONTROL_POINT_RE_CAPTURED_CLAN" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_VILLAGE_GENERIC" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_VILLAGE_GENERIC_GLOBAL" Category="worldevents"/>
+    <Type Name="NOTIFICATION_VILLAGE_NO_LONGER_OPEN_FOR_TELEPORT" Category="bindstone"/>
+    <Type Name="NOTIFICATION_VILLAGE_OTHER_PLAYER_REWARDS_CREATED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_VILLAGE_REWARDS_CREATED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_WAIT_PERSIST_SAVE_LOAD" Category="system"/>
+    <Type Name="NOTIFICATION_WALLET_ADD" Category="market"/>
+    <Type Name="NOTIFICATION_WELCOME_TO_DARKFALL" Category="system"/>
+    <Type Name="NOTIFICATION_WELCOME_TO_NEWPLAYER_CHANNEL" Category="social"/>
+    <Type Name="NOTIFICATION_WORLD_EVENT_ANNOUNCEMENT" Category="worldevents"/>
+    <Type Name="NOTIFICATION_YOUR_PARTY_DOES_NOT_HAVE_ANY_MEMBERS" Category="social"/>
+    <Type Name="NOTIFICATION_YOUR_VILLAGE_CONTROL_POINT_CAPTURED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_YOUR_VILLAGE_CONTROL_POINT_LOST" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_YOUR_VILLAGE_CONTROL_POINT_OWNERSHIP_EXPIRED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_YOUR_VILLAGE_CONTROL_POINT_RE_CAPTURED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_YOUR_VILLAGE_CONTROL_POINT_SHIELDED" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_YOUR_VILLAGE_CONTROL_POINT_SHIELD_LOST" Category="eventupdates"/>
+    <Type Name="NOTIFICATION_YOU_ARE_IN_PLAYER_IGNORED_LIST" Category="social"/>
+    <Type Name="NOTIFICATION_YOU_ARE_NOT_A_MEMBER_IN_A_PARTY" Category="social"/>
+    <Type Name="NOTIFICATION_YOU_CANNOT_REPAIR_THIS_FACTION_STRUCTURE" Category="alignment"/>
+    <Type Name="NOTIFICATION_YOU_CAN_NOT_OFFER_QUEST_TO_SELF" Category="quest"/>
+    <Type Name="NOTIFICATION_YOU_DO_NOT_HAVE_ACTIVE_QUESTS" Category="quest"/>
+    <Type Name="NOTIFICATION_YOU_HAVE_ALREADY_A_PENDING_OFFER" Category="quest"/>
+  </Types>
+</SFChatMessageCategories>

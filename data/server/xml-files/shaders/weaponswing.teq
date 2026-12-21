@@ -1,0 +1,149 @@
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "environment.frag"
+#include "stdio.frag"
+#include "atmosphere.frag"
+#include "texture.frag"
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float4 Diff : COLOR0;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  	: POSITION;
+    float4 Diff 	: COLOR0;
+    float4 Light	: COLOR1;
+    float2 Tex  	: TEXCOORD0;
+    float3 Reflect	: TEXCOORD1;
+    float Fog 		: FOG;
+};
+
+const float LerpFrequency : REInfoLerpPositionDirectionFrequency = 1.0f/20.0f;
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+   VS_OUTPUT Out = (VS_OUTPUT)0;
+   
+
+    float3 ObjectSize = getBBScale();
+
+
+    float4x4 WorldView = mul(WORLD_MATRIX, VIEW_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+
+    float MPly = 1.0f - Input.Diff.x;
+    float3 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+    float3 NormLerpPos = normalize(LERP_POS_DIRECTION);
+    float Len = length(LERP_POS_DIRECTION);
+
+	float LenMul = 1.0f;
+	if (Len > (ObjectSize.z*0.5f))
+	{
+		LenMul = ObjectSize.x*0.5f/Len;
+	}
+    
+
+    float3 Norm = mul(Input.Norm,(float3x3)WORLD_MATRIX);
+    float3 N = normalize(mul(Norm, (float3x3)VIEW_MATRIX)); // normal (view space)
+
+ 	float Move = abs(dot(NormLerpPos,Norm));
+
+    float3 DirOffset = 4*MPly*LERP_POS_DIRECTION*LenMul;
+    WorldPos -= DirOffset;
+
+
+    float3 P = mul(float4(WorldPos,1.0f), (float4x3)VIEW_MATRIX);  // position (view space)
+
+	float3 v = normalize(P - EYE_POS);    
+	float3 Reflect = normalize(reflect(v,Norm));
+	
+	float TempDot = dot(Reflect,L);
+	TempDot = pow(TempDot,8)*0.6f;
+
+	
+    Out.Pos  = mul(float4(WorldPos, 1), VIEW_PROJECTION_MATRIX);             // position (projected)
+    
+    Out.Diff = max(0, dot(Norm, L)) * PLANET_LIGHTCOLOR_COMMON + ATMOSPHERE_AMBIENT;
+    
+    Out.Diff = saturate(Out.Diff);
+    Out.Diff.w = TempDot;
+    
+   
+    float3 LDir = CalculateSpeneBumpLightQuat(Norm,L);
+    Out.Light.xyz = LDir;
+    Out.Light.w = 1.0f;
+    
+    Out.Reflect = Reflect;
+ 
+    Out.Tex  = Input.Tex;
+    Out.Fog = CalculateFog(Out.Pos.z);   
+    
+    return Out;
+}
+
+
+
+
+
+
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+	float4 Out = (float4)0;
+	Out = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	float4 Env = (float4)0;
+	Env = texCUBE(Environment_Sampler, Input.Reflect);
+	float dotter = CalculateSpeneBumpPixel(Out.xyz,Input.Light.xyz);	
+	
+	Out += Out*dotter;
+	return Out*Env*Input.Diff;
+	
+
+}
+
+
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+    	
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaTestEnable = false;
+        AlphaBlendEnable = false;
+
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+	
+		FogEnable = TRUE;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_1_1 VS();
+        PixelShader  = compile ps_1_1 PS();
+       
+
+    }
+}

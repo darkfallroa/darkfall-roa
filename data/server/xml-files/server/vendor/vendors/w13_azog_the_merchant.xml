@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Ork Normal Male"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Azog the Merchant"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Shopkeeper 03"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_merchant_basic.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList/>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="w13_azogs_stolen_merchandise.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="w13_azogs_cooking_lesson.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="w13_caravan_report_for_vilethug.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="7"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

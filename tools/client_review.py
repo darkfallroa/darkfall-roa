@@ -7,7 +7,7 @@ jdk, client = map(Path, sys.argv[1:])
 ui = client / "ui-overrides"
 out = Path("local/client-review")
 out.mkdir(parents=True, exist_ok=True)
-sources = sorted(Path("src/client/client-review").glob("*.java"))
+sources = sorted(Path("src/client/patched/client-review").glob("*.java"))
 groups = {}
 for source in sources:
     version = (ui / (source.stem + ".class")).read_bytes()[7]

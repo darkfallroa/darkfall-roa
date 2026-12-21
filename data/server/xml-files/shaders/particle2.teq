@@ -1,0 +1,129 @@
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "time.frag"
+//#include "physics.frag"
+
+//texture tex0 : REPTexture0;// = NULL;
+
+//matrix World 		: REPWorldMatrix;
+
+
+//Input params for VS
+float4 InPosition 	: Param0;// = {0, 0 ,0.4, 1}; //Position
+float4 InDirection 	: Param1;//Direction
+matrix Ident = { 1.0f,0.0f,0.0f,0.0f,
+		 0.0f,1.0f,0.0f,0.0f,
+		 0.0f,0.0f,1.0f,0.0f,
+		 0.0f,0.0f,0.0f,1.0f
+		 };
+		 
+float  Size  = 512.0f;
+
+
+
+
+
+struct PARTICLE_VS_INPUT
+{
+   float3 Color		: POSITION;
+   float4 Physics 	: COLOR0;
+   float4 Times		: COLOR1;
+   float4 Tex		: TEXCOORD0;
+};
+
+
+struct PARTICLE_VS_OUTPUT
+{
+   float4 Pos 	: POSITION;
+   float2 Tex	: TEXCOORD0;
+   float4 Diff	: COLOR0;
+   float  PSize	: PSIZE;
+   float  Fog	: FOG;
+};
+
+
+PARTICLE_VS_OUTPUT Particle_VS(PARTICLE_VS_INPUT Input)
+{
+    PARTICLE_VS_OUTPUT Out = (PARTICLE_VS_OUTPUT)0;
+    
+
+
+    // compute time delta dt: current time - creation time
+    // ensure dt >= 0 
+    float TimeDelta = -FRAME_TIME;
+    TimeDelta = max(TimeDelta,0);
+    float4 Temp1;
+    Temp1.x = TimeDelta * Times.w;
+    
+    
+
+
+
+    Out.Pos.x = dot(InPosition, VIEW_PROJECTION_MATRIX._m00_m10_m20_m30);
+    Out.Pos.y = dot(InPosition, VIEW_PROJECTION_MATRIX._m01_m11_m21_m31);
+    Out.Pos.z = dot(InPosition, VIEW_PROJECTION_MATRIX._m02_m12_m22_m32);
+    Out.Pos.w = dot(InPosition, VIEW_PROJECTION_MATRIX._m03_m13_m23_m33);
+
+    Out.Diff = 1.0f;
+    Out.Fog = 1.0f;    
+    Out.PSize = (1.0f/Out.Pos.w)*10000;
+    if (Out.PSize < 1.0f)
+    	Out.PSize = 1.0f;
+
+    return Out;
+}
+
+
+float4 Particle_PS(PARTICLE_VS_OUTPUT Input) : COLOR
+{
+
+	float4 Tex1 = tex2D(DEFAULT_SAMPLER,Input.Tex);
+	//return From*0.5f;
+	return Tex1*Input.Diff;
+}
+
+
+
+//-0
+// Technique 2 - One pass Default and best technique
+//
+
+technique T0
+{
+    pass P0
+    {
+    
+//    	Texture[0] = <tex0>;
+    	
+	TexCoordIndex[0] = 0;
+	TexCoordIndex[1] = 1;
+//	TexCoordIndex[2] = 2;
+
+        Lighting       = false;
+        SpecularEnable = false;
+        Shademode      = Gouraud;
+        FillMode       = Solid;
+
+	
+        AlphaTestEnable = false;
+        AlphaBlendEnable = FALSE;
+        ZEnable = FALSE;
+	ZWriteEnable = FALSE;
+	
+	Lighting = FALSE;
+	FogEnable = FALSE;
+        CullMode = CCW;
+        PointScaleEnable = FALSE;
+        PointSize_Min = 100.25;
+        PointSize_Max = 256.0f;
+        PointSpriteEnable = TRUE;
+	
+        VertexShader = compile vs_1_1 Particle_VS();
+        PixelShader  = compile ps_1_1 Particle_PS();
+        //PixelShader = NULL;
+        
+
+    }
+}

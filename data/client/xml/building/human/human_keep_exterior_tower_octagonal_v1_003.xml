@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Generic Prop" />
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+<PhysicsInformation>
+<PhysicsObjectType Value="Static" />
+<WaterTransition>
+<Submerged Value="-1.315213871" />
+<Surface Value="1.315213871" />
+<Touching Value="3.945641613" />
+<Floating Value="0.0" />
+</WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0" />
+</MassCenter>
+<VersionInformation Major="1" Minor="0" />
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT" />
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<MultiSet>
+<SFBool Value="FALSE" />
+</MultiSet>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<SFString Value="human_keep_exterior_tower_octagonal_v1_003.sfm" />
+<SFBool Value="FALSE" />
+</Normal>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="FALSE" />
+<SFString Value="ShaderDefault.xml" />
+</GlobalShader>
+<SubsetShaders>
+<Shader0>
+<SFString Value="tex_building_module_human_keep001_25_roa_1pnmms_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader0>
+<Shader1>
+<SFString Value="tex_building_module_human_keep002_25_roa_1pnm_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader1>
+<Shader2>
+<SFString Value="tex_building_module_human_keep003_25_roa_1pnm_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader2>
+</SubsetShaders>
+</Normal>
+<TexturesFromModel>
+<SFBool Value="FALSE" />
+</TexturesFromModel>
+<NumberOfSubsets>
+<SFInteger Value="3" />
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="tex_building_module_human_keep001_25.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="tex_building_module_human_keep001_25_normal.dds" />
+</Texture1>
+<Texture2>
+<SFString Value="tex_building_module_human_keep001_25_mads.dds" />
+</Texture2>
+</Subset0>
+<Subset1>
+<Texture0>
+<SFString Value="tex_building_module_human_keep002_25.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="tex_building_module_human_keep002_25_normal.dds" />
+</Texture1>
+</Subset1>
+<Subset2>
+<Texture0>
+<SFString Value="tex_building_module_human_keep003_25.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="tex_building_module_human_keep003_25_normal.dds" />
+</Texture1>
+</Subset2>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-3.069087505" Y="0" Z="-3.069087505" />
+</Min>
+<Max>
+<SFVector3 X="3.069087505" Y="5.999999046" Z="2.999999523" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-5.437616579e-008" Y="3.376122952" Z="-1.620275497" />
+</Center>
+<Radius>
+<SFFloat Value="6.493373871" />
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-7.450580597e-009" Y="3.465776205" Z="-1.777743816" />
+</Center>
+<Radius>
+<SFFloat Value="6.652607918" />
+</Radius>
+</BoundingSphere>
+</Subset0>
+<Subset1>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-1.271565822e-007" Y="4.294250488" Z="-1.690627098" />
+</Center>
+<Radius>
+<SFFloat Value="5.753051281" />
+</Radius>
+</BoundingSphere>
+</Subset1>
+<Subset2>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-1.192092896e-007" Y="1.712036729" Z="-1.010848999" />
+</Center>
+<Radius>
+<SFFloat Value="5.185837269" />
+</Radius>
+</BoundingSphere>
+</Subset2>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-3.0690875053" Y=".0000000000" Z="-3.0690875053" />
+</Min>
+<Max>
+<SFVector3 X="3.0690875053" Y="5.9999990463" Z="2.9999995232" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-8.514192814e-006" Y="3.416993856" Z="-1.692399502" />
+</Center>
+<Radius>
+<SFFloat Value="6.576069355" />
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME" />
+<FileName Value="human_keep_exterior_tower_octagonal_v1_003.sfm.static.SFAABBTREECOLLISIONSCHEME.sfc" />
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+</SFObject>

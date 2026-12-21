@@ -1,0 +1,180 @@
+<SFSkill>
+    <VersionInformation Incremental="0" Major="0" Minor="3" />
+    <SFSkillClassName>
+        <SFString Value="SFCraftingSkill" />
+    </SFSkillClassName>
+    <SFSkillName>
+        <SFString Value="s_Smelting" />
+    </SFSkillName>
+    <SFAdvancementRate>
+        <SFFloat Value="0.0" />
+    </SFAdvancementRate>
+    <SFBlockingName>
+        <SFString Value="Block_Nothing" />
+    </SFBlockingName>
+    <SFDurationSkillModifier>
+        <SFFloat Value="0.0" />
+    </SFDurationSkillModifier>
+    <SFDurationTimerBase>
+        <SFFloat Value="15.0" />
+    </SFDurationTimerBase>
+    <SFFunctionName>
+        <SFString Value="f_Craft Object" />
+    </SFFunctionName>
+    <SFImportance>
+        <SFFloat Value="0.0" />
+    </SFImportance>
+    <SFReportName>
+        <SFString Value="Report_Nothing" />
+    </SFReportName>
+    <SFSkillCheckAttributeModifier>
+        <SFFloat Value="0.0" />
+    </SFSkillCheckAttributeModifier>
+    <SFSkillCheckBase>
+        <SFFloat Value="0.0" />
+    </SFSkillCheckBase>
+    <SFSkillCheckModifier>
+        <SFFloat Value="0.0" />
+    </SFSkillCheckModifier>
+    <SFSpecialEffectDuration>
+        <SFFloat Value="0.0" />
+    </SFSpecialEffectDuration>
+    <SFAnimationInfo>
+        <SFAnimationInfoName>
+            <SFString Value="AnimationInfo_Simple" />
+        </SFAnimationInfoName>
+        <SFStopAnimationOnSkillPartExit>
+            <SFBool Value="FALSE" />
+        </SFStopAnimationOnSkillPartExit>
+        <SFSkillPartName>
+            <SFString Value="SkillPart_Performing" />
+        </SFSkillPartName>
+        <SFTargetObjectName>
+            <SFString Value="TargetObject_WorldObject" />
+        </SFTargetObjectName>
+        <SFAnimationStateName>
+            <SFString Value="make_crap" />
+        </SFAnimationStateName>
+    </SFAnimationInfo>
+    <SFSkillController>
+        <SFSkillControllerName>
+            <SFString Value="SkillController_Simple" />
+        </SFSkillControllerName>
+        <SFStartControllerOperationName>
+            <SFString Value="Controller_Operation_Start_Skill" />
+        </SFStartControllerOperationName>
+        <SFStopControllerOperationName>
+            <SFString Value="Controller_Operation_Ignore" />
+        </SFStopControllerOperationName>
+    </SFSkillController>
+    <SFSkillTimer>
+        <SFSkillTimerName>
+            <SFString Value="SkillTimer" />
+        </SFSkillTimerName>
+        <SFGeneralSkillFunction>
+            <SFBool Value="TRUE" />
+        </SFGeneralSkillFunction>
+        <SFTimerName>
+            <SFString Value="Repeating Timer" />
+        </SFTimerName>
+        <SFRepeatCount>
+            <SFInteger Value="0" />
+        </SFRepeatCount>
+        <SFSkillPartName>
+            <SFString Value="SkillPart_Performing" />
+        </SFSkillPartName>
+        <SFTimerLengthSkillFunctionName>
+            <SFString Value="sf_Crafting Timer" />
+        </SFTimerLengthSkillFunctionName>
+    </SFSkillTimer>
+    <SFXPHeir>
+        <SFXPHeirName>
+            <SFString Value="XPHeirAttribute" />
+        </SFXPHeirName>
+        <SFInheritancePortion>
+            <SFFloat Value="1.5" />
+        </SFInheritancePortion>
+        <SFAttributeName>
+            <SFString Value="Wisdom" />
+        </SFAttributeName>
+        <SFAdvancementRateAttributeName>
+            <SFString Value="Wisdom AdvancementRate" />
+        </SFAdvancementRateAttributeName>
+    </SFXPHeir>
+    <SFXPHeir>
+        <SFXPHeirName>
+            <SFString Value="XPHeirAttribute" />
+        </SFXPHeirName>
+        <SFInheritancePortion>
+            <SFFloat Value="0.5" />
+        </SFInheritancePortion>
+        <SFAttributeName>
+            <SFString Value="Strength" />
+        </SFAttributeName>
+        <SFAdvancementRateAttributeName>
+            <SFString Value="Strength AdvancementRate" />
+        </SFAdvancementRateAttributeName>
+    </SFXPHeir>
+    <SFConstraint>
+        <SFConstraintName>
+            <SFString Value="Crafting_Distance_To_Position_Constraint" />
+        </SFConstraintName>
+        <SFCheckName>
+            <SFString Value="Check_Initial_And_Performing" />
+        </SFCheckName>
+        <SFMinDistance>
+            <SFFloat Value="0.0" />
+        </SFMinDistance>
+        <SFMaxDistance>
+            <SFFloat Value="4.0" />
+        </SFMaxDistance>
+        <SFCheckInverse>
+            <SFBool Value="FALSE" />
+        </SFCheckInverse>
+    </SFConstraint>
+    <SFConstraint>
+        <SFConstraintName>
+            <SFString Value="Crafting_Ingredient_Constraint" />
+        </SFConstraintName>
+        <SFCheckInverse>
+            <SFBool Value="FALSE" />
+        </SFCheckInverse>
+        <SFCheckName>
+            <SFString Value="Check_Initial_And_Performing" />
+        </SFCheckName>
+    </SFConstraint>
+    <SFConstraint>
+        <SFConstraintName>
+            <SFString Value="Crafting_Skill_Level_Constraint" />
+        </SFConstraintName>
+        <SFCheckInverse>
+            <SFBool Value="FALSE" />
+        </SFCheckInverse>
+        <SFCheckName>
+            <SFString Value="Check_Initial" />
+        </SFCheckName>
+    </SFConstraint>
+    <SFConstraint>
+        <SFConstraintName>
+            <SFString Value="Resource_Quantity_Constraint" />
+        </SFConstraintName>
+        <SFCheckInverse>
+            <SFBool Value="FALSE" />
+        </SFCheckInverse>
+        <SFQuantity>
+            <SFFloat Value="1.0" />
+        </SFQuantity>
+        <SFCheckName>
+            <SFString Value="Check_Initial_And_Performing" />
+        </SFCheckName>
+        <SFCreateSkillConsume>
+            <SFBool Value="FALSE" />
+        </SFCreateSkillConsume>
+        <SFItemStateName>
+            <SFString Value="Item_Attached" />
+        </SFItemStateName>
+        <SFResourceName>
+            <SFString Value="r_Tongs" />
+        </SFResourceName>
+    </SFConstraint>
+</SFSkill>

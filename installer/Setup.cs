@@ -84,7 +84,7 @@ static class Setup {
    using(var output=new AssemblyWriter(bundle,cfg.branding)){
     int i=0;
     foreach(var part in cfg.parts){
-     if(part.name!=$"DarkfallRoa-{Role}-RC16.part{++i:00}.bin"||part.size<=0||part.size>=2147483648L)throw new InvalidDataException();
+     if(part.name!=$"DarkfallRoa-{Role}-RC17.part{++i:00}.bin"||part.size<=0||part.size>=2147483648L)throw new InvalidDataException();
      var file=Path.Combine(dir,part.name);
      var tmp=file+".partial";
      if(!File.Exists(file)){

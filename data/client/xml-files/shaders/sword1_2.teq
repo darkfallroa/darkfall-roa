@@ -1,0 +1,120 @@
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "environment.frag"
+#include "stdio.frag"
+#include "atmosphere.frag"
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+
+#include "sampler.frag"
+#include "texture.frag"
+
+#include "instancing.frag"
+#include "shadowmap.frag"
+#include "ssao.frag"
+#include "lighting.frag"
+
+
+
+struct VS_OUTPUT
+{
+    float4  Pos     : POSITION;
+    float2  Tex0    : TEXCOORD0;
+    float3 ViewNormal 		: TEXCOORD1;
+    float3 ViewEyeVec 		: TEXCOORD2;
+	float3 ViewLight		: TEXCOORD3;
+    float   Fog	    : FOG;
+};
+
+
+VS_OUTPUT VS(STD_VS_INSTANCE_INPUT Input)
+{
+   VS_OUTPUT Out = (VS_OUTPUT)0;
+   
+
+    float4x4 WorldView = mul( WORLD_MATRIX, VIEW_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+
+    float3 Norm = mul(Input.Norm,(float3x3) WORLD_MATRIX);
+    float4 P = mul(Input.Pos, WorldView);  // position (view space)
+    float3 N = normalize(mul(Input.Norm, (float3x3)WorldView)); // normal (view space)
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3) WORLD_MATRIX));
+
+
+    Out.Pos  = mul(P, PROJECTION_MATRIX);             // position (projected)
+
+    
+    float3 PView = P.xyz;
+    float3 LView = normalize(mul(L, (float3x3)VIEW_MATRIX));
+    float3 NView = N;
+    
+	Out.ViewLight = LView;
+	Out.ViewNormal = NView;
+	Out.ViewEyeVec = normalize(PView);
+	
+    Out.Tex0  = Input.Tex;
+    Out.Fog = CalculateFog(Out.Pos.z);   
+    
+    return Out;
+}
+
+
+
+
+
+
+
+STD_PS_OUTPUT PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT Out = (STD_PS_OUTPUT)0;
+	float4 Color;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex0);
+	
+	Color = lightPixelSpecularDiffuseEnvironmentAlphaTestHDRL(Input.ViewNormal,Input.ViewEyeVec,Input.ViewLight,BaseTex,SWORD_SPECULAR_EXPONENT,SWORD_SPECULAR_CONTRIBUTION);
+	
+	Out.Color = Color;
+	
+	return Out;
+
+}
+
+
+
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+
+        AlphaTestEnable = true;
+        ALPHAREF = 0;
+        ALPHAFUNC = NOTEQUAL;
+
+        AlphaBlendEnable = false;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+    }
+}

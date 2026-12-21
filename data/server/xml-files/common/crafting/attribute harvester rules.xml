@@ -1,0 +1,568 @@
+<XML>
+    <VersionInformation Incremental="0" Major="0" Minor="1"/>
+
+<!-- ########################## -->
+<!-- #####    APPARELS    ##### -->
+<!-- ########################## -->
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_And_Protection_Attributes">
+        <SFResource Name="r_Accessories"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Durability" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Durability Max" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Armor"/>
+        <SFRuleForAttribute Name="Acid Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Bludgeoning Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Cold Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Durability" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Durability Max" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Encumbrance" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Fire Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Holy Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Impact Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Lightning Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Piercing Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Slashing Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Unholy Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_And_Protection_Attributes">
+        <SFResource Name="r_Armor Monsters"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Durability" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Durability Max" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Encumbrance" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+		<SFRuleForProtection SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_And_Protection_Attributes">
+        <SFResource Name="r_Clothing"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Durability" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Durability Max" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Shields"/>
+        <SFRuleForAttribute Name="Acid Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Arrow Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Bludgeoning Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Cold Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Durability" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Durability Max" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Encumbrance" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Fire Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Lightning Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Piercing Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Slashing Protection" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+<!-- ####################### -->
+<!-- #####    FAUNA    ##### -->
+<!-- ####################### -->
+
+	<SFFilterRuleSingle AttributeConfigName="All_Attributes">
+        <SFResource Name="r_Monsters"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health"       SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_And_Protection_Attributes">
+        <SFResource Name="r_Mounts"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Maker" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Object PositionalInfo" SaveAttributeValue="false"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleMulti AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Gankable Player"/>
+		<SFResource Name="r_NPC"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+    </SFFilterRuleMulti>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Player Races"/>
+        <SFRuleForAttribute Name="Alignment"             SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Alignment Suspicious"  SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Backpack"              SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Breath"                SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Clan GUID"             SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Dummy Effect Target"   SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Enable Parry"          SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Invulnerable"          SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Lung Capacity"         SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Newbie Protection"     SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Object PositionalInfo" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Player Access Level"   SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Player Effect Bits"    SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Reflect Spells"        SaveAttributeValue="false"/>
+
+		<!-- Primary attributes -->        
+        <SFRuleForAttribute Name="Dexterity"    SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Intelligence" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Quickness"    SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Strength"     SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Vitality"     SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Wisdom"       SaveAttributeValue="false"/>
+
+        <SFRuleForAttribute Name="Dexterity AdvancementRate"    SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Intelligence AdvancementRate" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Quickness AdvancementRate"    SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Strength AdvancementRate"     SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Vitality AdvancementRate"     SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Wisdom AdvancementRate"       SaveAttributeValue="false"/>
+
+		<!-- Vitalstats attributes -->
+		<SFRuleForAttribute Name="Health"  SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Mana"    SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Stamina" SaveAttributeValue="false"/>
+
+        <SFRuleForAttribute Name="Health Gain"  SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Mana Gain"    SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Stamina Gain" SaveAttributeValue="false"/>
+
+        <SFRuleForAttribute Name="Health Waste"  SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Mana Waste"    SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Stamina Waste" SaveAttributeValue="false"/>
+
+		<!-- Resistances -->
+		<SFRuleForAttribute Name="Constitution" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Defense"      SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Fortitude"    SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Reflex"       SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Willpower"    SaveAttributeValue="false"/>
+
+		<!-- Protections -->
+        <SFRuleForAttribute Name="Acid Protection"            SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Arcane Protection"          SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Arrow Protection"           SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Bludgeoning Protection"     SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Cold Protection"            SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Fire Protection"            SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Holy Protection"            SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Impact Protection"          SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Lightning Protection"       SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Malediction Protection"     SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Mental Protection"          SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Negative Effect Protection" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Infliction Protection"      SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Piercing Protection"        SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Slashing Protection"        SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Unholy Protection"          SaveAttributeValue="false"/>
+
+		<!-- Combat modifiers -->
+        <SFRuleForAttribute Name="Encumbrance"             SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Melee Restart Modifier"  SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Melee Speed Modifier"    SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Power Level"             SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Ranged Damage Modifier"  SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Ranged Restart Modifier" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Ranged Speed Modifier"   SaveAttributeValue="false"/>
+
+		<!-- Spell modifiers -->
+		<SFRuleForAttribute Name="Casting Time Modifier"     SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Spell Duration Multiplier" SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Spell Immunity"            SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Spell Magnitude Modifier"  SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Spell Restart Modifier"    SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Spell Success Modifier"    SaveAttributeValue="false"/>
+
+    </SFFilterRuleSingle>
+
+	<SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Wildlife"/>
+        <SFRuleForAttribute Name="Display Name"          SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health"                SaveAttributeValue="true"/>
+		<SFRuleForAttribute Name="Object PositionalInfo" SaveAttributeValue="false"/>
+    </SFFilterRuleSingle>
+
+<!-- ########################### -->
+<!-- #####    FIGURINES    ##### -->
+<!-- ########################### -->
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Figurines Boats"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Maker" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Figurine Health" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Boat Number Of Guns" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Boat ResourceType" SaveAttributeValue="false"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Figurines Guns"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Maker" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Figurine Health" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Gun Base ResourceType" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Gun ResourceType" SaveAttributeValue="false"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Figurines Mounts"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Maker" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Figurine Health" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Mount ResourceType" SaveAttributeValue="false"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Figurines Warhulks"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Maker" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Figurine Health" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Warhulk ResourceType" SaveAttributeValue="false"/>
+    </SFFilterRuleSingle>
+
+<!-- ####################### -->
+<!-- #####    ITEMS    ##### -->
+<!-- ####################### -->
+
+	<SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Arrows"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+		<SFRuleForAttribute Name="Missile Damage Modifier" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleMulti AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Treasure Map Items"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Map Position" SaveAttributeValue="false"/>
+    </SFFilterRuleMulti>
+	
+    <SFFilterRuleMulti AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Ammo"/>
+		<SFResource Name="r_Bandages"/>
+        <SFResource Name="r_Clan Shards"/>
+		<SFResource Name="r_Dynamic Clan Bindstone Items"/>
+		<SFResource Name="r_Dynamic World Items"/>
+        <SFResource Name="r_Fish"/>
+        <SFResource Name="r_Gold"/>
+		<SFResource Name="r_House Items"/>
+        <SFResource Name="r_Keys"/>
+        <SFResource Name="r_Lights"/>
+        <SFResource Name="r_Materials"/>
+        <SFResource Name="r_Quest Items"/>
+        <SFResource Name="r_Runestone"/>
+        <SFResource Name="r_Skin Rare"/>
+        <SFResource Name="r_Teleporter Items"/>
+        <SFResource Name="r_Test Resources"/>
+		<SFResource Name="r_Traderoute Items"/>
+        <SFResource Name="r_Wood"/>
+        <SFResource Name="r_Fun Flags Items"/>
+        <SFResource Name="r_Player Use Flags Items"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleMulti>
+
+	<SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Containers"/>
+		<SFRuleForAttribute Name="Container Label Name" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+	<SFFilterRuleMulti AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Books"/>
+        <SFResource Name="r_Scrolls"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+		<SFRuleForAttribute Name="Manual SkillType" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleMulti>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Food"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Nourishment Duration" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="All_Attributes">
+        <SFResource Name="r_Misc Loot"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+	
+    <SFFilterRuleSingle AttributeConfigName="All_Attributes">
+        <SFResource Name="r_Drink"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+        <!-- SFRuleForEffect Name="Negative Effect" SaveAttributeValue="true"/ -->
+    </SFFilterRuleSingle>
+	
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Skin Regular"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Quality" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Teleport Rune"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Teleport Rune Name" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Teleport Rune Position" SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Usage Count" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+<!-- ####################### -->
+<!-- #####    PROPS    ##### -->
+<!-- ####################### -->
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Bindstones"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health" SaveAttributeValue="false"/>
+    </SFFilterRuleSingle>
+
+	<SFFilterRuleSingle AttributeConfigName="Only_Required_And_Protection_Attributes">
+        <SFResource Name="r_Clanstones"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health" SaveAttributeValue="false"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleMulti AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Dynamic Chests"/>
+        <SFResource Name="r_Dynamic Loot"/>
+		<SFResource Name="r_House Workstations"/>
+		<SFResource Name="r_Ladders"/>
+        <SFResource Name="r_Portals"/>
+        <SFResource Name="r_Sails"/>
+        <SFResource Name="r_Steering Wheels"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+    </SFFilterRuleMulti>
+
+	<SFFilterRuleMulti AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Dynamic Workstations"/>
+        <SFResource Name="r_Deployable Strongboxes"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health" SaveAttributeValue="false"/>
+    </SFFilterRuleMulti>
+
+<!-- ############################ -->
+<!-- #####    STRUCTURES    ##### -->
+<!-- ############################ -->
+
+    <SFFilterRuleMulti AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Buildings"/>
+        <SFResource Name="r_Cannons"/>
+        <SFResource Name="r_Clan Bank Storage"/>
+		<SFResource Name="r_Control Points"/>
+		<SFResource Name="r_Monster Structures"/>
+        <SFResource Name="r_Player House Banks"/>
+		<SFResource Name="r_Player House Extensions"/>
+        <SFResource Name="r_Player House Markers"/>
+        <SFResource Name="r_Player House Props"/>
+        <SFResource Name="r_Player House Resource Spawns"/>
+		<SFResource Name="r_Player House Tenant Extensions"/>
+		<SFResource Name="r_Traderoute Structures"/>
+		<SFResource Name="r_Warhulk Cannons"/>
+		<SFResource Name="r_Fun Flags"/>
+		<SFResource Name="r_Player Use Flags"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+    </SFFilterRuleMulti>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_And_Protection_Attributes">
+        <SFResource Name="r_Clan Structures"/>
+        <SFRuleForAttribute Name="Active" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+	<SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Sea Fortress Main"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+	<SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Fortress Mains"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+		<SFResource Name="r_Player House Buildings"/>
+        <SFRuleForAttribute Name="Structure Accessories" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Gate Closed" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+		<SFResource Name="r_Player House Bases"/>
+        <SFRuleForAttribute Name="Structure Accessories" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Gate Closed" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+		<SFResource Name="r_Player Gambling Structures"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+		<SFRuleForAttribute Name="Slot State 1" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Slot State 2" SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Slot State 3" SaveAttributeValue="false"/>
+    </SFFilterRuleSingle>
+
+	<SFFilterRuleSingle AttributeConfigName="Only_Required_And_Protection_Attributes">
+        <SFResource Name="r_Clan Harbor Base Rubble"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+	<SFFilterRuleMulti AttributeConfigName="Only_Required_And_Protection_Attributes">
+        <SFResource Name="r_Clan Props"/>
+		<SFResource Name="r_Clan Stationary Guns"/>
+		<SFResource Name="r_Village Control Point"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health" SaveAttributeValue="true"/>
+    </SFFilterRuleMulti>
+
+    <SFFilterRuleMulti AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Clan Stations"/>
+		<SFResource Name="r_Fortress Bases"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Object Owner" SaveAttributeValue="false"/>
+    </SFFilterRuleMulti>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_And_Protection_Attributes">
+        <SFResource Name="r_Clan Walls"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health" SaveAttributeValue="false"/>
+    </SFFilterRuleSingle>
+
+	<SFFilterRuleMulti AttributeConfigName="Only_Required_And_Protection_Attributes">
+        <SFResource Name="r_Clan Wall Entrance Alfar"/>
+		<SFResource Name="r_Clan Wall Entrance Dwarf"/>
+		<SFResource Name="r_Clan Wall Entrance Human"/>
+		<SFResource Name="r_Clan Wall Entrance Mahirim"/>
+		<SFResource Name="r_Clan Wall Entrance Mirdain"/>
+		<SFResource Name="r_Clan Wall Entrance Ork"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Gate Closed" SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Health" SaveAttributeValue="false"/>
+    </SFFilterRuleMulti>
+
+    <SFFilterRuleSingle AttributeConfigName="All_Attributes">
+        <SFResource Name="r_Clan Wonders"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health" SaveAttributeValue="false"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleMulti AttributeConfigName="Only_Required_And_Protection_Attributes">
+        <SFResource Name="r_Land Vehicles"/>
+        <SFResource Name="r_Water Vessels"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Maker" SaveAttributeValue="false"/>
+		<SFRuleForAttribute Name="Object PositionalInfo" SaveAttributeValue="false"/>
+    </SFFilterRuleMulti>
+
+	<SFFilterRuleSingle AttributeConfigName="Only_Required_And_Protection_Attributes">
+        <SFResource Name="r_Stationary Guns"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Maker" SaveAttributeValue="false"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="All_Attributes">
+        <SFResource Name="r_Teleporters"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Health" SaveAttributeValue="false"/>
+    </SFFilterRuleSingle>
+
+<!-- ################################### -->
+<!-- #####    TOOLS AND WEAPONS    ##### -->
+<!-- ################################### -->
+
+    <SFFilterRuleMulti AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Bows"/>
+        <SFResource Name="r_Melee Weapons"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Durability" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Durability Max" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weapon Attack Time Multiplier" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weapon Basic Damage" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weapon Critical Modifier" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weapon Threat Modifier" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleMulti>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Grenades"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weapon Basic Damage" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Magic Staffs"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Durability" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Durability Max" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weapon Attack Time Multiplier" SaveAttributeValue="true"/>
+		<SFRuleForAttribute Name="Weapon Basic Damage" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Natural Magic Staffs"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+		<SFRuleForAttribute Name="Weapon Attack Time Multiplier" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weapon Basic Damage" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Natural Melee Weapons"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weapon Attack Time Multiplier" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weapon Basic Damage" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weapon Critical Modifier" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weapon Threat Modifier" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+	<SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Natural Ranged Weapons"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weapon Attack Time Multiplier" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weapon Basic Damage" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weapon Critical Modifier" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weapon Threat Modifier" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Throwable Weapons"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weapon Attack Time Multiplier" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weapon Basic Damage" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+
+    <SFFilterRuleSingle AttributeConfigName="Only_Required_Attributes">
+        <SFResource Name="r_Tools"/>
+        <SFRuleForAttribute Name="Display Name" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Durability" SaveAttributeValue="false"/>
+        <SFRuleForAttribute Name="Durability Max" SaveAttributeValue="true"/>
+        <SFRuleForAttribute Name="Weight" SaveAttributeValue="true"/>
+    </SFFilterRuleSingle>
+</XML>

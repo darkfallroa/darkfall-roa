@@ -1,0 +1,185 @@
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "sampler.frag"
+#include "texture.frag"
+#include "waves.frag"
+#include "shadowmap.frag"
+
+#include "ssao.frag"
+#include "lighting.frag"
+
+texture Texture0 : REPTexture0 = NULL;
+texture Texture1 : REPTexture1 = NULL;
+texture Texture2 : REPTexture2 = NULL;
+texture Texture3 : REPTexture3 = NULL;
+
+sampler NormalSampler = sampler_state
+{
+	texture = (Texture1);
+	AddressU = Wrap;
+	AddressV = Wrap;
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+	float2 Tex2 : TEXCOORD0;
+	float2 Tex3 : TEXCOORD1;
+	float2 Tex4 : TEXCOORD2;
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   : TEXCOORD3;
+#endif
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos : TEXCOORD4;
+#endif
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    float4 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+
+
+	float MaxVal  = 0.25f;
+	float SinVal  = abs(sin(TOTAL_TIME*frac(Input.Pos.x+Input.Pos.z)*0.05f));
+	float POffset = smoothstep(0,1,SinVal) * MaxVal;
+	WorldPos.y += POffset;
+	
+	Out.Pos = mul(WorldPos,VIEW_PROJECTION_MATRIX);
+#ifdef SHADER_SHADOW_ENABLE
+	Out.WorldPos = WorldPos;
+#endif
+#ifdef DEPTH_WRITE_ENABLE
+	Out.ZPos = Out.Pos.z;
+#endif
+    
+    float Diff = saturate(dot(WorldNorm, L));
+    
+    Out.Diff = Diff  + ATMOSPHERE_AMBIENT;
+
+	//Out.Tex2 = Input.Pos.xz*0.001f;
+	float2 PosTex;
+	PosTex.x = Input.Tex.x;
+	PosTex.y = Input.Tex.y;
+	Out.Tex2.x = PosTex.x - frac(TOTAL_TIME*0.001f);
+	Out.Tex2.y = PosTex.y + frac(TOTAL_TIME*0.001f);
+
+	Out.Tex3 = PosTex + frac(TOTAL_TIME*0.00017f);
+	Out.Tex4 = PosTex - frac(TOTAL_TIME*0.0015f);
+
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+
+	float4 Color;
+	
+	float rnd = 0.0f;
+	float f = 1.0f;
+	float2 TexCOORD = Input.Tex3;
+	float2 TexCOORD2 = Input.Tex4;
+	for (int i=0; i < 3; i++)
+	{
+		float4 Noise = tex2D(NormalSampler,TexCOORD * f);
+		rnd += ((Noise.x + Noise.y + Noise.z)/3)/f;
+		f *= 2.13;
+		f += frac(TOTAL_TIME*0.0001f);
+	}
+	
+	TexCOORD = Input.Tex2;
+	TexCOORD += (rnd);
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex2);
+	float4 Tex = tex2D(DEFAULT_SAMPLER_2,TexCOORD);
+	float4 Noise2 = tex2D(DEFAULT_SAMPLER_2,TexCOORD2+ (rnd+rnd));
+	float4 Tar = Tex *Noise2 * 4;
+	Tar = Tar*0.55 + BaseTex*0.45f;
+	Color = Tar * Input.Diff;
+	
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+	Input.WorldPos.xz += Tar.xz;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	Color = GetShadowValue(Color,L);
+#endif	
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+
+	
+	Color.a = 0.0f;
+
+	Out.Color = Color;
+	Out.Effect = 0;
+#ifdef SSAO_ENABLE
+	Out.Depth = SSAO_getZVal(Input.ZPos);
+#endif
+	
+	return Out;
+}
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+   
+    
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+
+        AlphaBlendEnable = false;
+        AlphaTestEnable = false;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = false;
+        CullMode = NONE;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+
+    }
+}

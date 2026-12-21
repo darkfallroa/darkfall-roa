@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SFShader>
+<Version_Info Minor="2" Major="0" />
+<Description>
+<SFString Value="Black Sun of Nagast - Scourge of Nagast shield skin: normal, metalness, AO, smoothness and environment reflection" />
+</Description>
+<SShader>
+<SFString Value="shader_s_standard.xml" />
+</SShader>
+<Shader>
+<RenderEffect>
+<SFString Value="roa_1ps_black_sun_of_nagast.teq" />
+</RenderEffect>
+<Restrictions>
+<AllowSoftware>
+<SFBool Value="TRUE" />
+</AllowSoftware>
+<AllowDynamicQuality>
+<SFBool Value="TRUE" />
+</AllowDynamicQuality>
+</Restrictions>
+<TechniqueMapping>
+<MaxTechnique>
+<SFInteger Value="0" />
+</MaxTechnique>
+<MinTechnique>
+<SFInteger Value="0" />
+</MinTechnique>
+<DefaultTechnique>
+<SFInteger Value="0" />
+</DefaultTechnique>
+</TechniqueMapping>
+<Requirements>
+<ReqTexture>
+<SFBool Value="TRUE" />
+</ReqTexture>
+<ReqMesh>
+<SFBool Value="FALSE" />
+</ReqMesh>
+</Requirements>
+<TextureReqs>
+<NumberOfTextures>
+<SFInteger Value="3" />
+</NumberOfTextures>
+<Texture0>
+<SFString Value="SF_DEFAULT" />
+<TextureType>
+<SFString Value="SF2DTEXTURE" />
+</TextureType>
+</Texture0>
+<Texture1>
+<SFString Value="black_sun_of_nagast_normal.dds" />
+<TextureType>
+<SFString Value="SF2DTEXTURE" />
+</TextureType>
+</Texture1>
+<Texture2>
+<SFString Value="black_sun_of_nagast_mads.dds" />
+<TextureType>
+<SFString Value="SF2DTEXTURE" />
+</TextureType>
+</Texture2>
+</TextureReqs>
+<MeshReqs>
+<NumberOfMeshes>
+<SFInteger Value="0" />
+</NumberOfMeshes>
+<GlobalMeshReq>
+<SFBool Value="TRUE" />
+</GlobalMeshReq>
+</MeshReqs>
+<ShaderPool>
+<SFString Value="SF_ANIM_POOL" />
+<SFInteger Value="2" />
+</ShaderPool>
+</Shader>
+</SFShader>

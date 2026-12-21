@@ -1,0 +1,147 @@
+//WATER COAST SHADER
+
+
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "waves.frag"
+#include "camera.frag"
+
+texture Tex0 : REPTextureDirect;
+
+texture Texture0 : REPTexture0;// = NULL;
+texture Texture1 : REPTexture1;// = NULL;
+texture Texture2 : REPTexture2;// = NULL;
+texture Texture3 : REPTexture3;// = NULL;
+
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+float PowerMaterial : REPGlobalMaterialPower = 0.0f;
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float4 Light: COLOR1;
+    float2 Tex  : TEXCOORD0;
+    float2 Tex2 : TEXCOORD1;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float4 Diff : COLOR0;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_OUTPUT PropVS1_1(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    SFMatrix WVP = OBJECT_WVP;
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+
+	float3 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+
+	float POffset;
+	float3 WorldNorm=Input.Norm;
+	//CalculateCoastWave(POffset,WorldNorm,Input.Pos.xyz,1.0f);
+	CalculateCoastWave(POffset,WorldNorm.y,WorldPos,1.0f);
+	//Input.Pos.y += POffset;
+    Out.Pos  = mul(Input.Pos, WVP);             // position (projected)
+
+    WorldNorm = normalize(mul(WorldNorm,(float3x3)WORLD_MATRIX));
+
+    
+    float Diff = max(0,dot(WorldNorm, L));
+    
+    Out.Diff = saturate((Diff * PLANET_LIGHTCOLOR_COMMON * DiffMaterial)  + ATMOSPHERE_AMBIENT);
+    //Out.Diff = Input.Diff;
+    //Out.Diff.w = PowerMaterial;
+    
+    //Need to distort the basetex coord
+    
+    Out.Tex  = Input.Tex;
+    Out.Tex2  = Input.Tex;
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+float4 PropPS1_1(VS_OUTPUT Input) : COLOR
+{
+	
+	float4 Out = (float4)0;
+	float4 Gradient = tex2D(DEFAULT_SAMPLER,Input.Tex);
+	float4 Coast = tex2D(DEFAULT_SAMPLER,Input.Tex2);
+	Out = Gradient * Coast;
+	Out *= Input.Diff;
+	
+	Out.w = PowerMaterial;
+	return Out;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+   
+   	//Texture[0] = (Tex0);
+	//Texture[1] = NULL;
+   	Texture[0] = (Texture0);
+   	Texture[1] = (Texture1);
+	Texture[2] = NULL;
+    
+    
+	ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+	TexCoordIndex[0] = 0;
+	TexCoordIndex[1] = 1;
+
+        Lighting       = false;
+        SpecularEnable = false;
+        DitherEnable   = false;
+        Shademode      = Gouraud;
+        AddressU[0] = WRAP;
+        AddressV[0] = WRAP;
+
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+        ALPHAREF = 0x5f;
+        ALPHAFUNC = GREATEREQUAL;
+        
+        ZEnable = TRUE;
+	ZWriteEnable = TRUE;
+	
+	Lighting = FALSE;
+	FogEnable = TRUE;
+        CullMode = NONE;
+	
+        VertexShader = compile vs_1_1 PropVS1_1();
+        PixelShader  = compile ps_1_1 PropPS1_1();
+
+    }
+}

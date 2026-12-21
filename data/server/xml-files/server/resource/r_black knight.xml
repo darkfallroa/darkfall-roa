@@ -1,0 +1,1044 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SFResource>
+    <VersionInformation Incremental="0" Major="0" Minor="3"/>
+    <SFObjectName>
+        <SFString Value="SFGroundedMonster"/>
+    </SFObjectName>
+    <SFResourceName>
+        <SFString Value="r_Black Knight"/>
+    </SFResourceName>
+    <SFQuantity>
+        <SFInteger Value="1"/>
+    </SFQuantity>
+    <SFWorldObjectInfo>
+        <SFObjectName>
+            <SFString Value="ANIMATEDOBJECT"/>
+        </SFObjectName>
+    </SFWorldObjectInfo>
+    <SFStringAttribute>
+        <SFAttributeName>
+            <SFString Value="Display Name"/>
+        </SFAttributeName>
+        <SFValue>
+            <SFString Value="Black Knight"/>
+        </SFValue>
+    </SFStringAttribute>
+    <SFObjectStateManagerFileName>
+        <SFString Value="GroundedMonsterStateManager.xml"/>
+    </SFObjectStateManagerFileName>
+    <MonsterInfo>
+        <InGameName>
+            <SFString Value="Black Knight"/>
+        </InGameName>
+        <Alignment>
+            <SFInteger Value="0"/>
+        </Alignment>
+        <KillOnSightList>
+            <SFResourceName>
+                <SFString Value="r_Player Races"/>
+            </SFResourceName>
+        </KillOnSightList>
+        <Behaviour>
+            <BehaviourType>
+                <SFString Value="Aggressive"/>
+            </BehaviourType>
+            <BehaviourProbability>
+                <SFInteger Value="100"/>
+            </BehaviourProbability>
+        </Behaviour>
+        <AttackCriterion>
+            <AttackCriterionType>
+                <SFString Value="Opportunistic"/>
+            </AttackCriterionType>
+            <AttackCriterionProbability>
+                <SFInteger Value="100"/>
+            </AttackCriterionProbability>
+        </AttackCriterion>
+        <HearingRange>
+            <SFFloat Value="30.0"/>
+        </HearingRange>
+        <SenseOfSmell>
+            <SFBool Value="FALSE"/>
+        </SenseOfSmell>
+        <FieldOfView>
+            <SFInteger Value="180"/>
+        </FieldOfView>
+    </MonsterInfo>
+    <SFMeshObjectInfo>
+        <SFMeshName>
+            <SFString Value="MESH_FOR_PLAYER"/>
+        </SFMeshName>
+    </SFMeshObjectInfo>
+    <SFPositionalInfoAttribute>
+        <SFAttributeName>
+            <SFString Value="Object PositionalInfo"/>
+        </SFAttributeName>
+    </SFPositionalInfoAttribute>
+    <SFInventoryManager>
+        <SFInventoryFileName>
+            <SFString Value="inventory_monster.xml"/>
+        </SFInventoryFileName>
+    </SFInventoryManager>
+
+    <!-- BASE ATTRIBUTES -->
+
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Strength"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="85.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="105.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="105.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Vitality"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="85.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="105.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="105.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Dexterity"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="63.75"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="83.75"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="83.75"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Quickness"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="63.75"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="83.75"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="83.75"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Intelligence"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="95.62"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="115.62"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="115.62"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="31.87"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Wisdom"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="63.75"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="83.75"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="83.75"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="21.25"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+
+
+    <!-- CONDITION ATTRIBUTES -->
+
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Health"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="825.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="875.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="825.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Health Gain"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="0.5"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="1.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="1.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+            <SFString Value="Health Waste"/>
+        </SFAttributeName>
+        <SFValue>
+            <SFFloat Value="0.0"/>
+        </SFValue>
+        <SFMaxMaxValue>
+            <SFFloat Value="0.5"/>
+        </SFMaxMaxValue>
+        <SFMaxValue>
+            <SFFloat Value="0.5"/>
+        </SFMaxValue>
+        <SFMinValue>
+            <SFFloat Value="-0.25"/>
+        </SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Stamina"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="600.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="650.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="600.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Stamina Gain"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="2.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="2.5"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="2.5"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+            <SFString Value="Stamina Waste"/>
+        </SFAttributeName>
+        <SFValue>
+            <SFFloat Value="0.0"/>
+        </SFValue>
+        <SFMaxMaxValue>
+            <SFFloat Value="1.0"/>
+        </SFMaxMaxValue>
+        <SFMaxValue>
+            <SFFloat Value="1.0"/>
+        </SFMaxValue>
+        <SFMinValue>
+            <SFFloat Value="-0.5"/>
+        </SFMinValue>
+    </SFFloatAttribute>
+
+    <!-- PROTECTIONS -->
+
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Slashing Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="9.98"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="19.98"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="19.98"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="4.98"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Piercing Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="10.32"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="20.32"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="20.32"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="5.32"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Bludgeoning Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="7.98"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="17.98"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="17.98"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="2.98"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Arrow Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="0.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="10.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="10.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-5.0"/>
+		</SFMinValue>
+	</SFFloatAttribute>
+	<SFFloatAttribute>
+		<SFAttributeName>
+			<SFString Value="Fire Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="5.48"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="15.48"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="15.48"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.48"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Lightning Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="5.52"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="15.52"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="15.52"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.52"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Cold Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="5.48"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="15.48"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="15.48"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.48"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Acid Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="5.48"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="15.48"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="15.48"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.48"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Infliction Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="50.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="60.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="60.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="45.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Impact Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="8.98"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="18.98"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="18.98"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="3.98"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Arcane Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="0.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="10.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="10.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-5.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Holy Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="5.48"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="15.48"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="15.48"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.48"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Unholy Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="5.48"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="15.48"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="15.48"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.48"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Malediction Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="0.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="10.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="10.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-5.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Mental Protection"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="0.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="10.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="10.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-5.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+
+    <!-- RESISTANCES -->
+
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Constitution"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="30.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="80.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="80.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-20.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Defense"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="30.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="80.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="80.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-20.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Fortitude"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="30.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="80.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="80.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-20.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Reflex"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="30.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="80.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="80.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-20.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Willpower"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="30.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="80.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="80.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-20.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+
+    <!-- COMBAT MODIFIERS -->
+
+    <SFFloatAttribute>
+        <SFAttributeName>
+            <SFString Value="Melee Damage Modifier"/>
+        </SFAttributeName>
+        <SFValue>
+            <SFFloat Value="0.0"/>
+        </SFValue>
+        <SFMaxMaxValue>
+            <SFFloat Value="5.0"/>
+        </SFMaxMaxValue>
+        <SFMaxValue>
+            <SFFloat Value="5.0"/>
+        </SFMaxValue>
+        <SFMinValue>
+            <SFFloat Value="-5.0"/>
+        </SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Encumbrance"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="0.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="50.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="50.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-50.0"/>
+		</SFMinValue>
+	</SFFloatAttribute>
+	<SFFloatAttribute>
+		<SFAttributeName>
+			<SFString Value="Melee Speed Modifier"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="0.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="50.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="50.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-50.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+            <SFString Value="Melee Restart Modifier"/>
+        </SFAttributeName>
+        <SFValue>
+            <SFFloat Value="0.0"/>
+        </SFValue>
+        <SFMaxMaxValue>
+            <SFFloat Value="1.0"/>
+        </SFMaxMaxValue>
+        <SFMaxValue>
+            <SFFloat Value="1.0"/>
+        </SFMaxValue>
+        <SFMinValue>
+            <SFFloat Value="-0.5"/>
+        </SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Ranged Damage Modifier"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="-4.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="1.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="1.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-9.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Ranged Speed Modifier"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="0.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="50.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="50.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-50.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+            <SFString Value="Ranged Restart Modifier"/>
+        </SFAttributeName>
+        <SFValue>
+            <SFFloat Value="0.0"/>
+        </SFValue>
+        <SFMaxMaxValue>
+            <SFFloat Value="1.0"/>
+        </SFMaxMaxValue>
+        <SFMaxValue>
+            <SFFloat Value="1.0"/>
+        </SFMaxValue>
+        <SFMinValue>
+            <SFFloat Value="-0.5"/>
+        </SFMinValue>
+    </SFFloatAttribute>
+
+<!-- BASIC SKILLS -->
+
+    <SFSkill>
+        <SFSkillName>
+            <SFString Value="s_Unsheathe Object"/>
+        </SFSkillName>
+        <SFSkillLevel>
+            <SFFloat Value="40.0"/>
+        </SFSkillLevel>
+    </SFSkill>
+    <SFSkill>
+        <SFSkillName>
+            <SFString Value="s_Sheathe Object"/>
+        </SFSkillName>
+        <SFSkillLevel>
+            <SFFloat Value="40.0"/>
+        </SFSkillLevel>
+    </SFSkill>
+    <SFSkill>
+        <SFSkillName>
+            <SFString Value="s_Use Object"/>
+        </SFSkillName>
+        <SFSkillLevel>
+            <SFFloat Value="40.0"/>
+        </SFSkillLevel>
+    </SFSkill>
+    <SFSkill>
+        <SFSkillName>
+            <SFString Value="s_Use Item"/>
+        </SFSkillName>
+        <SFSkillLevel>
+            <SFFloat Value="40.0"/>
+        </SFSkillLevel>
+    </SFSkill>
+    <SFSkill>
+        <SFSkillName>
+            <SFString Value="s_Walk"/>
+        </SFSkillName>
+        <SFSkillLevel>
+            <SFFloat Value="40.0"/>
+        </SFSkillLevel>
+    </SFSkill>
+    <SFSkill>
+        <SFSkillName>
+            <SFString Value="s_Jump"/>
+        </SFSkillName>
+        <SFSkillLevel>
+            <SFFloat Value="40.0"/>
+        </SFSkillLevel>
+    </SFSkill>
+    <SFSkill>
+        <SFSkillName>
+            <SFString Value="s_Run"/>
+        </SFSkillName>
+        <SFSkillLevel>
+            <SFFloat Value="40.0"/>
+        </SFSkillLevel>
+    </SFSkill>
+    <SFSkill>
+        <SFSkillName>
+            <SFString Value="s_Sprint"/>
+        </SFSkillName>
+        <SFSkillLevel>
+            <SFFloat Value="40.0"/>
+        </SFSkillLevel>
+    </SFSkill>
+
+<!-- COMBAT SKILLS -->
+
+    <SFSkill>
+        <SFSkillName>
+            <SFString Value="s_Natural Attack Slash"/>
+        </SFSkillName>
+        <SFSkillLevel>
+            <SFFloat Value="70.0"/>
+        </SFSkillLevel>
+    </SFSkill>
+    <SFSkill>
+        <SFSkillName>
+            <SFString Value="s_natural bleeding"/>
+        </SFSkillName>
+        <SFSkillLevel>
+            <SFFloat Value="70.0"/>
+        </SFSkillLevel>
+    </SFSkill>
+ 	<SFSkill>
+        <SFSkillName>
+            <SFString Value="s_fireball"/>
+        </SFSkillName>
+        <SFSkillLevel>
+            <SFFloat Value="70.0"/>
+        </SFSkillLevel>
+    </SFSkill>
+	<SFSkill>
+		<SFSkillName>
+			<SFString Value="s_lesser magic"/>
+		</SFSkillName>
+		<SFSkillLevel>
+			<SFFloat Value="100.0"/>
+		</SFSkillLevel>
+	</SFSkill>
+    <SFSkill>
+        <SFSkillName>
+            <SFString Value="s_antitank spell"/>
+        </SFSkillName>
+        <SFSkillLevel>
+            <SFFloat Value="70.0"/>
+        </SFSkillLevel>
+    </SFSkill>
+
+	<!-- SPELL ATTRIBUTES -->
+
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Mana"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="700.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="750.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="700.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Mana Gain"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="2.5"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="3.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="3.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="0.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+            <SFString Value="Mana Waste"/>
+        </SFAttributeName>
+        <SFValue>
+            <SFFloat Value="0.0"/>
+        </SFValue>
+        <SFMaxMaxValue>
+            <SFFloat Value="0.5"/>
+        </SFMaxMaxValue>
+        <SFMaxValue>
+            <SFFloat Value="0.5"/>
+        </SFMaxValue>
+        <SFMinValue>
+            <SFFloat Value="-0.25"/>
+        </SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Spell Magnitude Modifier"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="0.1"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="0.35"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="0.35"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-0.15"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Spell Success Modifier"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="0.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="0.01"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="0.01"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-0.31"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+            <SFString Value="Spell Duration Multiplier"/>
+        </SFAttributeName>
+        <SFValue>
+            <SFFloat Value="1.0"/>
+        </SFValue>
+        <SFMaxMaxValue>
+            <SFFloat Value="1.5"/>
+        </SFMaxMaxValue>
+        <SFMaxValue>
+            <SFFloat Value="1.5"/>
+        </SFMaxValue>
+        <SFMinValue>
+            <SFFloat Value="0.5"/>
+        </SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Casting Time Modifier"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="125.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="165.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="165.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="85.0"/>
+		</SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+            <SFString Value="Mana Cost Fraction Modifier"/>
+        </SFAttributeName>
+        <SFValue>
+            <SFFloat Value="0.0"/>
+        </SFValue>
+        <SFMaxMaxValue>
+            <SFFloat Value="0.5"/>
+        </SFMaxMaxValue>
+        <SFMaxValue>
+            <SFFloat Value="0.5"/>
+        </SFMaxValue>
+        <SFMinValue>
+            <SFFloat Value="-0.5"/>
+        </SFMinValue>
+    </SFFloatAttribute>
+    <SFFloatAttribute>
+        <SFAttributeName>
+			<SFString Value="Spell Immunity"/>
+		</SFAttributeName>
+		<SFValue>
+			<SFFloat Value="0.0"/>
+		</SFValue>
+		<SFMaxMaxValue>
+			<SFFloat Value="1.0"/>
+		</SFMaxMaxValue>
+		<SFMaxValue>
+			<SFFloat Value="1.0"/>
+		</SFMaxValue>
+		<SFMinValue>
+			<SFFloat Value="-1.0"/>
+		</SFMinValue>
+	</SFFloatAttribute>
+	<SFFloatAttribute>
+		<SFAttributeName>
+            <SFString Value="Spell Restart Modifier"/>
+        </SFAttributeName>
+        <SFValue>
+            <SFFloat Value="0.0"/>
+        </SFValue>
+        <SFMaxMaxValue>
+            <SFFloat Value="1.0"/>
+        </SFMaxMaxValue>
+        <SFMaxValue>
+            <SFFloat Value="1.0"/>
+        </SFMaxValue>
+        <SFMinValue>
+            <SFFloat Value="-0.5"/>
+        </SFMinValue>
+    </SFFloatAttribute>
+</SFResource>

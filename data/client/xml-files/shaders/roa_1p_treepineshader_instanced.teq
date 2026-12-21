@@ -1,0 +1,17 @@
+// #423 prop instancing: family 5, the treepine canopy/bush/grass material (shadertreepine.xml,
+// roa_1p_shadertreepine.xml), instanced. Plain twin: roa_1p_treepineshader.teq -- the same defines, in
+// the same order (see the twin for why this config, and only foliage, sets SNOW_FOLIAGE); the world
+// matrix comes from the per-instance stream (INSTANCE_WORLDMAT, TEXCOORD5..8) instead of the object
+// block, so roa_1pshader.teq takes its ANIMATE_WORLD_INSTANCED arm (animateTreeVerticalInstanced).
+// DF_INSTANCING=0 aliases this name back to roa_1p_treepineshader.teq (SFRenderShaderResourceManager).
+// Caster already instanced: shader_s_treepine.xml -> s_treepineshader_instance.teq. (The second
+// definition on this effect, roa_1p_shadertreepine.xml, names the VP caster instead; pre-existing.)
+#define ANIMATE_TREE_VERTICAL
+#define ALPHATEST
+#define SNOW_FOLIAGE
+#define NO_NMMAP
+#define INSTANCED
+#include "instancing.frag"
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+#include "roa_1pshader.teq"

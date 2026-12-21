@@ -1,0 +1,137 @@
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "environment.frag"
+#include "stdio.frag"
+#include "atmosphere.frag"
+#include "texture.frag"
+
+#include "instancing.frag"
+#include "shadowmap.frag"
+#include "ssao.frag"
+#include "lighting.frag"
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float4 Diff : COLOR0;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  	: POSITION;
+    float2 Tex  	: TEXCOORD0;
+    float3 ViewNormal 		: TEXCOORD1;
+    float3 ViewEyeVec 		: TEXCOORD2;
+	float3 ViewLight		: TEXCOORD3;
+   float Fog 		: FOG;
+};
+
+const float LerpFrequency : REInfoLerpPositionDirectionFrequency = 1.0f/20.0f;
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+   VS_OUTPUT Out = (VS_OUTPUT)0;
+   
+
+    float3 ObjectSize = getBBScale();
+
+
+    float4x4 WorldView = mul(WORLD_MATRIX, VIEW_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+
+    float MPly = 1.0f - Input.Diff.x;
+    float3 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+    float3 NormLerpPos = normalize(LERP_POS_DIRECTION);
+    float Len = length(LERP_POS_DIRECTION);
+
+	float LenMul = 1.0f;
+	if (Len > (ObjectSize.z*0.5f))
+	{
+		LenMul = ObjectSize.x*0.5f/Len;
+	}
+    
+
+    float3 Norm = mul(Input.Norm,(float3x3)WORLD_MATRIX);
+    float3 N = normalize(mul(Norm, (float3x3)VIEW_MATRIX)); // normal (view space)
+
+ 	float Move = abs(dot(NormLerpPos,Norm));
+
+    float3 DirOffset = 4*MPly*LERP_POS_DIRECTION*LenMul;
+    WorldPos -= DirOffset;
+
+
+    float3 P = mul(float4(WorldPos,1.0f), (float4x3)VIEW_MATRIX);  // position (view space)
+
+	
+	Out.ViewEyeVec = normalize(P);
+	Out.ViewNormal = N;
+	Out.ViewLight = normalize(mul(L,(float3x3)VIEW_MATRIX));
+	
+    Out.Pos  = mul(float4(WorldPos, 1), VIEW_PROJECTION_MATRIX);             // position (projected)
+
+    Out.Tex  = Input.Tex;
+    Out.Fog = CalculateFog(Out.Pos.z);   
+    
+    return Out;
+}
+
+
+
+
+
+
+
+STD_PS_OUTPUT PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT Out = (STD_PS_OUTPUT)0;
+	float4 Color;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	
+	Color = lightPixelSpecularDiffuseEnvironmentHDRL(Input.ViewNormal,Input.ViewEyeVec,Input.ViewLight,BaseTex,WEAPONSWING_SPECULAR_EXPONENT,WEAPONSWING_SPECULAR_CONTRIBUTION);
+	
+	Out.Color = Color;
+	return Out;
+}
+
+
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+    	
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaTestEnable = false;
+        AlphaBlendEnable = false;
+
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+    }
+}

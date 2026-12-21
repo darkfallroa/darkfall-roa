@@ -1,0 +1,14 @@
+// #423 prop instancing: the armour-sharp prop material without alpha test (roa_1p_shaderarmoursharp_o.xml,
+// and the base of roa_1p_armoursharp_instanced.teq), instanced. Same material as roa_1p_armoursharp_o.teq;
+// the world matrix comes from the per-instance stream (INSTANCE_WORLDMAT, TEXCOORD5..8) instead of the
+// object block. DF_INSTANCING=0 aliases this name back to roa_1p_armoursharp_o.teq
+// (SFRenderShaderResourceManager). Caster: shader_s_standard_instanced.xml.
+#define NO_NMMAP
+#define ENV_MAP_REFLECT
+#define METAL 0.6
+#define ROUGH 0.3
+#define INSTANCED
+#include "instancing.frag"
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+#include "roa_1pshader.teq"

@@ -1,0 +1,29 @@
+// Runebreaker STAFF: matte dark stone + ARCANE_PULSE -- a steady warm hue in the CARVED RUNES of
+// the obelisk head, nothing else. The melee weapons are polished env-reflected metal with molten
+// POWER_GLOW surges along the whole blade; the staff stays matte, and its glyphs carry a calm,
+// static ember-gold tint gated by the texture alpha and localized to the head by an object-space
+// weight computed in the VS. No animation -- a pulse proved jarring in first person.
+//
+// WHY ENV_MAP_REFLECT IS HERE DESPITE THE STAFF BEING MATTE (fixed 2026-09-16):
+// this shader previously declared only NO_NMMAP + ARCANE_PULSE -- the same combo as
+// roa_1p_defaultshader.teq -- to "drop the chrome entirely". That also silently dropped ALL AMBIENT
+// LIGHT. In roa_1pshader.teq, AMBIENT_SPEC_ENV (the ambient specular from the mip-blurred env
+// cubemap) is defined only inside `#ifdef NEED_ENV_MAP`, which only ENV_MAP_REFLECT sets. Without
+// it the staff has no ambient path at all and renders as a BLACK SILHOUETTE even in full daylight,
+// with only the emissive glyphs visible -- which is exactly what it did in game. Every other piece
+// in the set escapes this because they all declare ENV_MAP_REFLECT.
+// The chrome look came from METAL 1.0 + ROUGH 0.35 on the melee pieces, NOT from ENV_MAP_REFLECT
+// itself. Declaring it with NO metal and a high roughness restores the ambient while staying matte:
+// a dielectric at this roughness picks up only a deeply-blurred sheen, not a mirror.
+//
+//   NO_NMMAP         - weapon has no normal map
+//   ENV_MAP_REFLECT  - REQUIRED for any ambient at all (see above); not for shine
+//   ROUGH 0.72       - matte carved stone / weathered iron; no METAL, so it stays dielectric
+//   ARCANE_PULSE     - the calm, mask-gated rune glow
+
+#define NO_NMMAP
+#define ENV_MAP_REFLECT
+#define ROUGH 0.72
+#define ARCANE_PULSE
+
+#include "roa_1pshader.teq"

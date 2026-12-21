@@ -1,0 +1,157 @@
+#include "shaderconfig.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "object.frag"
+#include "mathconstants.frag"
+#include "sampler.frag"
+#include "texture.frag"
+
+#include "stdio.frag"
+#include "instancing.frag"
+#include "shadowmap.frag"
+#include "fog.frag"
+#include "instancing.frag"
+#include "shadowmap.frag"
+
+#include "ssao.frag"
+
+
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+static const float RetractStart = 0.7f;
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    float3 ObjectSize = getBBScale();
+
+    float3 MinValues;
+
+    float3 NewPos = Input.Pos;
+    
+    
+    MinValues.x = getXMin(NewPos.x);
+    MinValues.y = getYMin(NewPos.y);
+
+
+	
+	// Seeded from the banner's WORLD POSITION. The non-translation summary is identical for a
+	// row of identical upright banners, so every one of them got the same phase and they waved
+	// in lockstep; it also returns a float, so the float3 seed it replaces was a splat added to
+	// itself. This shader carries its own copy of the wave rather than calling roa_graphics.frag,
+	// which is why fixing that file alone did not reach it.
+	float RandVal = frac(dot(getObjectWorldTranslation(), float3(0.1031f, 0.1030f, 0.0973f)));
+	
+	float OSizeSq = getYMax(NewPos.y);
+	OSizeSq *= OSizeSq;
+	OSizeSq *= 0.5f;
+	
+    float WaveVal1 = SFGetPeriodicSinTimeValue( 0.0f , OSizeSq,   WIND_SPEED * 1.0f , RandVal + (MinValues.y*0.25f));
+
+	WaveVal1 = abs(WaveVal1);
+	float ScaledWav = WaveVal1/OSizeSq;
+	ScaledWav *= 0.25f;
+    
+    NewPos.z += WaveVal1;
+    
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+	float4 WorldPos = mul(float4(NewPos,1.0f),WORLD_MATRIX);
+
+	
+   
+    Out.Pos  = mul(WorldPos, VIEW_PROJECTION_MATRIX);             // position (projected)
+
+	
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    
+    float Diff1 = abs(dot(WorldNorm, L));
+    float Diff = Diff1 + ScaledWav; 
+    Diff = saturate(Diff);
+    
+    Out.Diff = saturate((Diff * PLANET_LIGHTCOLOR_COMMON)  + ATMOSPHERE_AMBIENT);
+    Out.Diff.w = 1.0f;
+    
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT Out = (STD_PS_OUTPUT)0;
+	
+	float4 Color;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	Color = BaseTex;
+	Color *= Input.Diff;
+	
+	
+	Color.w = getAlphaTestValHDR_One(BaseTex.a);
+
+	Out.Color = Color;
+
+	return Out;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaBlendEnable = false;
+        AlphaTestEnable = true;
+        ALPHAREF = 255;
+        ALPHAFUNC = NOTEQUAL;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+    }
+}

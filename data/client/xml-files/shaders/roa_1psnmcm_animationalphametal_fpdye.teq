@@ -1,0 +1,5 @@
+// Full-plate dye wrapper: identical to roa_1psnmcm_animationalphametal.teq but flags
+// FULLPLATE_DYE so roa_1pshader.teq applies the dragon-style dark-dye darkening + shine
+// to full plate only, without changing the shared base shader used by other gear.
+#define FULLPLATE_DYE
+#include "roa_1psnmcm_animationalphametal.teq"

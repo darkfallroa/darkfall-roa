@@ -1,0 +1,147 @@
+<SFObject>
+    <GameInfo>
+        <ResourceType Value="r_Props" />
+    </GameInfo>
+    <OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+    <RenderInformation>
+        <ObjectType>
+            <SFString Value="MESHOBJECT" />
+        </ObjectType>
+        <FileName>
+            <ActiveVersion>
+                <SFString Value="Normal" />
+                <MultiSet>
+                    <SFBool Value="false" />
+                </MultiSet>
+            </ActiveVersion>
+            <Low>
+                <SFBool Value="FALSE" />
+                <SFString Value="template.x" />
+            </Low>
+            <Normal>
+                <SFBool Value="FALSE" />
+                <SFString Value="n23_spider_cave_ladders_01.sfm" />
+            </Normal>
+            <High>
+                <SFBool Value="FALSE" />
+                <SFString Value="template.lx" />
+            </High>
+        </FileName>
+        <Shaders>
+            <ActiveVersion>
+                <SFString Value="Normal" />
+            </ActiveVersion>
+            <Normal>
+                <GlobalShader>
+                    <SFBool Value="TRUE" />
+                    <SFString Value="shaderarmoursharp.xml" />
+                </GlobalShader>
+                <SubsetShaders>
+                    <Shader1>
+                        <SFString Value="DefaultShader.XML" />
+                        <SFInteger Value="1" />
+                    </Shader1>
+                    <Shader2>
+                        <SFString Value="DefaultShader.XML" />
+                        <SFInteger Value="1" />
+                    </Shader2>
+                </SubsetShaders>
+            </Normal>
+            <NumberOfSubsets>
+                <SFInteger Value="2" />
+            </NumberOfSubsets>
+            <DefaultTextures>
+                <Subset0>
+                    <Texture0>
+                        <SFString Value="alfar_spider_cage02.tga" />
+                    </Texture0>
+                </Subset0>
+                <Subset1>
+                    <Texture0>
+                        <SFString Value="alfar_spider_cage03.tga" />
+                    </Texture0>
+                </Subset1>
+            </DefaultTextures>
+        </Shaders>
+        <VisibilityInformation>
+            <BoundingInformation>
+                <BoundingBox>
+                    <Min>
+                        <SFVector3 X="80.47645569" Y="151.5785065" Z="72.67933655" />
+                    </Min>
+                    <Max>
+                        <SFVector3 X="155.7508545" Y="189.5640717" Z="122.4837036" />
+                    </Max>
+                </BoundingBox>
+                <BoundingSphere>
+                    <Center>
+                        <SFVector3 X="126.1125565" Y="165.5186615" Z="94.03978729" />
+                    </Center>
+                    <Radius>
+                        <SFFloat Value="53.01242828" />
+                    </Radius>
+                </BoundingSphere>
+                <SubsetInformation>
+                    <Subset0>
+                        <BoundingSphere>
+                            <Center>
+                                <SFVector3 X="125.4244995" Y="165.7407379" Z="94.28049469" />
+                            </Center>
+                            <Radius>
+                                <SFFloat Value="52.38936996" />
+                            </Radius>
+                        </BoundingSphere>
+                    </Subset0>
+                    <Subset1>
+                        <BoundingSphere>
+                            <Center>
+                                <SFVector3 X="127.321022" Y="165.1289825" Z="93.61733246" />
+                            </Center>
+                            <Radius>
+                                <SFFloat Value="53.88755035" />
+                            </Radius>
+                        </BoundingSphere>
+                    </Subset1>
+                </SubsetInformation>
+            </BoundingInformation>
+        </VisibilityInformation>
+    </RenderInformation>
+    <PhysicsInformation>
+        <PhysicsObjectType Value="Ladder" />
+        <WaterTransition>
+            <Submerged Value="45.910739136" />
+            <Surface Value="22.955369568" />
+            <Touching Value="-34.433054352" />
+        <Floating Value="34.433054352" /></WaterTransition>
+    </PhysicsInformation>
+    <MassCenter>
+        <SFVector3 X="0" Y="0" Z="0" />
+    </MassCenter>
+    <CollisionInformation>
+        <BoundingInformation>
+            <BoundingSphere>
+                <Center>
+                    <SFVector3 X="112.9027863" Y="162.6848602" Z="100.9435806" />
+                </Center>
+                <Radius>
+                    <SFFloat Value="57.38842392" />
+                </Radius>
+            </BoundingSphere>
+        </BoundingInformation>
+        <CollisionModelInformation>
+            <StaticScheme>
+                <Type Value="SFAABBTREECOLLISIONSCHEME" />
+                <FileName Value="n23_spider_cave_ladders_01.static.sfaabbtreecollisionscheme.sfc" />
+            </StaticScheme>
+            <DynamicScheme>
+                <Type Value="SFDUMMYCOLLISIONSCHEME" />
+                <FileName Value="dummy.sfc" />
+            </DynamicScheme>
+            <AnimatedInfluenceScheme>
+                <Type Value="SFDUMMYCOLLISIONSCHEME" />
+                <FileName Value="dummy.sfc" />
+            </AnimatedInfluenceScheme>
+        </CollisionModelInformation>
+    </CollisionInformation>
+    <VersionInformation Major="1" Minor="0" />
+</SFObject>

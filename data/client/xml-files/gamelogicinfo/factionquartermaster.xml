@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Capital quartermasters (SFFactionQuartermasterConfig). Read by the client (prices in faction points,
+  greying of rank-locked rows) and by gamelogic nodes (charging); the server never trusts a client price.
+  Each quartermaster stands beside its capital's Slayer Master and serves one alliance
+  (Alliance = SFRaceAlliance ordinal: 1 Scourge of Nagast, 2 Savage Raiders, 3 Righteous Trinity).
+  Name is the vendor's InteractionName (what a placed vendor reports and the client shows); Template is the vendor file in server/vendor/vendors; ObjectSpaceGuid/ObjectGuid the placed object
+  (objectspace/built_tiles/<tile>/<tile>_faction_quartermaster.xml), which the client uses to recognise it.
+  Stock rows: Quantity items per unit, Price faction points per unit, MinRank 0 = none,
+  MaxPerPurchase 1..100, optional Skin stamped on the item.
+  Each quartermaster sells faction grenades, its alliance's three faction capes (Banner rank 0 / 5,
+  Trimmed rank 1 / 40, Ornate rank 2 / 80 points; one per purchase, no-drop no-trade), XP boosts
+  (1 / 3 / 8 hours of play at 10 / 25 / 60 points, no rank) and its alliance's weapon skins (rank 1 / 40)
+  and mount skins (rank 2 / 80), each skin a skin scroll row naming its Skin.
+  Each also sells the Faction Clanstone (rank 2 / 30 points, one per purchase), which declares a siege on an
+  enemy faction holding (server/gamelogicinfo/factionsiegeconfig.xml) and is used up only when one is accepted.
+  XpBoost: Rate is the extra skill experience while a boost runs (1.0 = double), MaxTotalSeconds caps the
+  banked time (0 = no cap), PersistStepSeconds how often the remaining time is saved; Items maps each boost
+  resource to the seconds of play it adds.
+-->
+<Config>
+    <Enabled>true</Enabled>
+    <Quartermasters>
+        <Quartermaster>
+            <Template>n23_faction_quartermaster.xml</Template>
+            <Name>Nagast Quartermaster</Name>
+            <ObjectSpaceGuid>12001110</ObjectSpaceGuid>
+            <ObjectGuid>10003</ObjectGuid>
+            <Alliance>1</Alliance>
+            <Stock>
+                <Row><Resource>r_Grenade_Faction</Resource><Quantity>1</Quantity><Price>1</Price><MinRank>0</MinRank><MaxPerPurchase>100</MaxPerPurchase></Row>
+                <Row><Resource>r_Nagast Banner Cape</Resource><Quantity>1</Quantity><Price>5</Price><MinRank>0</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_Nagast Trimmed Cape</Resource><Quantity>1</Quantity><Price>40</Price><MinRank>1</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_Nagast Ornate Cape</Resource><Quantity>1</Quantity><Price>80</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_ut_XP Boost 1 Hour</Resource><Quantity>1</Quantity><Price>10</Price><MinRank>0</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_ut_XP Boost 3 Hours</Resource><Quantity>1</Quantity><Price>25</Price><MinRank>0</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_ut_XP Boost 8 Hours</Resource><Quantity>1</Quantity><Price>60</Price><MinRank>0</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_ut_Item Skin Scroll</Resource><Quantity>1</Quantity><Price>40</Price><MinRank>1</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>skin_nightthorn</Skin></Row>
+                <Row><Resource>r_ut_Item Skin Scroll</Resource><Quantity>1</Quantity><Price>40</Price><MinRank>1</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>skin_black_sun_of_nagast</Skin></Row>
+                <Row><Resource>r_ut_Mount Skin Scroll</Resource><Quantity>1</Quantity><Price>80</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>shulgan_drake_nagast</Skin></Row>
+                <Row><Resource>r_ut_Mount Skin Scroll</Resource><Quantity>1</Quantity><Price>80</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>bluetail_runner_nagast</Skin></Row>
+                <Row><Resource>r_Faction Clanstone</Resource><Quantity>1</Quantity><Price>30</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+            </Stock>
+        </Quartermaster>
+        <Quartermaster>
+            <Template>v13_faction_quartermaster.xml</Template>
+            <Name>Raider Quartermaster</Name>
+            <ObjectSpaceGuid>12001109</ObjectSpaceGuid>
+            <ObjectGuid>10003</ObjectGuid>
+            <Alliance>2</Alliance>
+            <Stock>
+                <Row><Resource>r_Grenade_Faction</Resource><Quantity>1</Quantity><Price>1</Price><MinRank>0</MinRank><MaxPerPurchase>100</MaxPerPurchase></Row>
+                <Row><Resource>r_Raider Banner Cape</Resource><Quantity>1</Quantity><Price>5</Price><MinRank>0</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_Raider Trimmed Cape</Resource><Quantity>1</Quantity><Price>40</Price><MinRank>1</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_Raider Ornate Cape</Resource><Quantity>1</Quantity><Price>80</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_ut_XP Boost 1 Hour</Resource><Quantity>1</Quantity><Price>10</Price><MinRank>0</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_ut_XP Boost 3 Hours</Resource><Quantity>1</Quantity><Price>25</Price><MinRank>0</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_ut_XP Boost 8 Hours</Resource><Quantity>1</Quantity><Price>60</Price><MinRank>0</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_ut_Item Skin Scroll</Resource><Quantity>1</Quantity><Price>40</Price><MinRank>1</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>skin_gutripper</Skin></Row>
+                <Row><Resource>r_ut_Item Skin Scroll</Resource><Quantity>1</Quantity><Price>40</Price><MinRank>1</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>skin_moonclaw_targe</Skin></Row>
+                <Row><Resource>r_ut_Mount Skin Scroll</Resource><Quantity>1</Quantity><Price>80</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>tribeland_bear_raiders</Skin></Row>
+                <Row><Resource>r_ut_Mount Skin Scroll</Resource><Quantity>1</Quantity><Price>80</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>death_pig_raiders</Skin></Row>
+                <Row><Resource>r_ut_Mount Skin Scroll</Resource><Quantity>1</Quantity><Price>80</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>bluetail_runner_raiders</Skin></Row>
+                <Row><Resource>r_Faction Clanstone</Resource><Quantity>1</Quantity><Price>30</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+            </Stock>
+        </Quartermaster>
+        <Quartermaster>
+            <Template>u19_faction_quartermaster.xml</Template>
+            <Name>Trinity Quartermaster</Name>
+            <ObjectSpaceGuid>12001108</ObjectSpaceGuid>
+            <ObjectGuid>10003</ObjectGuid>
+            <Alliance>3</Alliance>
+            <Stock>
+                <Row><Resource>r_Grenade_Faction</Resource><Quantity>1</Quantity><Price>1</Price><MinRank>0</MinRank><MaxPerPurchase>100</MaxPerPurchase></Row>
+                <Row><Resource>r_Trinity Banner Cape</Resource><Quantity>1</Quantity><Price>5</Price><MinRank>0</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_Trinity Trimmed Cape</Resource><Quantity>1</Quantity><Price>40</Price><MinRank>1</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_Trinity Ornate Cape</Resource><Quantity>1</Quantity><Price>80</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_ut_XP Boost 1 Hour</Resource><Quantity>1</Quantity><Price>10</Price><MinRank>0</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_ut_XP Boost 3 Hours</Resource><Quantity>1</Quantity><Price>25</Price><MinRank>0</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_ut_XP Boost 8 Hours</Resource><Quantity>1</Quantity><Price>60</Price><MinRank>0</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+                <Row><Resource>r_ut_Item Skin Scroll</Resource><Quantity>1</Quantity><Price>40</Price><MinRank>1</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>skin_triune_blade</Skin></Row>
+                <Row><Resource>r_ut_Item Skin Scroll</Resource><Quantity>1</Quantity><Price>40</Price><MinRank>1</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>skin_trinity_aegis</Skin></Row>
+                <Row><Resource>r_ut_Mount Skin Scroll</Resource><Quantity>1</Quantity><Price>80</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>horse_trinity</Skin></Row>
+                <Row><Resource>r_ut_Mount Skin Scroll</Resource><Quantity>1</Quantity><Price>80</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>garmir_trinity</Skin></Row>
+                <Row><Resource>r_ut_Mount Skin Scroll</Resource><Quantity>1</Quantity><Price>80</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>eradan_trinity</Skin></Row>
+                <Row><Resource>r_ut_Mount Skin Scroll</Resource><Quantity>1</Quantity><Price>80</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase><Skin>bluetail_runner_trinity</Skin></Row>
+                <Row><Resource>r_Faction Clanstone</Resource><Quantity>1</Quantity><Price>30</Price><MinRank>2</MinRank><MaxPerPurchase>1</MaxPerPurchase></Row>
+            </Stock>
+        </Quartermaster>
+    </Quartermasters>
+    <XpBoost>
+        <Enabled>true</Enabled>
+        <Rate>0.75</Rate>
+        <MaxTotalSeconds>0</MaxTotalSeconds>
+        <PersistStepSeconds>60</PersistStepSeconds>
+        <Items>
+            <Item><Resource>r_ut_XP Boost 1 Hour</Resource><Seconds>3600</Seconds></Item>
+            <Item><Resource>r_ut_XP Boost 3 Hours</Resource><Seconds>10800</Seconds></Item>
+            <Item><Resource>r_ut_XP Boost 8 Hours</Resource><Seconds>28800</Seconds></Item>
+        </Items>
+    </XpBoost>
+</Config>

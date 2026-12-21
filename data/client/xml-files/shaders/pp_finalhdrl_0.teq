@@ -1,0 +1,88 @@
+//Final pass shader
+
+#include "shaderconfig.frag"
+#include "HDRLUtils.frag"
+
+
+texture BloomColor  : REPTexturePrevBlendTex;
+texture SceneColor  : REPTextureSceneColor;
+
+
+sampler2D BloomSampler =
+sampler_state
+{
+    Texture = <BloomColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+    // Explicit, not behind SET_SAMPLERSTATE: the engine never defines that macro, so the guarded
+    // states never compiled in and this sampler ran with whatever filter the previous pass left on
+    // its stage. Every post pass begins with D3DXFX_DONOTSAVESTATE; pp_aftercombiner_0 sets s0/s1
+    // to Point/Point each frame and nothing before this composite re-sets s0 except pp_godray
+    // (Linear), which only runs with the sun near the screen and godrays on. The rest of the
+    // time FinalBloom (quarter resolution, technique ScaleX/Y = 4) was magnified 4x with POINT
+    // filtering: 4x4-pixel blocks in every HDR glow. Field report 2026-09-15: "pixelation" on
+    // spell effects, worst on mana missile and the water-magic charge - both are large HDRL glow
+    // quads. FinalBloom is a one-level render target, so MipFilter = None.
+    MinFilter = Linear;
+    MagFilter = Linear;
+    MipFilter = None;
+};
+
+sampler2D SceneSampler =
+sampler_state
+{
+    Texture = <SceneColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+    // 1:1 read of the scene target (Point is exact) - the same never-active intent, now explicit.
+    MinFilter = Point;
+    MagFilter = Point;
+    MipFilter = None;
+};
+
+
+
+
+float4 FinalHDRL_1_1(in float2 Tex : TEXCOORD0 ,in float2 Tex2 :TEXCOORD1  ) : COLOR0
+{
+	float4 SceneC = tex2D(SceneSampler,Tex);
+	float4 BloomC = tex2D(BloomSampler,Tex2);
+	
+	
+	//first tonemap it
+	float4 OutColor = SceneC;
+	
+	OutColor += BloomC * BLOOM_MULTIPLIER;
+	//OutColor = 1.7f;
+	
+	return OutColor;
+}
+
+
+
+
+//
+//
+
+technique FinalHDRLTechnique
+<
+  float ScaleX = 4.0f;
+  float ScaleY = 4.0f;
+>
+{
+    pass P0
+    {
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+        ZEnable = FALSE;
+	ZWriteEnable = FALSE;
+	CullMode = CCW;
+   
+        VertexShader = null;
+        //PixelShader = compile ps_2_0 FinalHDRL();
+        PixelShader = compile ps_1_1 FinalHDRL_1_1();
+        ZEnable = false;
+    
+    }
+}

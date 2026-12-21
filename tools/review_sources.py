@@ -7,7 +7,7 @@ jdk = Path(sys.argv[1]) / "bin"
 base = Path("local/dev/cutoff")
 out = Path("local/review")
 out.mkdir(exist_ok=True, parents=True)
-sources = sorted(Path("src/server/recovered").rglob("*.java"))
+sources = sorted(Path("src/server/patched/recovered").rglob("*.java"))
 subprocess.run([jdk/"javac.exe", "-proc:none", "-implicit:none", "-encoding", "UTF-8",
                 "-cp", str(base)+";local/dev/test1048.jar", "-d", out, *sources], check=True)
 

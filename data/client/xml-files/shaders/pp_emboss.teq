@@ -1,0 +1,98 @@
+//Emboss Sample
+
+
+#include "shaderconfig.frag"
+
+texture SourceColor : REPTextureSourceColor = NULL;
+
+
+sampler2D SrcColorSampler =
+sampler_state
+{
+    Texture = <SourceColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Linear;
+    MagFilter = Linear;
+    MipFilter = Linear;
+#endif
+};
+
+
+
+float4 HardFilter( in float2 Tex : TEXCOORD0 ) : COLOR0
+{
+	float4 Color = tex2D( SrcColorSampler, Tex);
+	Color.rgb = (Color.r + Color.b + Color.b)/3.0f;
+
+	if (Color.r<0.2 || Color.r>0.8) Color.r = 0.0f; else Color.r = 1.0f;
+	if (Color.g<0.2 || Color.g>0.8) Color.g = 0.0f; else Color.g = 1.0f;
+	if (Color.b<0.2 || Color.b>0.8) Color.b = 0.0f; else Color.b = 1.0f;
+	
+	return Color;
+	
+}
+
+
+float4 EmbossFilter( in float2 Tex : TEXCOORD0 ) : COLOR0
+{
+
+	float4 Color = 0.5f;
+	Color.w = 1.0f;
+	Color -= tex2D( SrcColorSampler, Tex.xy-0.001)*2.0f;
+	Color += tex2D( SrcColorSampler, Tex.xy+0.001)*2.0f;
+	
+	
+	Color.rgb = (Color.r+Color.g+Color.b)/3.0f;
+	
+	return Color;
+	
+}
+
+float4 SharpenFilter( in float2 Tex : TEXCOORD0 ) : COLOR0
+{
+
+	float4 Color = tex2D( SrcColorSampler, Tex.xy);
+	Color -= tex2D( SrcColorSampler, Tex.xy+0.0001)*10.0f;
+	Color += tex2D( SrcColorSampler, Tex.xy-0.0001)*10.0f;	
+
+	return Color;
+}
+
+float4 RockFilter( in float2 Tex : TEXCOORD0 ) : COLOR0
+{
+
+	float4 Color = tex2D( SrcColorSampler, Tex.xy);
+	float4 First = tex2D( SrcColorSampler, Tex.xy+0.0001);
+	float4 Second = tex2D( SrcColorSampler, Tex.xy-0.0001);
+	float4 Third = tex2D( SrcColorSampler, float2(Tex.x+0.0001,Tex.y));
+	
+	float4 Av = (First+Second+Third/3.0f)*0.7f;
+
+	Color += Av;	
+	
+	//Color -= First*10.0f;
+	//Color += Second*10.0f;	
+
+	return Color;
+}
+
+
+//
+//
+
+technique EmbossSample
+{
+    pass P0
+    {
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+   
+        VertexShader = null;
+        PixelShader = compile ps_2_0 SharpenFilter();
+        ZEnable = false;
+    
+    }
+}

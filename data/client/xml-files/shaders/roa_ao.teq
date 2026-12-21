@@ -1,0 +1,45 @@
+#include "roa_ssao.frag"
+
+
+struct VS_INPUT
+{
+    float4 Pos					: POSITION;
+    float2 Tex				    : TEXCOORD0;
+};
+
+struct VS_OUTPUT
+{
+    float4 Pos  			: POSITION;
+    float2 Tex  			: TEXCOORD0;
+};
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+	Out.Pos = Input.Pos;
+	Out.Tex.xy = 	Input.Tex.xy;
+	return Out;
+}
+
+float4 AO(VS_OUTPUT Input) : COLOR0
+{
+	float4 AO;	
+	AO = saturate(calculateSSAOValue2(Input.Tex));
+	//AO = 0.1;
+	return AO;
+}
+
+
+technique AOTechnique {
+    pass P0 {
+        ZEnable = false;
+		ZWriteEnable = false;
+		CullMode = CCW;
+        Lighting       = false;
+        AlphaBlendEnable = false;
+        AlphaTestEnable = false;
+		ColorWriteEnable = RED; 
+        VertexShader = compile vs_3_0 VS();
+        PixelShader = compile ps_3_0 AO();    
+    }
+}

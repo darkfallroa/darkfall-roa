@@ -1,0 +1,250 @@
+//Final pass shader
+#include "shaderconfig.frag"
+#include "roa_ssao.frag"
+
+// #294: shadow-aware SSAO fade. A cascade-shadowed pixel already encodes occlusion (the shadow
+// term darkened it), so applying full-strength SSAO on top double-darkens it and makes the SSAO
+// noise/halos glaring in dark areas ("SSAO bleeding in shadows"). The apply pass therefore fades
+// the AO contribution by the pixel's shadow visibility, reconstructed from the G-buffer depth.
+//
+// 2026-09-20: this pass now takes its shadow term from the SHARED receive path
+// (CalculateCascadedShadowLit in cascadedshadowmap.frag) instead of its own private kernel, and
+// applies the same two receiver-side masks the materials apply. The private AoApplyShadowLit()
+// that used to live here read ONE texel of the phase-0 bake with its own copy of the cascade
+// compare, no blend band, no sun-facing gate and no snow lift -- four divergences from what the
+// materials actually draw, every one of which prints: a sharp AO rim inside every soft shadow, and
+// a shadow-shaped hole in the ambient occlusion on sun-facing-away and snowy surfaces where the
+// material renders no shadow at all. The KERNEL, though, stays the cheapest one the shared path
+// offers, whatever the client's shadow tier is: SHADOW_BOX_WIDTH 1 pinned below, a 2x2 texel
+// footprint = 4 fetches per phase (8 over both phases, 16 inside a blend band) -- the same footprint
+// the private kernel had, now with the coverage weights, the second phase, the blend and the masks.
+// This is a modulation factor, not a visible edge, and the pass runs fullscreen at SSAA resolution;
+// the tier's own kernel (9 to 25 fetches per phase) would put it straight back where 2026-09-16
+// found it.
+//
+// HISTORY (2026-09-16, GPU timers): this comment used to say "force the cheap 4-tap PCF (quality 1)",
+// and that was true when quality 1 WAS a 4-tap kernel. The 2026-09-07/09 sub-texel + dense-box PCF
+// rewrite made quality 1 a 16-tap box, doubled again on the two-phase atlas -- so this fullscreen
+// pass, running at SSAA resolution, had quietly become a second shadow-receive pass: with the 16-tap
+// AO blur and the 9-tap cave lookup, 42-58 fetches per scene pixel. Measured on the dev box as a flat
+// ~9.5 ms "resolve" stage in every scene, the largest single GPU item in the open world.
+#ifdef SHADER_SHADOW_SMOOTHING_QUALITY
+#undef SHADER_SHADOW_SMOOTHING_QUALITY
+#endif
+#define SHADER_SHADOW_SMOOTHING_QUALITY 0
+// Pin the shared path's kernel for THIS translation unit only (cascadedshadowmap.frag's ladder is
+// #ifndef-guarded): 1 texel wide = a 2x2 texel box, 4 fetches. Quality 0 alone would give the Low
+// tier's W=2 box, 9 fetches per phase.
+#define SHADOW_BOX_WIDTH 1
+#include "cascadedshadowmap.frag"
+
+// #296: cave / under-cover extension of the same fade. The #296 lighting scales sun + sky-ambient by
+// sky visibility (top-down occlusion map, deep CAVE_RAMP_START..END metres-below-cover ramp in
+// snowocclusion.frag), so covered spaces are ALREADY darkened by the material shaders -- full-strength
+// SSAO there double-darkens exactly like a cascade shadow does. Pull in skyOcclusionForLighting (and
+// its snow_occlusion_map sampler / REEnvSnowOcclusionMatrix); the include is idempotent via its own
+// __SNOW_OCCLUSION_FRAG__ guard.
+#include "snowocclusion.frag"
+
+// Distance fade for the sky-visibility term: SKYVIS_FADE_START/END now come from snowocclusion.frag
+// (included above) -- the ONE shared definition all skyVis consumers use. This file used to carry its
+// own guarded 90/120 copy, which silently went stale when the lighting fade moved to 300/360 --
+// full-strength SSAO landed on top of fully darkened cave geometry in the 120..360m band.
+
+// Residual AO kept in FULL shadow, so the fade is a soft rolloff and not a hard cutoff:
+// 0.2 leaves 20% of the SSAO darkening on fully shadowed pixels (tunable).
+#define SSAO_SHADOW_RESIDUAL 0.2f
+
+// Matrices for the position reconstruction + the cascade-select depth. Declared exactly like
+// roa_objlight.teq / matrix.frag so the shared definitions in SF_POST_PROCESS_POOL match.
+// Pushed explicitly by SFEffectRenderTargetManager::renderSSAO -- this standalone post pass does
+// NOT go through applyEnvironmentParameters/the per-object applier (see REEnvSnowAmount below).
+const shared float4x4 ViewMatrix       : REPViewMatrix;
+const shared float4x4 ProjectionMatrix : REPProjectionMatrix;
+const shared matrix   ViewProjMatrix   : REPViewProjectionMatrix;
+// #296: sky-vis validity flag pushed by renderSSAO (1 = occlusion map + zenith matrix validly
+// published). Gates the cave AO compensation independently of the shadow toggle; an unbound
+// float defaults to 0, so the cave term fails open (skyTerm = 1) exactly like the splits gate.
+float SkyVisEnabled : REBSkyVisEnabled;
+
+// snow weather: fade the SSAO darkening as snow covers the world, so the white snow blanket isn't shaded grey
+// by screen-space ambient occlusion along the terrain shape. Pushed explicitly from C++ (SFEffectRenderTargetManager
+// ::renderSSAO) because this post pass does NOT go through applyEnvironmentParameters. 0 = full SSAO, 1 = none.
+float REEnvSnowAmount : REEnvSnowAmount = 0.0;
+
+texture AOTexture : REPAOTexture;
+sampler2D AOSampler =
+sampler_state
+{
+    Texture = <AOTexture>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+	// TODO: perhaps Point?
+    //MinFilter = Point;
+    //MagFilter = Point;
+	//MinFilter = GAUSSIANQUAD;
+	//MagFilter = GAUSSIANQUAD;
+     MinFilter = Linear;
+     MagFilter = Linear;
+	BorderColor = 0;
+};
+
+struct VS_INPUT
+{
+    float4 Pos					: POSITION;
+    float2 Tex				    : TEXCOORD0;
+};
+
+struct VS_OUTPUT
+{
+    float4 Pos  			: POSITION;
+    float4 Tex  			: TEXCOORD0;
+};
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+	Out.Pos = Input.Pos;
+	Out.Tex.xy = 	Input.Tex.xy;
+	return Out;
+}
+
+// Snow lift, the same constant and the same up-facing coverage mask the materials use
+// (roa_1d_terrain.teq:1592, roa_1pshader.teq:1466): snow stays bright in sun-shadow, so the
+// material lifts its shadow factor toward lit as ground snow covers. Without the same lift here,
+// the AO pass reads a snowy pixel as fully shadowed and drains its SSAO to the residual while the
+// material draws no shadow on it.
+#define SNOW_SHADOW_FLOOR 0.65
+
+float4 AO_Apply(VS_OUTPUT Input) : COLOR0
+{
+
+	float4 OutColor;
+	float2 textCoord = Input.Tex;
+
+	// AO blur: the same 4x4 AO-texel footprint the old 16-tap loop covered (offsets -2..+1 texels), as
+	// FOUR bilinear taps at +-1 texel -- AOSampler is Linear, so each tap already averages the 2x2 block
+	// around it. AOTexture is backbuffer-sized while this pass runs at scene (SSAA) resolution, so
+	// pixelSize is one AO texel, not one output pixel.
+	float2 pixelSize = float2((1.0f/BACKBUFFER_WIDTH), (1.0f/BACKBUFFER_HEIGHT));
+	float2 c = textCoord - 0.5f * pixelSize;   // shift half a texel so the four taps span texels -2..+1 like before
+	float finalAo = 0.25f * ( tex2D(AOSampler, c + float2(-pixelSize.x, -pixelSize.y))
+	                        + tex2D(AOSampler, c + float2( pixelSize.x, -pixelSize.y))
+	                        + tex2D(AOSampler, c + float2(-pixelSize.x,  pixelSize.y))
+	                        + tex2D(AOSampler, c + float2( pixelSize.x,  pixelSize.y)) );
+
+
+	// #294: shadow-aware fade. NumberOfShadowSplits (cascadedshadowmap.frag) is pushed by renderSSAO:
+	// the real split count while shadow mapping is on, 0 while it is off -- and an unbound int defaults
+	// to 0, so the modulation FAILS OPEN to litness=1 (no change) whenever the shadow set isn't bound.
+	// depth <= 0.001 = sky/unwritten G-buffer, same skip convention as roa_objlight.teq; sky keeps
+	// litness 1 (AO is ~1 there anyway). Written as a select (cmp), not arithmetic masking, so a NaN
+	// from the unbound-matrix path (0-divides) can never leak through the disabled side.
+	float depth = tex2D(ZBufferSampler, textCoord.xy).r; // G-buffer linear eye distance
+	// Position reconstruction -- same idiom as roa_objlight.teq (#283): view-space ray through this
+	// pixel from the projection matrix (D3D LH, view looks down +Z; NDC y is texture y flipped),
+	// scaled by the eye distance, then rotated view->world. mul(M,v) is the inverse rotation of the
+	// shader's world->view mul(v,M), giving the eye-relative WORLD position -- exactly what material
+	// shaders pass to the cascade lookup as WorldPos (their world matrices are camera-relative).
+	float2 ndc = float2(textCoord.x * 2.0 - 1.0, 1.0 - textCoord.y * 2.0);
+	float3 viewDir = normalize(float3(ndc.x / ProjectionMatrix._11, ndc.y / ProjectionMatrix._22, 1.0));
+	float3 surfView = viewDir * depth;                        // view-space surface position (eye at origin)
+	float3 worldPosRel = mul((float3x3)ViewMatrix, surfView); // view -> eye-relative world
+	// cascade-select depth: materials use Out.Position.z = mul(WorldPos, VIEW_PROJECTION_MATRIX).z
+	float ZPos = mul(float4(worldPosRel, 1.0f), ViewProjMatrix).z;
+	// 0 = fully shadowed, 1 = lit. The visibility term is the shared cascade lookup
+	// (CalculateCascadedShadowLit, NOT the CalculateCascadedShadowDirLight entry point) so the
+	// distance fade is NOT folded into it: folded-in, L->0 beyond the shadow fade distance on FULLY
+	// LIT ground and litness would sink to the residual -- a visible SSAO drain band on sunny
+	// unshadowed terrain. Instead the fade must pull litness toward 1 (full SSAO): beyond the fade
+	// distance no shadow darkening renders, so there is nothing to compensate for.
+	// Everything gradient-derived FIRST, outside the gate below: ddx/ddy (the bias input) and tex2D
+	// (the G-buffer normal, which computes its own gradients) are both illegal inside dynamic flow
+	// control. The reconstructed position is per-pixel, so its screen derivatives describe the
+	// visible surface just as a material shader's would; the normal is unpacked, oriented and
+	// rotated to world exactly as roa_objlight.teq:113-116 does it.
+	SHADOW_BIAS_INPUT Bias = ShadowBiasInput(float4(worldPosRel, 1.0f), ZPos);
+	float3 nView = UnpackGbufferNormal(tex2D(NormalSampler, textCoord.xy).xy);
+	if (dot(nView, normalize(surfView)) > 0.0)   // orient the reconstructed z toward the eye
+		nView.z = -nView.z;
+	float3 nWorld = mul((float3x3)ViewMatrix, nView);
+
+	float fade = CalculateShadowFade(ZPos); // 1 near (trust PCF), 0 past SHADOW_FADE_END (full SSAO)
+	float shadowLit = 1.0f;
+	// The same gate the material entry points use (cascadedshadowmap.frag): past the fade distance,
+	// or with the caster below 2 degrees, `fade` is 0 and shadowLit is 1 whatever the cascade says,
+	// so skip the cascade entirely -- which since the shared path landed is two split evaluations,
+	// not one texel. Uniform in its second term, per-pixel in its first.
+	[branch]
+	if (ZPos < SHADOW_FADE_END && CalculateCasterElevationFade() > 0.0f)
+	{
+		float L_pcf = saturate(CalculateCascadedShadowLit(float4(worldPosRel, 1.0f), ZPos, SHADOW_EPSILON, Bias));
+		// The two receiver-side masks the materials apply to the same term, in the same order.
+		// Without them this pass darkens the AO in the shape of a shadow the materials never draw:
+		// on snow (which the materials lift toward lit) and on every surface turned away from the
+		// sun (which receives no direct light for a shadow to remove).
+		float snowCover = saturate(REEnvSnowAmount * saturate(nWorld.y * 1.2));   // up-facing ground only
+		L_pcf = lerp(L_pcf, max(L_pcf, SNOW_SHADOW_FLOOR), snowCover);
+		L_pcf = saturate(MaskShadowBySunFacing(L_pcf, nWorld, -PLANET_LIGHTDIR_COMMON));
+		shadowLit = lerp(1.0f, lerp(SSAO_SHADOW_RESIDUAL, 1.0f, L_pcf), fade);
+	}
+	// #296: sky-visibility (cave / under-cover) darkening, the OTHER pre-darkening source. Same
+	// depth-ramped occlusion the lighting uses (skyOcclusionForLighting: 0 until 2.5m below cover,
+	// 1 by 8m below -- exteriors keep their SSAO, deep interiors/caves fade to the residual) and the
+	// same 90->120m distance fade as computeSkyVis. depth (G-buffer linear eye distance) IS
+	// length(worldPosRel) -- viewDir above is normalized and the view->world rotate preserves length --
+	// so it doubles as the fade distance. The occlusion map + matrix ride the SAME native gate as the
+	// shadow set (renderSSAO's ShadowFadeOn): whenever NumberOfShadowSplits > 0 they are bound and
+	// published; when the gate is off, splits == 0 selects the litness=1 side, so the unbound
+	// matrix's 0-divide NaN is dropped by the cmp select exactly like the shadow path's.
+	float skyDistFade = saturate((depth - SKYVIS_FADE_START) / (SKYVIS_FADE_END - SKYVIS_FADE_START));
+	float skyVis = lerp(1.0f - skyOcclusionForLighting(worldPosRel), 1.0f, skyDistFade);
+	// #296 cave fix: NO residual for the cave term (unlike the cascade term above). Raw screen-space AO
+	// is strongly view-dependent (grazing angles pump it), and against a dark ambient-floor cave even
+	// 20% of a strong AO reads as a dirty crust that comes and goes with camera angle on some
+	// buildings. Deep cover already encodes its occlusion in the cave darkening itself -- kill SSAO
+	// there entirely; outdoors (skyVis 1) is untouched, shallow cover scales smoothly.
+	float skyLit = skyVis;
+	// #296 cave fix: each term gates INDEPENDENTLY, then the strongest darkening source governs (min)
+	// -- a pixel dimmed by cascade shadow OR by cave darkening is already dark, so SSAO never stacks.
+	// The cave term used to ride the splits gate, so with video shadows OFF litness locked to 1 and
+	// full-strength SSAO landed on darkened cave geometry (field report). SkyVisEnabled is pushed by
+	// renderSSAO whenever the occlusion map + zenith matrix are validly published, independent of the
+	// shadow toggle. Selects (cmp), not arithmetic masking, so the disabled side's NaNs (unbound
+	// matrix 0-divides) can never leak through -- same convention as before.
+	float shadowTerm = (NumberOfShadowSplits > 0) ? shadowLit : 1.0f;
+	float skyTerm    = (SkyVisEnabled > 0.5f)     ? skyLit    : 1.0f;
+	float litness    = (depth > 0.001) ? min(shadowTerm, skyTerm) : 1.0f;
+
+   // Fade SSAO out under snow. SSAO uses a 4x4 tiled noise-rotation kernel (roa_ssao.frag Sphere4x4_16),
+   // which prints a fine regular lattice on flat white snow (no albedo to hide it). Snow amount RAMPS 0..1, so a
+   // plain (1-snow) leaves 10-50% of that noise visible mid-cycle = the "pixelation" on the ground. Multiply the
+   // snow term so SSAO is fully gone once snow is even moderately present (>= ~0.5), keeping snow clean.
+   // #294: litness fades the AO where the pixel is already shadow-darkened (see above).
+   OutColor = float4(0,0,0,(1-finalAo) * saturate(1.0 - REEnvSnowAmount * 2.0) * litness);
+   //OutColor = float4(0,0,0,0);
+	//OutColor = float4(finalAo,finalAo,finalAo,1);
+	//OutColor = float4(surfaceNormal.x,surfaceNormal.y,0,1);
+	
+	
+	return OutColor;
+}
+
+
+technique AOApplyTechnique {
+    pass P0 {
+        ZEnable = false;
+		ZWriteEnable = false;
+		CullMode = CCW;
+        Lighting       = false;
+		// blend into backbuffer
+        AlphaBlendEnable = true;
+		SRCBlend = SRCALPHA;
+		DestBlend = INVSRCALPHA;
+        AlphaTestEnable = false;
+		ColorWriteEnable = RED|BLUE|GREEN; 
+        VertexShader = compile vs_3_0 VS();
+        PixelShader = compile ps_3_0 AO_Apply();
+    }
+}
+// cache-buster: sky-occlusion enclosure test (snowocclusion.frag) 2026-08-22

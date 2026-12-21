@@ -1,0 +1,163 @@
+// Decompiled from the shipped class; may need hand fixes to recompile
+/*
+ * Decompiled with CFR 0.152.
+ */
+package spenefett.gamelogic.framework.object.specialeffect.effects;
+
+import spenefett.gamelogic.framework.object.specialeffect.atoms.SFSpecialEffectAtom;
+import spenefett.gamelogic.framework.object.specialeffect.atoms.SFSpecialEffectMeshAtom;
+import spenefett.gamelogic.framework.object.specialeffect.effects.SFSpecialEffect;
+import spenefett.util.SFColorRGBA;
+import spenefett.util.SFVector3;
+
+public class SFSpecialEffectMeshCircleOrbit
+extends SFSpecialEffect {
+    private SFSpecialEffectMeshAtom MeshAtom = null;
+    private nst TrajectoryOnSpherePlane = null;
+    private String MeshXML = null;
+    private float XRadius = 10.0f;
+    private float ZRadius = 10.0f;
+    private float TimeOfOneRevolution = 100.0f;
+    private SFColorRGBA MeshColor = SFColorRGBA.BRIGHT_WHITE;
+
+    public SFSpecialEffectMeshCircleOrbit() {
+        this.EffectClassType = 37;
+    }
+
+    @Override
+    protected void doTickSpecialEffect() {
+        super.doTickSpecialEffect();
+        if (!this.UpdateOutsideCameraRange && this.isCameraReady()) {
+            float f = SFVector3.distance(this.getTargetPosition(), this.getCameraReadOnlyPosition());
+            if (f < this.getMaxCamDistUpdateSpecialEffect()) {
+                this.updateObject();
+            }
+        } else {
+            this.updateObject();
+        }
+    }
+
+    private void updateObject() {
+        SFVector3 sFVector3 = this.TrajectoryOnSpherePlane.ajr(this.CurrentTime.TotalTime);
+        nir nir2 = this.TrajectoryOnSpherePlane.cbx();
+        sFVector3.add(this.getTargetPosition());
+        this.MeshAtom.setPosition(sFVector3);
+        this.MeshAtom.setRotation(nir2);
+    }
+
+    @Override
+    protected void cleanUpSpecialEffect() {
+        super.cleanUpSpecialEffect();
+        this.removeMesh();
+    }
+
+    @Override
+    protected int getMainEffectObjectType() {
+        return 1;
+    }
+
+    @Override
+    protected void initializeSpecialEffect() {
+        super.initializeSpecialEffect();
+        this.createTrajectory();
+        this.createMesh();
+        this.updateObject();
+    }
+
+    private void createTrajectory() {
+        this.TrajectoryOnSpherePlane = new nst();
+        this.TrajectoryOnSpherePlane.azq(this.XRadius);
+        this.TrajectoryOnSpherePlane.apj(this.ZRadius);
+        this.TrajectoryOnSpherePlane.setTimeOfOneRevolution(this.TimeOfOneRevolution);
+    }
+
+    protected void createMesh() {
+        this.MeshAtom = (SFSpecialEffectMeshAtom)AtomFactory.createSpecialEffectAtom(11);
+        this.MeshAtom.setGUID(this.getMainAtomGuid());
+        this.MeshAtom.setActive(true);
+        this.MeshAtom.setDefaultValues();
+        this.MeshAtom.setMeshXML(this.MeshXML);
+        this.MeshAtom.setPosition(this.getTargetPosition());
+        this.MeshAtom.setRotation(new nir());
+        this.MeshAtom.setDiffuseColor(this.MeshColor);
+        this.MessageDelegator.aaa(this.MeshAtom);
+    }
+
+    protected void removeMesh() {
+        if (this.MeshAtom != null) {
+            SFSpecialEffectAtom.getSpecialEffectAtomGarbageCollector().setAtomScheduledForRemoval(this.MeshAtom);
+            this.MeshAtom = null;
+        }
+    }
+
+    @Override
+    protected void copyValues(SFSpecialEffect sFSpecialEffect) {
+        super.copyValues(sFSpecialEffect);
+        SFSpecialEffectMeshCircleOrbit sFSpecialEffectMeshCircleOrbit = (SFSpecialEffectMeshCircleOrbit)sFSpecialEffect;
+        sFSpecialEffectMeshCircleOrbit.MeshXML = this.MeshXML;
+        sFSpecialEffectMeshCircleOrbit.XRadius = this.XRadius;
+        sFSpecialEffectMeshCircleOrbit.ZRadius = this.ZRadius;
+        sFSpecialEffectMeshCircleOrbit.TimeOfOneRevolution = this.TimeOfOneRevolution;
+        sFSpecialEffectMeshCircleOrbit.MeshColor = this.MeshColor;
+    }
+
+    @Override
+    public void setDefaultValues() {
+        this.MeshXML = "Dummy";
+        this.XRadius = 10.0f;
+        this.ZRadius = 10.0f;
+        this.TimeOfOneRevolution = 100.0f;
+        this.MeshColor = SFColorRGBA.BRIGHT_WHITE;
+    }
+
+    public String getMeshXML() {
+        return this.MeshXML;
+    }
+
+    public void setMeshXML(String string) {
+        this.MeshXML = string;
+    }
+
+    public float getTimeOfOneRevolution() {
+        return this.TimeOfOneRevolution;
+    }
+
+    public void setTimeOfOneRevolution(float f) {
+        this.TimeOfOneRevolution = f;
+    }
+
+    public float getXRadius() {
+        return this.XRadius;
+    }
+
+    public void setXRadius(float f) {
+        this.XRadius = f;
+    }
+
+    public float getZRadius() {
+        return this.ZRadius;
+    }
+
+    public void setZRadius(float f) {
+        this.ZRadius = f;
+    }
+
+    public SFColorRGBA getMeshColor() {
+        return this.MeshColor;
+    }
+
+    public void setMeshColor(SFColorRGBA sFColorRGBA) {
+        this.MeshColor = sFColorRGBA;
+    }
+
+    @Override
+    public SFSpecialEffectAtom getAtom(int n) {
+        return this.MeshAtom;
+    }
+
+    @Override
+    public int getAtomCount() {
+        return 1;
+    }
+}
+

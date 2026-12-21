@@ -1,0 +1,135 @@
+
+//Worst technique
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "environment.frag"
+#include "stdio.frag"
+#include "atmosphere.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "texture.frag"
+
+
+struct VS_OUTPUT
+{
+    float4  Pos     : POSITION;
+    float4  Diffuse : COLOR0;
+    float3  Light	: COLOR1;
+    float2  Tex0    : TEXCOORD0;
+    float3  Reflect : TEXCOORD1;
+    float   Fog	    : FOG;
+};
+
+
+VS_OUTPUT SwordVS(STD_VS_INPUT Input)
+{
+   VS_OUTPUT Out = (VS_OUTPUT)0;
+   
+
+
+    float4x4 WorldView = mul(WORLD_MATRIX, VIEW_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+
+    float3 Norm = mul(Input.Norm,(float3x3)WORLD_MATRIX);
+    float3 P = mul(Input.Pos, (float4x3)WorldView);  // position (view space)
+    float3 N = normalize(mul(Input.Norm, (float3x3)WorldView)); // normal (view space)
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+
+
+	
+    Out.Pos  = mul(float4(P, 1), PROJECTION_MATRIX);             // position (projected)
+    
+    
+    
+    float3 PView = P;
+    float3 LView = normalize(mul(L, (float3x3)VIEW_MATRIX));
+    float3 NView = N;
+    
+	
+    float3 V = -normalize(PView);                            	 // view direction (view space)
+    float3 Reflection = reflect(V,NView);
+    float Dot = dot(Reflection,LView);
+    Dot = pow(Dot,8)*0.6f;
+    
+
+    Out.Diffuse = saturate((max(0.0f,dot(WorldNorm,L)) * PLANET_LIGHTCOLOR_COMMON) + ATMOSPHERE_AMBIENT);
+    
+    Out.Diffuse.w = saturate(Dot) + 1.0f/255.0f;//0.01f;
+   
+    float3 LDir = CalculateSpeneBumpLightQuat(WorldNorm,L);
+    Out.Light = normalize(LDir);
+    
+    Out.Reflect = Reflection;
+    
+ 
+    Out.Tex0  = Input.Tex;
+    Out.Fog = CalculateFog(Out.Pos.z);   
+    
+    return Out;
+}
+
+
+
+
+
+
+
+float4 SwordPS(VS_OUTPUT Input) : COLOR
+{
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex0);
+	float4 EnvMap = texCUBE(Environment_Sampler, Input.Reflect);
+	//float dotter = CalculateSpeneBumpPixel(BaseTex.xyz,Input.Light.xyz);	
+	float dotter = CalculateSpeneBumpPixelReflect(BaseTex.xyz,Input.Light.xyz);	
+
+	Out = BaseTex * EnvMap*2;
+	Out += BaseTex*dotter;
+	Out *= Input.Diffuse;
+	//Out.a = Input.Diffuse.a;
+	Out.a = getAlphaTestValHDR(BaseTex.a)*Input.Diffuse.a;
+	
+	return Out;
+
+}
+
+
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+    
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+	
+        AlphaTestEnable = TRUE;
+        ALPHAREF = 0;
+        ALPHAFUNC = NOTEQUAL;
+
+        AlphaBlendEnable = false;
+        
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+	
+		FogEnable = TRUE;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_1_1 SwordVS();
+        PixelShader  = compile ps_1_1 SwordPS();
+       
+
+    }
+}

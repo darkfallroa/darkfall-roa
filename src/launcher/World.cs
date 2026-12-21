@@ -116,8 +116,6 @@ sealed class World(string root, string classes, string data, string pipe, int pr
         Set("createTimeoutMs",0);
         Set("mapshare.file",At("state/map_sharing.properties"));
         Set("ext.file",At("state/skill_extensions.properties"));
-        Directory.CreateDirectory(At("state/plinko"));
-        Set("plinko.dir",At("state/plinko"));
         Set("ubelenfau","false");
         Set("worldClock.file",At("state/world-clock.txt"));
         Set("recall.file",At("state/recall_cooldowns.properties"));

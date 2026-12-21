@@ -1,0 +1,111 @@
+<SFSkill>
+    <VersionInformation Incremental="0" Major="0" Minor="3" />
+    <SFSkillClassName>
+        <SFString Value="SFClientSkill" />
+    </SFSkillClassName>
+    <SFSkillName>
+        <SFString Value="s_Rend_Greataxe" />
+    </SFSkillName>
+    <SFAdvancementRate>
+        <SFFloat Value="1.0" />
+    </SFAdvancementRate>
+    <SFBlockingName>
+        <SFString Value="Block_Nothing" />
+    </SFBlockingName>
+    <SFFunctionName>
+        <SFString Value="Empty Function" />
+    </SFFunctionName>
+    <SFImportance>
+        <SFFloat Value="1.0" />
+    </SFImportance>
+    <SFProvideViewData>
+        <SFBool Value="TRUE" />
+    </SFProvideViewData>
+    <SFReportName>
+        <SFString Value="Report_Nothing" />
+    </SFReportName>
+    <SFSpecialEffectDuration>
+        <SFFloat Value="0.0" />
+    </SFSpecialEffectDuration>
+    <SFAnimationInfo>
+        <SFAnimationInfoName>
+            <SFString Value="AnimationInfo_Simple" />
+        </SFAnimationInfoName>
+        <SFStopAnimationOnSkillPartExit>
+            <SFBool Value="FALSE" />
+        </SFStopAnimationOnSkillPartExit>
+        <SFSkillPartName>
+            <SFString Value="" />
+        </SFSkillPartName>
+        <SFTargetObjectName>
+            <SFString Value="TargetObject_WorldObject" />
+        </SFTargetObjectName>
+        <SFAnimationStateName>
+            <SFString Value="2handed_attack_01" />
+        </SFAnimationStateName>
+    </SFAnimationInfo>
+    <SFSkillController>
+        <SFSkillControllerName>
+            <SFString Value="SkillController_Simple" />
+        </SFSkillControllerName>
+        <SFStopControllerOperationName>
+            <SFString Value="Controller_Operation_Ignore" />
+        </SFStopControllerOperationName>
+        <SFStartControllerOperationName>
+            <SFString Value="Controller_Operation_Start_Skill" />
+        </SFStartControllerOperationName>
+    </SFSkillController>
+    <SFTargetInfo>
+        <SFTargetInfoName>
+            <SFString Value="TargetInfo_Disc" />
+        </SFTargetInfoName>
+        <SFRadius>
+            <SFFloat Value="1.0" />
+        </SFRadius>
+        <SFTargetGroupName>
+            <SFString Value="tg_Creatures and Structures" />
+        </SFTargetGroupName>
+    </SFTargetInfo>
+    <SFXPHeir>
+        <SFXPHeirName>
+            <SFString Value="XPHeirAttribute" />
+        </SFXPHeirName>
+        <SFInheritancePortion>
+            <SFFloat Value="0.5" />
+        </SFInheritancePortion>
+        <SFAttributeName>
+            <SFString Value="SkillPart_Pre_Attack" />
+        </SFAttributeName>
+        <SFAdvancementRateAttributeName>
+            <SFString Value="Dexterity AdvancementRate" />
+        </SFAdvancementRateAttributeName>
+    </SFXPHeir>
+    <SFXPHeir>
+        <SFXPHeirName>
+            <SFString Value="XPHeirAttribute" />
+        </SFXPHeirName>
+        <SFInheritancePortion>
+            <SFFloat Value="0.5" />
+        </SFInheritancePortion>
+        <SFAttributeName>
+            <SFString Value="Strength" />
+        </SFAttributeName>
+        <SFAdvancementRateAttributeName>
+            <SFString Value="Strength AdvancementRate" />
+        </SFAdvancementRateAttributeName>
+    </SFXPHeir>
+    <SFConstraint>
+        <SFConstraintName>
+            <SFString Value="Attribute_Function_Value_Constraint" />
+        </SFConstraintName>
+        <SFGeneralSkillFunction>
+            <SFBool Value="TRUE" />
+        </SFGeneralSkillFunction>
+        <SFCheckName>
+            <SFString Value="Check_Initial" />
+        </SFCheckName>
+        <SFCreateSkillConsume>
+            <SFBool Value="FALSE" />
+        </SFCreateSkillConsume>
+    </SFConstraint>
+</SFSkill>

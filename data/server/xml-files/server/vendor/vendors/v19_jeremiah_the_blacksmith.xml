@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Human Big Male"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Jeremiah the Blacksmith"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Blacksmith 02"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_blacksmith_basic.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList>
+      <TrainingItem>
+        <SFString Value="train_blacksmith_basic.xml"/>
+      </TrainingItem>
+    </TrainingList>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="v19_stones_for_defenses.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="v19_timber_for_defenses.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="v19_guarding_the_trade_routes.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="15"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

@@ -1,0 +1,163 @@
+// common shadow shader
+
+#include "shaderconfig.frag"
+
+//#include "sampler.frag"
+//#include "matrix.frag"
+#include "objectmatrix.frag"
+//#include "planets.frag"
+#include "objectbounding.frag"
+//#include "cloudground.frag"
+//#include "spenebump.frag"
+//#include "windswing.frag"
+//#include "atmosphere.frag"
+#include "time.frag"
+#include "wind.frag"
+
+//#include "alphaHDRL.frag"
+//#include "HDRLUtils.frag"
+#include "shadowmap.frag"
+
+#define SHADOW_ONLY
+#define NO_NMMAP
+
+// #423: the caster's INSTANCED branch covers only StandardVS's own clip position; the animate* helpers
+// and the ANIMATE_WORLD arm read the object block's WORLD_MATRIX (see the VS_WORLD note in roa_1pshader.teq).
+#ifdef INSTANCED
+#if defined(ANIMATE_TREE) || defined(ANIMATE_TREE_VERTICAL) || defined(ANIMATE_SAIL) || defined(ANIMATE_SAIL_VERT) || defined(ANIMATE_TENT) || defined(ANIMATE_HANGBANNER) || defined(ANIMATE_WAVEBANNER) || defined(ANIMATE_CW) || defined(ANIMATE_CCW) || defined(ANIMATE_ROTATEY) || defined(ANIMATE_WATERFALL) || defined(ANIMATE_BONE)
+#error INSTANCED is not yet supported together with ANIMATE_* in the shadow caster: the animate helpers (roa_graphics.frag / windswing.frag) and the ANIMATE_WORLD arm read WORLD_MATRIX from the object block, bypassing the instance matrix
+#endif
+#endif
+
+#if defined(ANIMATE_TENT) || defined(ANIMATE_SAIL) || defined(ANIMATE_TREE)
+#define NEED_COLOR0
+#endif
+
+#if defined(ANIMATE_SAIL_VERT) || defined(ANIMATE_SAIL) || defined(ANIMATE_TENT) || defined(ANIMATE_WAVEBANNER)
+#define ANIMATE_WORLD
+#endif
+#include "roa_graphics.frag"
+
+struct VS_INPUT
+{
+    float4 Position	: POSITION;
+#ifdef NEED_COLOR0
+	float4 Diff : COLOR0;
+#endif
+    float3 Normal : Normal;
+#ifdef ALPHATEST
+	float2 Tex	: TEXCOORD0;
+#endif
+#ifdef INSTANCED
+	// #423: per-instance world matrix rows, stream 1 (engine INSTANCE_WORLDMAT layout), same as the
+	// main-pass master roa_1pshader.teq.
+	float4 InstW0 : TEXCOORD5;
+	float4 InstW1 : TEXCOORD6;
+	float4 InstW2 : TEXCOORD7;
+	float4 InstW3 : TEXCOORD8;
+#endif
+};
+
+#ifdef ALPHATEST
+VS_SHADOWMAP_OUTPUT StandardVS(VS_INPUT Input)
+#else
+VS_SHADOWMAP_OUTPUT_NO_TEXTURE StandardVS(VS_INPUT Input)
+#endif
+
+{
+#ifdef ALPHATEST
+	VS_SHADOWMAP_OUTPUT Out = (VS_SHADOWMAP_OUTPUT)0;
+#else
+    VS_SHADOWMAP_OUTPUT_NO_TEXTURE Out = (VS_SHADOWMAP_OUTPUT_NO_TEXTURE)0;
+#endif
+
+	AnimVertex vert = (AnimVertex)0;
+    vert.Position = Input.Position;
+	vert.Normal = Input.Normal;
+
+	// animate in model space if needed
+#ifdef ANIMATE_SAIL
+	vert = animateSail(vert, Input.Diff);
+#endif
+
+#ifdef ANIMATE_TREE
+	vert = animateWind(vert, Input.Diff);
+#endif
+#ifdef ANIMATE_TREE_VERTICAL
+	vert = animateTreeVertical(vert);
+#endif
+
+// clockwise animation
+#ifdef ANIMATE_CW
+	vert = animateCW(vert);
+#endif
+#ifdef ANIMATE_CCW
+	vert = animateCCW(vert);
+#endif
+#ifdef ANIMATE_ROTATEY
+	vert = rotateY(vert, ANIMATE_ROTATEY);
+#endif
+#ifdef ANIMATE_TENT
+	vert = animateTent(vert, Input.Diff);
+#endif
+
+#ifdef ANIMATE_SAIL_VERT
+	vert = animateSailVertical(vert);
+#endif
+
+#ifdef ANIMATE_HANGBANNER
+	vert = animateHangBanner(vert);
+#endif
+#ifdef ANIMATE_WAVEBANNER
+	vert = animateWaveBanner(vert);
+#endif
+#ifdef ANIMATE_WORLD
+// animation was done in world-space
+	Out.Pos  = mul(float4(vert.WorldPosition.xyz,1), SHADOW_VIEW_PROJECTION_MATRIX);
+#else
+#ifdef INSTANCED
+	// #423: world matrix from the instance stream (the caster twin of roa_1pshader.teq's INSTANCED path)
+	SFMatrix InstWorld;
+	InstWorld[0] = Input.InstW0;
+	InstWorld[1] = Input.InstW1;
+	InstWorld[2] = Input.InstW2;
+	InstWorld[3] = Input.InstW3;
+	SFMatrix WVP = mul(InstWorld,SHADOW_VIEW_PROJECTION_MATRIX);
+#else
+	SFMatrix WVP = mul(WORLD_MATRIX,SHADOW_VIEW_PROJECTION_MATRIX);
+#endif
+    Out.Pos  = mul(vert.Position, WVP);             // position (projected)
+#endif
+	Out.ScreenPos = Out.Pos;
+
+#ifdef ALPHATEST
+	Out.Tex = Input.Tex;
+#endif
+    return Out;
+}
+
+technique T0
+{
+    pass P0
+    {
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+        
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN; 
+        
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+	
+		FogEnable = FALSE;
+        CullMode = CW;
+        VertexShader = compile vs_3_0 StandardVS();
+#ifdef ALPHATEST
+		// use this for alpha testing
+        PixelShader  = compile ps_3_0 ShadowMapPS();
+#else
+		// this without
+		PixelShader  = compile ps_3_0 ShadowMapPSNoTexture();
+#endif
+    }
+}
+// cache-buster: sky-occlusion enclosure test (snowocclusion.frag) 2026-08-22

@@ -1,0 +1,173 @@
+//Final pass shader
+#include "shaderconfig.frag"
+#include "HDRLUtils.frag"
+#include "camera.frag"
+#include "ssao.frag"
+#include "motionblur.frag"
+#include "time.frag"
+#include "fog.frag"
+
+texture BloomColor  : REPTexturePrevBlendTex;
+texture SceneColor  : REPTextureSceneColor;
+
+const float BloomMultiplier = 0.5f;
+static const float BlurFactor = 4.0f;
+
+float SSAO_Factor : REPSSAO_Factor = 1.1f;
+
+static const float NumberOfPostProcessSamples = 2.0f;
+
+float4 FinalColor : REEnvFinalPassColor;
+
+sampler2D BloomSampler =
+sampler_state
+{
+    Texture = <BloomColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+    // Explicit, not behind SET_SAMPLERSTATE (never defined by the engine): otherwise this sampler
+    // inherits the Point/Point that pp_aftercombiner_0 leaves on s0 every frame and FinalBloom
+    // (quarter resolution) is magnified 4x unfiltered - blocky HDR glows. Same fix as
+    // pp_finalhdrl_0.teq; FinalBloom is a one-level render target, so MipFilter = None.
+    MinFilter = Linear;
+    MagFilter = Linear;
+    MipFilter = None;
+};
+
+sampler2D SceneSampler =
+sampler_state
+{
+    Texture = <SceneColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+    // 1:1 read of the scene target (Point is exact) - the never-active intent, now explicit.
+    MinFilter = Point;
+    MagFilter = Point;
+    MipFilter = None;
+};
+
+
+
+struct VS_INPUT
+{
+    float4 Pos					: POSITION;
+    float2 Tex				    : TEXCOORD0;
+};
+
+struct VS_OUTPUT
+{
+    float4 Pos  			: POSITION;
+    float4 Tex  			: TEXCOORD0;
+};
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+	Out.Pos = Input.Pos;
+	Out.Tex.xy = 	Input.Tex.xy;
+	Out.Tex.z = 	(Input.Tex.x * BACKBUFFER_WIDTH ) / 4.0f;
+	Out.Tex.w = 	(Input.Tex.y * BACKBUFFER_HEIGHT) / 4.0f;
+
+	return Out;
+}
+
+
+
+float4 FinalHDRL(VS_OUTPUT Input) : COLOR0
+{
+
+	float4 OutColor;
+	float2 TexCoord = Input.Tex.xy;
+
+//#ifdef SHADER_MB_ENABLE
+	//float2 PixelVelocity = getPixelVelocity(Input.Tex.xy,BlurFactor);
+	float2 PixelVelocity = float2(0,0);
+
+	
+	float WaveSize = (1.0f/BACKBUFFER_WIDTH) * 4;
+	TexCoord.x = SFGetPeriodicSinTimeValue(Input.Tex.x,WaveSize,0.2f,Input.Tex.y);
+	TexCoord.y = Input.Tex.y;
+	
+	
+	
+	
+	
+    float3 Blurred = 0;    
+    for(float i = 0; i < NumberOfPostProcessSamples; i++)
+    {   
+        // Sample texture in a new spot based on pixelVelocity vector 
+        // and average it with the other samples        
+        float2 lookup = PixelVelocity * (i / NumberOfPostProcessSamples) + TexCoord;
+        
+        // Lookup the color at this new spot
+        float4 Current = tex2D(SceneSampler, lookup);
+		float2 Additional = float2(Current.g,(Current.b+Current.r)*0.5f);
+		Additional = 0.5f * (Additional - 0.2f);
+		Additional *= 0.02f;
+		PixelVelocity += Additional;
+        // Add it with the other samples
+        Blurred += Current.rgb;
+    }
+    
+    
+    OutColor = float4(Blurred/NumberOfPostProcessSamples,1.0f);
+
+//#else
+//	OutColor = tex2D(SceneSampler,TexCoord);
+//#endif
+	float4 BloomC = tex2D(BloomSampler,TexCoord);
+	
+	OutColor += BloomC * BloomMultiplier;
+
+	//Disable SSAO underwater
+	/*
+#ifdef SSAO_ENABLE
+	float Diff = getSSAOValSphere(TexCoord.xyxy);
+	
+	
+	if (SSAO_Factor > 1.0f)
+	{
+		OutColor = Diff;
+	}
+	else
+	{
+		Diff = 1.0f - Diff;
+		OutColor -= Diff*SSAO_Factor;
+	}
+#endif
+*/
+
+	OutColor.xyz = lerp(OutColor.xyz,FinalColor.xyz,0.5f);
+	return OutColor;
+}
+
+
+
+//
+//
+
+technique FinalHDRLTechnique
+<
+  float ScaleX = 4.0f;
+  float ScaleY = 4.0f;
+>
+{
+    pass P0
+    {
+        ZEnable = false;
+		ZWriteEnable = false;
+		CullMode = CCW;
+    
+        Lighting       = false;
+        AlphaBlendEnable = false;
+        AlphaTestEnable = false;
+        
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN; 
+        
+   
+        VertexShader = compile vs_1_1 VS();
+        PixelShader = compile ps_1_1 FinalHDRL();
+        ZEnable = false;
+    
+    }
+}

@@ -1,0 +1,79 @@
+//Upsamplex4 & Combine
+
+#include "shaderconfig.frag"
+
+
+texture SourceColor : REPTextureSourceColor = NULL;
+texture SceneColor  : REPTextureSceneColor = NULL;
+
+
+sampler2D SrcColorSampler =
+sampler_state
+{
+    Texture = <SourceColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Linear;
+    MipFilter = Linear;
+#endif	
+};
+
+sampler2D SceneColorSampler = sampler_state
+{
+    Texture = <SceneColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Linear;
+    MipFilter = Linear;
+#endif	
+};
+
+
+
+
+float4 Combine( float2 Tex : TEXCOORD0,
+                float2 Tex2 : TEXCOORD1 ) : COLOR0
+{
+    float3 ColorOrig = tex2D( SceneColorSampler, Tex2 );
+    
+    //ColorOrig -= 0.3f;
+    
+    float3 Combine = tex2D( SrcColorSampler, Tex );
+
+    ColorOrig += Combine;
+
+    return float4( ColorOrig, 1.0f );
+}
+
+
+
+
+
+//
+//
+
+technique DownSample
+<
+  float ScaleX = 4.0f;
+  float ScaleY = 4.0f;
+>
+{
+    pass P0
+    {
+    	//Texture[0] = (SourceColor);
+    	//Texture[1] = (SceneColor);
+    	//Texture[2] = NULL;
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+   
+        VertexShader = null;
+        PixelShader = compile ps_2_0 Combine();
+        ZEnable = false;
+    
+    }
+}

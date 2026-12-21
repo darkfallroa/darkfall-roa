@@ -1,0 +1,71 @@
+//ShadowShader StandardMesh
+
+#include "shaderconfig.frag"
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+
+#include "shadowmap.frag"
+
+//texture Tex0 : REPTextureDirect;
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_SHADOWMAP_OUTPUT StandardVS(VS_INPUT Input)
+{
+    VS_SHADOWMAP_OUTPUT Out = (VS_SHADOWMAP_OUTPUT)0;
+
+    SFMatrix WVP = mul(WORLD_MATRIX,SHADOW_VIEW_PROJECTION_MATRIX);
+
+
+    Out.Pos  = mul(Input.Pos, WVP);             // position (projected)
+    
+    Out.Tex  = Input.Tex;
+    Out.ScreenPos = Out.Pos;
+
+    return Out;
+}
+
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+        
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN; 
+        
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+	
+		FogEnable = FALSE;
+        CullMode = CW;
+        VertexShader = compile vs_3_0 StandardVS();
+        PixelShader  = compile ps_3_0 ShadowMapPS();
+    }
+}

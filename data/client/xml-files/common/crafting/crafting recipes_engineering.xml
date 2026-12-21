@@ -1,0 +1,240 @@
+<XML>
+    <VersionInformation Incremental="0" Major="0" Minor="3"/>
+
+    <!-- 1 -->
+    <!-- ~70 -->
+ 	<SFRecipe ResourceName="r_module building" Quantity="1" Difficulty="0.0" 
+ 		DurationMultiplier="0.5" RequiredResourceName="r_living creatures">
+		<SFIngredient ResourceName="r_gold" Quantity="250" FractionLoss="0.0" />
+		<SFIngredient ResourceName="r_stone" Quantity="30" FractionLoss="1.0" />
+		<SFIngredient ResourceName="r_wood" Quantity="10" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Engineering" SkillLevel="1.0" InheritancePortion="0.66" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+    
+    <!-- ~354 -->
+	<SFRecipe Difficulty="0.1" DurationMultiplier="0.2" Quantity="10"
+		RequiredResourceName="r_living creatures" ResourceName="r_black powder">
+		<SFIngredient FractionLoss="0.0"  Quantity="25" ResourceName="r_Gold"/>
+		<SFIngredient FractionLoss="10.0" Quantity="8" ResourceName="r_stone"/>
+		<SFIngredient FractionLoss="10.0" Quantity="5" ResourceName="r_sulfur"/>
+        <SFRequiredSkill InheritancePortion="0.125" SkillLevel="1.0" SkillName="s_Engineering" UseInCraftingCheck="true"/>
+	</SFRecipe>
+    
+    <!-- 25 -->
+    <!-- ~310 --> 
+ 	<SFRecipe Quantity="5" Difficulty="0.0" DurationMultiplier="0.3" 
+        RequiredResourceName="r_living creatures" ResourceName="r_repair shard">
+		<SFIngredient ResourceName="r_Gold" Quantity="25" FractionLoss="0.0"/>
+		<SFIngredient ResourceName="r_stone" Quantity="15" FractionLoss="10.0" />
+		<SFIngredient ResourceName="r_quartz" Quantity="2" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Engineering" SkillLevel="25.0" 
+			InheritancePortion="0.33" UseInCraftingCheck="TRUE" />			
+	</SFRecipe>	
+    <!-- light ~115 -->
+	<SFRecipe Difficulty="0.05" DurationMultiplier="0.3" Quantity="4"
+        RequiredResourceName="r_living creatures" ResourceName="r_Grenade_01">
+        <SFIngredient FractionLoss="1.05" Quantity="1" ResourceName="r_sparkstone"/>
+        <SFIngredient FractionLoss="1.05" Quantity="1" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="1.05" Quantity="1" ResourceName="r_black powder"/>
+        <SFRequiredSkill InheritancePortion="0.85" SkillLevel="25.0"
+            SkillName="s_Engineering" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	<SFRecipe Difficulty="0.05" DurationMultiplier="0.3" Quantity="20"
+        RequiredResourceName="r_living creatures" ResourceName="r_Grenade_05">
+        <SFIngredient FractionLoss="1.05" Quantity="20" ResourceName="r_Clay"/>
+        <SFIngredient FractionLoss="1.05" Quantity="20" ResourceName="r_sparkstone"/>
+        <SFIngredient FractionLoss="1.05" Quantity="2" ResourceName="r_selentine cotton"/>
+        <SFIngredient FractionLoss="1.05" Quantity="10" ResourceName="r_cloth"/>
+        <SFRequiredSkill InheritancePortion="0.85" SkillLevel="25.0"
+            SkillName="s_Engineering" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    <SFRecipe Difficulty="0.05" DurationMultiplier="0.3" Quantity="4"
+              RequiredResourceName="r_living creatures" ResourceName="r_Grenade_Faction">
+        <SFIngredient FractionLoss="1.05" Quantity="1" ResourceName="r_sparkstone"/>
+        <SFIngredient FractionLoss="1.05" Quantity="1" ResourceName="r_platinum"/>
+        <SFRequiredSkill InheritancePortion="0.125" SkillLevel="1.0"
+                         SkillName="s_Engineering" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    <!-- ~85 -->
+ 	<SFRecipe ResourceName="r_Deployable Personal Strongbox Item" Quantity="1" Difficulty="0.0" 
+ 		DurationMultiplier="1.0" RequiredResourceName="r_living creatures">
+		<SFIngredient ResourceName="r_gold" Quantity="100" FractionLoss="0.0" />
+		<SFIngredient ResourceName="r_module building" Quantity="1" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Engineering" SkillLevel="1.0" 
+			InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+    
+    <!-- 50 -->
+    <!-- ~100 -->
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_module cannon">
+        <SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="1.0" Quantity="20" ResourceName="r_iron ingot"/>
+        <SFIngredient FractionLoss="1.0" Quantity="20" ResourceName="r_stone"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="50.0"
+            SkillName="s_Engineering" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+    <!-- ~600 -->
+    <SFRecipe Difficulty="-0.01" DurationMultiplier="0.3" Quantity="4"
+        RequiredResourceName="r_living creatures" ResourceName="r_Grenade_02">
+        <SFIngredient FractionLoss="1.0" Quantity="1" ResourceName="r_sparkstone"/>
+        <SFIngredient FractionLoss="1.0" Quantity="2" ResourceName="r_Iron Ingot"/>
+        <SFRequiredSkill InheritancePortion="0.4" SkillLevel="50.0"
+            SkillName="s_Engineering" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+    <!-- ~ 84 -->
+    <SFRecipe Difficulty="-0.03" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_Living Creatures" ResourceName="r_siege hammer">
+        <SFIngredient FractionLoss="0.0" Quantity="100" ResourceName="r_Gold"/>
+        <SFIngredient FractionLoss="1.0" Quantity="18" ResourceName="r_Iron Ingot"/>
+        <SFIngredient FractionLoss="1.0" Quantity="8" ResourceName="r_Wood"/>
+        <SFIngredient FractionLoss="1.1" Quantity="1" ResourceName="r_golem sparkstone"/>
+        <SFRequiredSkill InheritancePortion="3.0" SkillLevel="50.0"
+            SkillName="s_Engineering" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+    <!-- ~66 -->
+ 	<SFRecipe ResourceName="r_Deployable Party Strongbox Item" Quantity="1" Difficulty="0.0" 
+ 		DurationMultiplier="1.0" RequiredResourceName="r_living creatures">
+		<SFIngredient ResourceName="r_gold" Quantity="200" FractionLoss="0.0" />
+		<SFIngredient ResourceName="r_module building" Quantity="2" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Engineering" SkillLevel="25.0" 
+			InheritancePortion="4.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+    
+    <!-- 75 --> 
+    
+    <!-- ~22 -->
+    <SFRecipe Difficulty="0.0" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine mortar">
+        <SFIngredient FractionLoss="0.0" Quantity="1000" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="0.46" Quantity="3" ResourceName="r_module cannon"/>
+        <SFIngredient FractionLoss="0.28" Quantity="10" ResourceName="r_selentine ingot"/>
+        <SFRequiredSkill InheritancePortion="25.0" SkillLevel="75.0"
+            SkillName="s_Engineering" UseInCraftingCheck="true"/>
+    </SFRecipe>	    
+    
+    <!-- ~475 -->
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="0.5" Quantity="4"
+        RequiredResourceName="r_living creatures" ResourceName="r_Grenade_03">
+        <SFIngredient FractionLoss="1.0" Quantity="2" ResourceName="r_sparkstone"/>
+        <SFIngredient FractionLoss="1.0" Quantity="2" ResourceName="r_Iron Ingot"/>
+        <SFRequiredSkill InheritancePortion="0.75" SkillLevel="75.0"
+            SkillName="s_Engineering" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+    <!-- ~100 ? -->
+ 	<SFRecipe ResourceName="r_Deployable Clan Strongbox Item" Quantity="1" Difficulty="0.0" 
+ 		DurationMultiplier="1.0" RequiredResourceName="r_living creatures">
+		<SFIngredient ResourceName="r_gold" Quantity="500" FractionLoss="0.0" />
+		<SFIngredient ResourceName="r_module building" Quantity="5" FractionLoss="1.0" />
+		<SFRequiredSkill SkillName="s_Engineering" SkillLevel="75.0" 
+			InheritancePortion="5.0" UseInCraftingCheck="TRUE" />
+ 	</SFRecipe>	
+    
+    <!-- 100 -->
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine headshot">
+        <SFIngredient FractionLoss="0.0" Quantity="1000" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="4" ResourceName="r_module cannon"/>
+        <SFIngredient FractionLoss="0.28" Quantity="10" ResourceName="r_veilron ingot"/>
+        <SFIngredient FractionLoss="0.5" Quantity="10" ResourceName="r_giant bone"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="100.0"
+            SkillName="s_Engineering" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_nexus entrance item">
+        <SFIngredient FractionLoss="0.0" Quantity="2000" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="0.28" Quantity="10" ResourceName="r_portal shard"/>
+        <SFIngredient FractionLoss="0.5" Quantity="50" ResourceName="r_iron ingot"/>
+		<SFIngredient FractionLoss="0.5" Quantity="30" ResourceName="r_wood"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="100.0"
+            SkillName="s_Engineering" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_nexus exit item">
+        <SFIngredient FractionLoss="0.0" Quantity="2000" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="0.28" Quantity="10" ResourceName="r_portal shard"/>
+        <SFIngredient FractionLoss="0.5" Quantity="50" ResourceName="r_iron ingot"/>
+		<SFIngredient FractionLoss="0.5" Quantity="30" ResourceName="r_wood"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="100.0"
+            SkillName="s_Engineering" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+    <!-- mastery -->
+    <!-- ~18 -->
+	<SFRecipe Difficulty="0.0" DurationMultiplier="2" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_module warhulk">
+        <SFIngredient FractionLoss="0.0" Quantity="750" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="1.0" Quantity="7" ResourceName="r_veilron ingot"/>
+        <SFIngredient FractionLoss="1.0" Quantity="7" ResourceName="r_leenspar ingot"/>
+        <SFIngredient FractionLoss="1.0" Quantity="2" ResourceName="r_theyril ingot"/>
+        <SFRequiredSkill InheritancePortion="2.5" SkillLevel="1.0"
+            SkillName="s_Engineering Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+    <!-- ~14 -->
+	<SFRecipe Difficulty="0.0" DurationMultiplier="2" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine spider scarab">
+        <SFIngredient FractionLoss="0.37" Quantity="2" ResourceName="r_module warhulk"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_orb of might"/>
+        <SFRequiredSkill InheritancePortion="6.0" SkillLevel="1.0"
+            SkillName="s_Engineering Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>	
+
+    <!-- ~16 -->
+	<SFRecipe Difficulty="-0.01" DurationMultiplier="2" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine dragon cannon">
+        <SFIngredient FractionLoss="0.0" Quantity="1000" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="0.36" Quantity="5" ResourceName="r_module cannon"/>
+        <SFIngredient FractionLoss="0.28" Quantity="10" ResourceName="r_neithal ingot"/>
+        <SFIngredient FractionLoss="0.28" Quantity="10" ResourceName="r_theyril ingot"/>        
+        <SFRequiredSkill InheritancePortion="9.0" SkillLevel="25.0"
+            SkillName="s_Engineering Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+    <!-- ~10 -->
+	<SFRecipe Difficulty="-0.02" DurationMultiplier="2" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine stormhammer">
+        <SFIngredient FractionLoss="0.2" Quantity="4" ResourceName="r_module warhulk"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_orb of might"/>
+        <SFRequiredSkill InheritancePortion="15.0" SkillLevel="50.0"
+            SkillName="s_Engineering Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+    <!-- -->
+	<SFRecipe Difficulty="-0.025" DurationMultiplier="2" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine battle ark">
+        <SFIngredient FractionLoss="0.2" Quantity="10" ResourceName="r_module warhulk"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_orb of dominion"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="75.0"
+            SkillName="s_Engineering Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>	
+	
+    <!-- -->
+	<SFRecipe Difficulty="-0.025" DurationMultiplier="2" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine vileforge">
+        <SFIngredient FractionLoss="0.2" Quantity="15" ResourceName="r_module warhulk"/>
+        <SFIngredient FractionLoss="0.0" Quantity="1" ResourceName="r_orb of dominion"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="100.0"
+            SkillName="s_Engineering Mastery" UseInCraftingCheck="true"/>
+    </SFRecipe>	
+    
+   
+	<!-- BATTLESPIKES -->
+<!--	
+    <SFRecipe Difficulty="0.0" DurationMultiplier="0.5" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_ember skies hand grenade">
+        <SFIngredient FractionLoss="1.05" Quantity="1" ResourceName="r_Sulfur"/>
+        <SFIngredient FractionLoss="1.05" Quantity="1" ResourceName="r_Ashes"/>
+        <SFIngredient FractionLoss="1.05" Quantity="4" ResourceName="r_Bone"/>
+        <SFRequiredSkill InheritancePortion="0.001" SkillLevel="1.0"
+            SkillName="s_Alchemy" UseInCraftingCheck="true"/>
+    </SFRecipe>
+-->
+    
+</XML>

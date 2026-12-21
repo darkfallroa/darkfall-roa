@@ -1,0 +1,31 @@
+
+// test without caustics
+// #define GEOM_TYPE_FROND
+
+// water surface, not bottom
+//#define WATERBOTTOM
+
+// foam
+//#define GEOM_TYPE_BRANCH_DETAIL
+
+// enable water waves
+//#define _GERSTNERDISPLACEMENT
+
+// enable env map
+#define ENV_MAP_REFLECT
+
+//#define ANIMATE_WIND
+
+//#define UV_MAP
+
+#define MIN_DEPTH 1
+#define MAX_DEPTH 8
+
+#define PUDDLE
+
+#define _COLOR float4(0.07843136,0.1306333,0.1980392,1)
+#define _FOAMCOLOR float4(0.3584906,0.1749671, 0.05242077, 0.5)
+#define _FINALBUMPSPEED01 float4(0.05,0.00,-0.15,-0.05)*3
+#define _BUMPSCALE float4(-1.5,1.4,0.3,0)
+
+#include "roa_water.teq"

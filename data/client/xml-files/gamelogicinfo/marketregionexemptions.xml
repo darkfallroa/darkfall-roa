@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Market region rules.
+     Cross-region tax: extra tax paid by the player trading with an order listed in another market region
+     (buyer of a sell order pays it on top, filler of a buy order has it taken from the proceeds). It grows
+     with the distance to the order's market: CrossRegionTaxRate x km / CrossRegionFullRateKm, never below
+     CrossRegionMinTaxRate and never above CrossRegionTaxRate.
+     MaxTotalTaxRate: cap on the 2% base sales tax plus the cross-region tax. Rates are decimal fractions.
+     Resources: item types exempt from the cross-region tax (store purchases). Each entry is a resource-tree
+     node name from resourcetree.xml. A node name exempts its whole subtree. -->
+<Config>
+    <CrossRegionTaxRate>0.08</CrossRegionTaxRate>
+    <MaxTotalTaxRate>0.10</MaxTotalTaxRate>
+    <CrossRegionMinTaxRate>0.01</CrossRegionMinTaxRate>
+    <CrossRegionFullRateKm>30</CrossRegionFullRateKm>
+    <Resources>
+        <string>r_Store Items</string>
+        <string>r_Title Scroll</string>
+        <string>r_Item Skin Scroll</string>
+        <string>r_Mount Skin Scroll</string>
+    </Resources>
+</Config>

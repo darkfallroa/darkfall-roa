@@ -1,0 +1,102 @@
+// The Oracle's Sanctuary (Tools/sanctuary_dome.py): a unit sphere at the aimed point, scaled to its radius,
+// in the Trial arena dome's look. TEXCOORD0's v is 0 at the equator and 1 at either pole, so the band lies
+// where the sphere meets level ground; the half below ground is hidden by the terrain.
+
+#define SHELL        0.06
+#define RIM          0.55
+#define RIM_POWER    3.0
+#define BASE         0.75
+#define BASE_HEIGHT  0.06
+#define LINES        0.16
+#define MERIDIANS    48.0
+#define PARALLELS    10.0
+#define LINE_SHARP   24.0
+#define PULSE        0.22
+#define PULSE_PERIOD 3.5
+#define PULSE_WIDTH  0.12
+#define WHITEN       0.6
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "time.frag"
+#include "light_constants.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+// Transparent: the transparent pass, no depth pre-pass.
+bool Transparent : REInfoTransparent = true;
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Dome : TEXCOORD0;    // x: round the dome (0..1), y: up it (0 ground, 1 top)
+    float2 Glow : TEXCOORD1;    // x: the rim (edge-on to the eye), y: the rising pulse - both smooth over the shell
+    float  Fog  : FOG;
+};
+
+/* The client compiles every effect IEEE-strict for ps_2_0 (Tools/teq_compile.py): 64 arithmetic slots. All of this in
+   the pixel shader came to 70-74 and the client hid the dome. What varies smoothly over the shell - the rim and the
+   pulse - is computed per vertex (96 x 24 of them); the pixel shader keeps what must be sharp: lines and the foot band. */
+VS_OUTPUT VS(STD_VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+    float4 Pos = Input.Pos;
+    Out.Pos = mul(Pos, OBJECT_WVP);
+
+    // view space: the eye is the origin, so the way to the camera is -position
+    float4x4 WorldView = mul(WORLD_MATRIX, VIEW_MATRIX);
+    float3 V = normalize(-mul(Pos, WorldView).xyz);
+    float3 N = normalize(mul(Input.Norm, (float3x3)WorldView));
+    float H = Input.Tex.y;
+    float Front = frac(TOTAL_TIME / PULSE_PERIOD);        // the pulse's height now
+    Out.Dome = Input.Tex;
+    Out.Glow = float2(pow(saturate(1.0f - abs(dot(N, V))), RIM_POWER),
+                      saturate(1.0f - abs(H - Front) / PULSE_WIDTH) * (1.0f - Front));
+    Out.Diff = DiffMaterial;
+    Out.Fog  = CalculateFog(Out.Pos.z);
+    return Out;
+}
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+    float H     = Input.Dome.y;
+    float Base  = saturate(1.0f - H / BASE_HEIGHT);
+    Base = Base * Base;
+    float Mer   = pow(abs(cos(Input.Dome.x * MERIDIANS * 3.14159265f)), LINE_SHARP);
+    float Par   = pow(abs(cos(H * PARALLELS * 3.14159265f)), LINE_SHARP);
+    float Lines = max(Mer * (1.0f - H), Par);             // meridians thin out toward the top, where they crowd
+    float A = saturate(SHELL + RIM * Input.Glow.x + BASE * Base + LINES * Lines + PULSE * Input.Glow.y);
+    float Hot = saturate(Input.Glow.x + Base + Input.Glow.y);
+    return float4(lerp(Input.Diff.rgb, float3(1.0f, 1.0f, 1.0f), WHITEN * Hot * Hot), Input.Diff.a * A);
+}
+
+technique T0
+{
+    pass P0
+    {
+        ColorWriteEnable = RED|BLUE|GREEN;
+        AlphaBlendEnable = true;
+        AlphaTestEnable  = false;
+        SrcBlend  = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+        ZEnable      = true;
+        ZWriteEnable = false;
+        FogEnable = true;
+        CullMode  = NONE;
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+    }
+}

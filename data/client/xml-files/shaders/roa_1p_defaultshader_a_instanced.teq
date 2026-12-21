@@ -1,0 +1,12 @@
+// #423 prop instancing: the shaderpropsckey family (colour-keyed props), instanced. Same material as
+// roa_1p_defaultshader_a.teq; the world matrix comes from the per-instance stream (INSTANCE_WORLDMAT,
+// TEXCOORD5..8) instead of the object block. DF_INSTANCING=0 aliases this name back to
+// roa_1p_defaultshader_a.teq (SFRenderShaderResourceManager). The family's caster
+// (shader_s_standard_ckey.xml -> s_standard_ckey_instance.teq) was instanced in production already.
+#define NO_NMMAP
+#define ALPHATEST
+#define INSTANCED
+#include "instancing.frag"
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+#include "roa_1pshader.teq"

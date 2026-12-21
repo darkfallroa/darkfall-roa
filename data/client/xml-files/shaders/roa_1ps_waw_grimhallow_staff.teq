@@ -1,0 +1,18 @@
+// Grimhallow Halloween weapon set. Same defines as the founder equipment
+// (roa_1ps_founder_tempered_dawn.teq): normal map, MADS (R metal, G AO,
+// B inward depth for EQUIPMENT_RELIEF, A smoothness), and EQUIPMENT_EMISSION,
+// which reads the diffuse alpha as a glow mask with bloom. The glow is a cold
+// violet witchfire instead of the founder ember, and much stronger: at 0.55 /
+// 0.24 it did not show in game at all. 1.2 / 0.6 sits with the elemental pets
+// (pet_storm.frag: energy 0.18..2.4, bloom up to 1.0).
+#define EQUIPMENT_EMISSION_COLOR float3(0.55, 0.30, 1.0)
+#define EQUIPMENT_EMISSION_STRENGTH 1.2
+#define EQUIPMENT_EMISSION_BLOOM 0.6
+#define ENV_MAP_REFLECT
+#define NORMALMAP
+#define NO_OCCLUDER
+#define MADS
+#define METAL 0.0
+#define EQUIPMENT_RELIEF
+#define EQUIPMENT_EMISSION
+#include "roa_1pshader.teq"

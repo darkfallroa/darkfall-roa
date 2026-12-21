@@ -1,0 +1,9 @@
+// Mount skin glow, plain mounts (swift horse). Written by the worldbuilder's MountSkinExporter from
+// MountSkins/shaders/ - edit it there.
+// roa_1p_StandardAnimation.teq plus EQUIPMENT_EMISSION: the plain shader never read the colour
+// texture's alpha, so the alpha is simply the glow mask. The swift horse shares its texture with the
+// horse (alpha-metal), which reads that alpha as glow too.
+#define NO_NMMAP
+#define ANIMATE_BONE
+#define EQUIPMENT_EMISSION
+#include "roa_1pshader.teq"

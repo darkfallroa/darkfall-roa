@@ -1,0 +1,45 @@
+
+// #define GEOM_TYPE_FROND
+
+// water surface, not bottom
+//#define WATERBOTTOM
+
+// no foam
+//#define GEOM_TYPE_BRANCH_DETAIL
+
+// enable water waves
+//#define _GERSTNERDISPLACEMENT
+#define _GERSTNERVERTEXINTENSITY float4(0.01,0.01,0.01,0.0)
+#define _GAMPLITUDE float4(0.5,0.1,0.63,0.47)
+#define _GFINALSPEED float4(-3,2.34,1.71,3.37)*20
+#define _GDIRECTIONAB float4(0.3,0.85, 0.85, 0.25)
+#define _GERSTNERELEVATIONFACTOR 0.18
+
+/*
+#define _BUMBPSCALE float4(-1.5,1.7,0.3,0)
+#define _FINALBUMPSPEED01 float4(0,-1.5,-0.05,3.41)*1
+#define _BUMPTILING float4(0.3,0.6,1,0.1)*2
+#define _COLOR float4(0.07843136,0.1306333,0.2980392,1)
+#define _FOAMCOLOR float4(0.3584906,0.1749671, 0.05242077, 0.5)
+*/
+
+//#define _FINALBUMPSPEED01 float4(0.05,0.00,-0.15,-0.05)*3
+#define _FINALBUMPSPEED01 float4(0,-1.5,-0.05,3.41)*0.1
+#define _BUMPTILING float4(0.3,0.6,1,0.1)
+#define _BUMPSCALE float4(-0.01,0.02,0.3,0)
+#define _COLOR float4(0.07843136,0.1306333,0.2980392,1)
+
+// enable env map
+#define ENV_MAP_REFLECT
+
+//#define ANIMATE_WIND
+
+//#define UV_MAP
+
+#define MIN_DEPTH 0.8
+#define MAX_DEPTH 6
+
+#define WATERMOAT
+
+
+#include "roa_water.teq"

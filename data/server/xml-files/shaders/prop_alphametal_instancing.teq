@@ -1,0 +1,204 @@
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "environment.frag"
+#include "stdio.frag"
+#include "atmosphere.frag"
+#include "time.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "texture.frag"
+
+#include "instancing.frag"
+#include "shadowmap.frag"
+
+#include "ssao.frag"
+#include "lighting.frag"
+
+
+//Tell that this one is an instancing shader
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+	//Instancing data
+	float4 WMat1 : TEXCOORD5;
+	float4 WMat2 : TEXCOORD6;
+	float4 WMat3 : TEXCOORD7;
+	float4 WMat4 : TEXCOORD8;
+};
+
+
+struct VS_OUTPUT
+{
+    float4  Pos     : POSITION;
+    float2  Tex    : TEXCOORD0;
+    float3 ViewNormal 		: TEXCOORD1;
+    float3 ViewEyeVec 		: TEXCOORD2;
+	float3 ViewLight		: TEXCOORD3;
+    float  Glow    			: TEXCOORD4;
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   		: TEXCOORD5;
+#endif 
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos 				: TEXCOORD6;
+#endif	
+    float   Fog	    : FOG;
+};
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+   VS_OUTPUT Out = (VS_OUTPUT)0;
+
+	SFMatrix WMat;
+	WMat[0] = Input.WMat1;
+	WMat[1] = Input.WMat2;
+	WMat[2] = Input.WMat3;
+	WMat[3] = Input.WMat4;
+   
+    float4x4 WorldView = mul( WMat, VIEW_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+
+    float4 P = mul(Input.Pos, WorldView);  // position (view space)
+    float3 N = normalize(mul(Input.Norm, (float3x3)WorldView)); // normal (view space)
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3) WMat));
+
+
+    Out.Pos  = mul(P, PROJECTION_MATRIX);             // position (projected)
+
+#ifdef SHADER_SHADOW_ENABLE	
+	Out.WorldPos = mul(Input.Pos,WMat);
+#endif
+#ifdef DEPTH_WRITE_ENABLE	
+	Out.ZPos = Out.Pos.z;
+#endif
+    
+    
+    
+    float3 PView = P.xyz;
+    float3 LView = normalize(mul(L, (float3x3)VIEW_MATRIX));
+    float3 NView = N;
+    
+	Out.ViewLight = LView;
+	Out.ViewNormal = NView;
+	Out.ViewEyeVec = normalize(PView);
+	
+    Out.Tex  = Input.Tex;
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);   
+
+    
+	float Time = abs(sin((TOTAL_TIME+Input.Pos.y + Input.Pos.x + Input.Pos.z)*1.31f));
+	Time = lerp(0.6f,1.0f,Time);
+	
+    Out.Glow = Time; 
+   
+    
+    return Out;
+}
+
+
+
+
+
+
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+	float4 Color;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	
+	float3 Nn = normalize(Input.ViewNormal);
+	float3 Vn = normalize(Input.ViewEyeVec);
+	float3 Ln = normalize(Input.ViewLight);
+
+	float ldn = saturate(dot(Ln,Nn));
+	
+	float3 Reflect = reflect(Vn,Nn);
+	
+	float4 EnvMap = texCUBE(Environment_Sampler, Reflect);
+	
+	float tempdot = saturate(dot(Ln,Reflect));
+	
+	float Specular = pow(tempdot , ALPHAGLOWMETAL_SPECULAR_EXPONENT);
+
+	float4 Lighting = saturate( (ldn * PLANET_LIGHTCOLOR_COMMON) + ATMOSPHERE_AMBIENT);
+	
+	float4 BaseDiffuse = BaseTex * Lighting;
+	BaseDiffuse.a = 0.0f;
+	
+	float3 OtherDiffuse = BaseDiffuse.xyz * EnvMap.xyz * 2.0f;
+	
+	float SpecularFactor = Specular * ALPHAGLOWMETAL_SPECULAR_CONTRIBUTION;
+	
+	float4 CombinedAlphaGlowMetalColor;
+	CombinedAlphaGlowMetalColor.xyz = OtherDiffuse + SpecularFactor;
+	CombinedAlphaGlowMetalColor.a = saturate((BaseTex.a * Input.Glow) + Specular);
+	
+	Color = lerp(BaseDiffuse,CombinedAlphaGlowMetalColor,BaseTex.a);
+	
+	
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	Color = GetShadowValue(Color,L);
+#endif
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+		
+	Out.Color = Color;
+	Out.Effect = 0;
+#ifdef SSAO_ENABLE
+	Out.Depth = SSAO_getZVal(Input.ZPos);
+#endif
+	
+	return Out;
+
+}
+
+
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+    
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaTestEnable = false;
+
+        AlphaBlendEnable = false;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+       
+
+    }
+}

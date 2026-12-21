@@ -1,0 +1,157 @@
+<SFObject>
+    <GameInfo>
+        <ResourceType Value="r_Elevator" />
+    </GameInfo>
+    <OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+    <RenderInformation>
+        <ObjectType>
+            <SFString Value="MESHOBJECT" />
+        </ObjectType>
+        <FileName>
+            <ActiveVersion>
+                <SFString Value="Normal" />
+                <MultiSet>
+                    <SFBool Value="false" />
+                </MultiSet>
+            </ActiveVersion>
+            <Low>
+                <SFBool Value="FALSE" />
+                <SFString Value="template.x" />
+            </Low>
+            <Normal>
+                <SFBool Value="FALSE" />
+                <SFString Value="nithron_elevator_01.sfm" />
+            </Normal>
+            <High>
+                <SFBool Value="FALSE" />
+                <SFString Value="template.lx" />
+            </High>
+        </FileName>
+        <Shaders>
+            <ActiveVersion>
+                <SFString Value="Normal" />
+            </ActiveVersion>
+            <Normal>
+                <GlobalShader>
+                    <SFBool Value="TRUE" />
+                    <SFString Value="shaderdefault.xml" />
+                </GlobalShader>
+                <SubsetShaders>
+                    <Shader1>
+                        <SFString Value="DefaultShader.XML" />
+                        <SFInteger Value="1" />
+                    </Shader1>
+                    <Shader2>
+                        <SFString Value="DefaultShader.XML" />
+                        <SFInteger Value="1" />
+                    </Shader2>
+                </SubsetShaders>
+            </Normal>
+            <NumberOfSubsets>
+                <SFInteger Value="1" />
+            </NumberOfSubsets>
+            <DefaultTextures>
+                <Subset0>
+                    <Texture0>
+                        <SFString Value="nithron_details.bmp" />
+                    </Texture0>
+                </Subset0>
+            </DefaultTextures>
+        </Shaders>
+        <VisibilityInformation>
+            <BoundingInformation>
+                <BoundingBox>
+                    <Min>
+                        <SFVector3 X="-3.78228" Y="-3.6425" Z="-3.793" />
+                    </Min>
+                    <Max>
+                        <SFVector3 X="3.76376" Y="3.90353" Z="3.75304" />
+                    </Max>
+                </BoundingBox>
+                <BoundingSphere>
+                    <Center>
+                        <SFVector3 X="-0.00925819" Y="0.130517" Z="-0.0199798" />
+                    </Center>
+                    <Radius>
+                        <SFFloat Value="3.77302" />
+                    </Radius>
+                </BoundingSphere>
+                <SubsetInformation>
+                    <Subset0>
+                        <BoundingSphere>
+                            <Center>
+                                <SFVector3 X="-0.009258192964" Y="0.1305168718" Z="-0.01997981966" />
+                            </Center>
+                            <Radius>
+                                <SFFloat Value="3.773017883" />
+                            </Radius>
+                        </BoundingSphere>
+                    </Subset0>
+                </SubsetInformation>
+            </BoundingInformation>
+        </VisibilityInformation>
+    </RenderInformation>
+    <PhysicsInformation>
+        <PhysicsObjectType Value="elevator" />
+        <WaterTransition>
+            <Submerged Value="-0.750619" />
+            <Surface Value="0.750619" />
+            <Touching Value="2.25186" />
+            <Floating Value="0" />
+        </WaterTransition>
+    <ElevatorData>
+      <Points>
+        <Point Index="0">
+          <Position>
+            <SFVector3 X="3634.073" Y="325.4958" Z="3794.6086" />
+          </Position>
+          <Rotation>
+            <SFVector3 X="-0.0" Y="0.12249997" Z="0.0" />
+          </Rotation>
+        </Point>
+        <Point Index="1">
+          <Position>
+            <SFVector3 X="3634.0747" Y="374.04944" Z="3794.555" />
+          </Position>
+          <Rotation>
+            <SFVector3 X="-0.0" Y="0.12250006" Z="0.0" />
+          </Rotation>
+        </Point>
+      </Points>
+      <Looping Value="false" />
+      <MaxSpeed Value="4.0" />
+      <Acceleration Value="1.0" />
+      <PauseTime Value="4.0" />
+    </ElevatorData>
+  </PhysicsInformation>
+    <MassCenter>
+        <SFVector3 X="0" Y="0" Z="0" />
+    </MassCenter>
+    <CollisionInformation>
+        <BoundingInformation>
+            <BoundingSphere>
+                <Center>
+                    <SFVector3 X="-0.00322631" Y="0.249811" Z="-0.0371535" />
+                </Center>
+                <Radius>
+                    <SFFloat Value="3.75309" />
+                </Radius>
+            </BoundingSphere>
+        </BoundingInformation>
+        <CollisionModelInformation>
+            <StaticScheme>
+                <Type Value="SFAABBTREECOLLISIONSCHEME" />
+                <FileName Value="nithron_elevator_01.static.SFAABBTREECOLLISIONSCHEME.sfc" />
+            </StaticScheme>
+            <DynamicScheme>
+                <Type Value="SFDUMMYCOLLISIONSCHEME" />
+                <FileName Value="dummy.sfc" />
+            </DynamicScheme>
+            <AnimatedInfluenceScheme>
+                <Type Value="SFOBB3COLLISIONSCHEME" />
+                <FileName Value="nithron_elevator_01.influence.SFOBB3COLLISIONSCHEME.sfc" />
+            </AnimatedInfluenceScheme>
+        </CollisionModelInformation>
+    </CollisionInformation>
+    <VersionInformation Major="1" Minor="0" />
+</SFObject>

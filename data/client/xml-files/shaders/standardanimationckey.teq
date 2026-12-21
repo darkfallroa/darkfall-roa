@@ -1,0 +1,168 @@
+
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "spenebump.frag"
+#include "planets.frag"
+#include "sampler.frag"
+#include "fog.frag"
+#include "mathconstants.frag"
+#include "atmosphere.frag"
+
+#include "texture.frag"
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+
+// Matrix Pallette
+static const int MAX_MATRICES = 26;
+float4x3    mWorldMatrixArray[MAX_MATRICES] : REAnimWorldMatrixArray;
+
+//texture Tex0 : REPTextureDirect;
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+//float PowerMaterial : REPGlobalMaterialPower = 0.0f;
+
+
+///////////////////////////////////////////////////////
+
+struct VS_INPUT
+{
+    float4  Pos             : POSITION;
+    float4  BlendWeights    : BLENDWEIGHT;
+    float4  BlendIndices    : BLENDINDICES;
+    float3  Normal          : NORMAL;
+    float3  Tex0            : TEXCOORD0;
+};
+
+
+struct VS_OUTPUT
+{
+    float4  Pos     : POSITION;
+    float4  Diffuse : COLOR0;
+    float4  Light   : COLOR1;
+    float2  Tex0    : TEXCOORD0;
+    float   Fog	    : FOG;
+};
+
+
+
+VS_OUTPUT VShade_2Weight(VS_INPUT i)
+{
+    VS_OUTPUT   o = (VS_OUTPUT)0;
+    float3      Pos = 0.0f;
+    float3      Normal = 0.0f;    
+    float       LastWeight = 0.0f;
+    
+    // Compensate for lack of UBYTE4 on Geforce3
+    int4 IndexVector = D3DCOLORtoUBYTE4(i.BlendIndices);
+
+    // cast the vectors to arrays for use in the for loop below
+    float BlendWeightsArray[4] = (float[4])i.BlendWeights;
+    int   IndexArray[4]        = (int[4])IndexVector;
+    
+    // calculate the pos/normal using the "normal" weights 
+    //        and accumulate the weights to calculate the last weight
+
+    LastWeight = BlendWeightsArray[0];
+        
+    Pos = mul(i.Pos, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+    Normal = mul(i.Normal, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+
+    LastWeight = 1.0f - LastWeight; 
+
+    // Now that we have the calculated weight, add in the final influence
+    Pos += (mul(i.Pos, mWorldMatrixArray[IndexArray[1]]) * LastWeight);
+    Normal += (mul(i.Normal, mWorldMatrixArray[IndexArray[1]]) * LastWeight); 
+    
+    
+    // transform position from world space into view and then projection space
+    o.Pos = mul(float4(Pos.xyz, 1.0f), VIEW_PROJECTION_MATRIX);
+
+    // normalize normals
+    Normal = normalize(Normal);
+
+    float3 LDir = CalculateSpeneBumpLightQuat(Normal,-PLANET_LIGHTDIR_COMMON);
+    o.Light.xyz = LDir;
+    o.Light.w = 1.0f;
+
+    // Shade (Ambient + etc.)
+    o.Diffuse.xyz = saturate((max(0.0f,dot(Normal,-PLANET_LIGHTDIR_COMMON)) * PLANET_LIGHTCOLOR_COMMON * DiffMaterial) +  ATMOSPHERE_AMBIENT);
+	o.Diffuse.w = 0.01f;//saturate(PowerMaterial + 0.01);
+	o.Diffuse.w = 1.0f;
+
+
+    // copy the input texture coordinate through
+    o.Tex0  = i.Tex0.xy;
+    
+    o.Fog = CalculateFog(o.Pos.z);
+
+
+    return o;
+}
+
+/*
+float4 PShade(VS_OUTPUT Input) : COLOR
+{
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER,Input.Tex0);
+	
+	float dotter = CalculateSpeneBumpPixelSoft(BaseTex.xyz,Input.Light.xyz);
+	
+	//float FinalVal = dotter*4;// + 0.5f;
+	Out = BaseTex * (Input.Diffuse);
+	Out.xyz += BaseTex * dotter;
+	
+	Out.a =getAlphaTestValHDR(BaseTex.a)*(Input.Diffuse.w);
+	return Out;
+	
+	
+	//return From*Input.Diff;
+	//return saturate(From*Input.Diff);
+	//return From;
+}
+*/
+
+float4 AlphaTestPS(VS_OUTPUT Input) : COLOR
+{
+	
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex0);
+
+	float dotter = CalculateSpeneBumpPixelSoft(BaseTex.xyz,Input.Light.xyz);
+
+	Out = BaseTex * Input.Diffuse;
+	Out.xyz += (Out * dotter)/4;
+
+	float Alpha = getAlphaTestValHDRMin(BaseTex.a);
+	Out.a = Alpha * Input.Diffuse.w;
+	//Out.xyz = Alpha;
+	
+	return Out;
+}
+
+
+
+
+//////////////////////////////////////
+// Techniques specs follow
+//////////////////////////////////////
+technique t0
+{
+    pass p0
+    {
+    	FogEnable = true;
+
+    	ColorWriteEnable = ALPHA|RED|BLUE|GREEN; //Don't write to the alpha channel
+        AlphaTestEnable = true;
+        ALPHAREF = 0x0;
+        ALPHAFUNC = NOTEQUAL;
+        
+        AlphaBlendEnable = false;
+        ZEnable = true;
+		ZWriteEnable = true;
+       	CullMode = CCW;
+    	VertexShader = compile vs_1_1 VShade_2Weight();
+        //VertexShader = (vsArray[CurNumBones]);        
+        //VertexShader = compile vs_1_1 SimpleVShader();
+        PixelShader = compile ps_1_1 AlphaTestPS();
+    }
+}
+

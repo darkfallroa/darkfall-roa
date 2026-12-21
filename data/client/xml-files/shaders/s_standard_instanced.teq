@@ -1,0 +1,8 @@
+// #423: ShadowShader StandardMesh, instanced -- the caster twin of roa_1p_defaultshader_instanced.teq.
+// Replaces the legacy standalone s_standard_instance.teq for this family so the caster stays a wrapper
+// over the current roa_shadow.teq. DF_INSTANCING=0 aliases this name back to S_Standard.teq.
+#define INSTANCED
+#include "instancing.frag"
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+#include "roa_shadow.teq"

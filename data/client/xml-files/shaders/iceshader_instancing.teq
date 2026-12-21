@@ -1,0 +1,228 @@
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "sampler.frag"
+#include "texture.frag"
+#include "environment.frag"
+
+#include "instancing.frag"
+#include "shadowmap.frag"
+
+#include "ssao.frag"
+#include "lighting.frag"
+
+
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+    float3 ViewNormal 		: TEXCOORD1;
+    float3 ViewEyeVec 		: TEXCOORD2;
+	float3 ViewLight		: TEXCOORD3;
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   : TEXCOORD5;
+#endif
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos : TEXCOORD6;
+#endif
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+	//Instancing data
+	float4 WMat1 : TEXCOORD5;
+	float4 WMat2 : TEXCOORD6;
+	float4 WMat3 : TEXCOORD7;
+	float4 WMat4 : TEXCOORD8;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+	SFMatrix WMat;
+	WMat[0] = Input.WMat1;
+	WMat[1] = Input.WMat2;
+	WMat[2] = Input.WMat3;
+	WMat[3] = Input.WMat4;
+	
+
+    SFMatrix WVP = mul(WMat,VIEW_PROJECTION_MATRIX);
+    float4x4 WorldView = mul( WMat, VIEW_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+   
+    Out.Pos  = mul(Input.Pos, WVP);             // position (projected)
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WMat));
+    float4 WorldPos = mul(Input.Pos,WMat);
+
+    float4 P = mul(Input.Pos, WorldView);  // position (view space)
+    float3 N = normalize(mul(Input.Norm, (float3x3)WorldView)); // normal (view space)
+	
+	
+#ifdef SHADER_SHADOW_ENABLE
+	Out.WorldPos = WorldPos;
+#endif
+#ifdef DEPTH_WRITE_ENABLE	
+	Out.ZPos = Out.Pos.z;
+#endif
+    
+    float3 PView = P.xyz;
+    float3 LView = normalize(mul(L, (float3x3)VIEW_MATRIX));
+    float3 NView = N;
+	
+
+	Out.ViewLight = LView;
+	Out.ViewNormal = NView;
+	Out.ViewEyeVec = normalize(PView);
+	
+/*	
+    float Diff = saturate(dot(WorldNorm, L));
+    
+    Out.Diff = saturate((Diff * PLANET_LIGHTCOLOR_COMMON)  + ATMOSPHERE_AMBIENT);
+    //Out.Diff.w = PowerMaterial;
+    
+
+    float3 ViewVec = normalize(WorldPos.xyz - EYE_POS);
+    float3 R = normalize(reflect(ViewVec,WorldNorm));
+	float Highlight = 1.0f - abs(dot(ViewVec,WorldNorm));
+	Highlight *=Highlight*Highlight;
+    
+
+	Out.Highlight = Highlight;
+	Out.Tex2 = R;
+    
+*/	
+	
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+	
+	float4 Color;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+
+	/*
+	float4 Local_Reflection = texCUBE(Environment_Sampler,Input.Tex2);
+	Color = BaseTex*Local_Reflection*2;
+	Color *= Input.Diff;
+	Color.xyz += Input.Highlight;
+	
+	Color.w = saturate(Input.Highlight+0.9f);
+	*/
+	
+	float3 Nn = normalize(Input.ViewNormal);
+	float3 Vn = normalize(Input.ViewEyeVec);
+	float3 Ln = normalize(Input.ViewLight);
+
+	float ldn = saturate(dot(Ln,Nn));
+	
+	float3 Reflect = reflect(Vn,Nn);
+	
+	float4 EnvMap = texCUBE(Environment_Sampler, Reflect);
+	
+	float tempdot = saturate(dot(Ln,Reflect));
+	
+	float Specular = pow(tempdot , ICE_SPECULAR_EXPONENT);
+
+	float4 Lighting = saturate( (ldn * PLANET_LIGHTCOLOR_COMMON) + ATMOSPHERE_AMBIENT);
+	
+	float4 BaseDiffuse = BaseTex * Lighting;
+	//BaseDiffuse.a = 0.0f;
+	
+	float3 DiffuseBase1 = BaseDiffuse.xyz;
+	float3 DiffuseBase2 = BaseDiffuse.xyz * EnvMap.xyz * 2.0f;
+	float3 OtherDiffuse = lerp(DiffuseBase1,DiffuseBase2,ldn);
+	
+	float SpecularFactor = Specular * ICE_SPECULAR_CONTRIBUTION;
+	
+	float4 CombinedColor;
+	CombinedColor.xyz = OtherDiffuse + SpecularFactor;
+	//CombinedColor.a = saturate((BaseTex.a * Input.Glow) + Specular);
+	CombinedColor.a = saturate(ldn*ICE_REFLECTION_MULTIPLIER);
+	
+	Color = CombinedColor;
+	
+	//Color = lerp(BaseDiffuse,CombinedColor,BaseTex.a);
+	
+	
+	
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	L = MaskShadowBySunFacing(L, mul((float3x3)VIEW_MATRIX, Input.ViewNormal), -PLANET_LIGHTDIR_COMMON);   // #296 back-face bleed gate
+	Color = GetShadowValue(Color,L);
+#endif
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+
+	Out.Color = Color;
+	Out.Effect = 0;
+#ifdef SSAO_ENABLE
+	//Out.Depth = SSAO_getZVal(Input.ZPos);
+	Out.Depth = CAMERA_FAR_PLANE;
+#endif
+	
+	
+	return Out;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+   
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaBlendEnable = false;
+        SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+        AlphaTestEnable = false;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+
+    }
+}

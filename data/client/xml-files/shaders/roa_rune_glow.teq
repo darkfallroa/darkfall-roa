@@ -1,0 +1,141 @@
+// roa_rune_glow.teq - Rune Glyph Conquest (#793): the glowing parts of the rune altar (rune channels, base
+// ring, embedded crystal) and, with ORBIT (roa_rune_glow_orbit.teq), its floating crystals and the glyph
+// crystal ring. Spec: SFJava plans/rune_glyph_models_design.md section 7.
+//
+// STANDALONE ON PURPOSE: this file does NOT include roa_1pshader.teq. The shader cache keys an effect on the
+// raw bytes of its .teq and of every #include, so touching the prop master re-keys all of its ~150 effects
+// (a slow compile for every player). Nothing here is shared with them.
+//
+// WHAT IT COMPUTES (tex = rune_glow_strip.dds: RGB = dark carved basalt, A = the glow mask):
+//   glow   = tex.a * GlobalDiffuse.a * pulse
+//   colour = tex.rgb * stone + GlobalDiffuse.rgb * glow * RUNE_GLOW_GAIN
+//   alpha  = glow * RUNE_BLOOM, faded by fog - the HDR bloom mask, as the ALPHA_GLOW prop shaders write it
+// GlobalDiffuse is the object's global material diffuse, semantic REPGlobalMaterialDiffuse - the same
+// declaration as sfx_meshexplotion_slow.teq line 20. It is (1,1,1,1) until the client sends
+// ModifyGlobalShaderMaterialDiffuse for this object, and it is per OBJECT: every subset that reads it takes
+// the same colour. Its alpha scales the glow: 1 = full, 0 = off. The stone subsets of the altar use
+// roa_1pshader effects, which never read it, so only the glow takes the tint.
+//
+// OPAQUE: depth written, no blending. Additive would make the black of the channels see-through.
+// UNLIT: no sun, no shadow received. The stone term follows the scene's light level (the envSceneLight()
+// measure of roa_graphics.frag) so the channels do not stay grey at night. RUNE_AMBIENT_NIGHT 1.0 turns that
+// off (a constant stone term, the literal spec formula).
+// FOG: the shader-model-3 sfx way (sfx_meshexplotion_slow3.teq): CalculateFog_3_0, then a lerp to FOG_COLOR,
+// with fixed-function fog off.
+//
+// ORBIT: the vertex stage turns position and normal about the OBJECT-ORIGIN Y axis at RUNE_ORBIT_SPEED rad/s
+// (the rotateY() construction of roa_graphics.frag), so a part off that axis orbits instead of spinning.
+// Collision never turns; the ring has none.
+
+#define RUNE_AMBIENT        0.55    // stone brightness in full daylight, x tex.rgb
+#define RUNE_AMBIENT_NIGHT  0.35    // the share of RUNE_AMBIENT kept at night; 1.0 = no day/night tracking
+#define RUNE_GLOW_GAIN      1.0     // glow colour gain (the colour target clamps at 1)
+#define RUNE_BLOOM          1.0     // bloom mask gain (alpha out)
+#define RUNE_PULSE_MID      0.925   // breathing between 0.85 and 1.0 ...
+#define RUNE_PULSE_AMP      0.075
+#define RUNE_PULSE_PERIOD   4.0     // ... once every 4 seconds
+#define RUNE_ORBIT_SPEED    0.25    // rad/s; positive = the sense of PROP_SHADER_ROTATE_CCW (+0.7 there)
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "time.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "atmosphere.frag"
+#include "camera.frag"
+#include "texture.frag"
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+#define RUNE_NEUTRAL float3(0.80f, 0.88f, 1.0f)   // SFTerritoryColours.NEUTRAL_RGB
+
+struct RUNE_VS_OUTPUT
+{
+    float4 Pos      : POSITION;
+    float2 Tex      : TEXCOORD0;
+    float3 WorldPos : TEXCOORD1;    // the camera-offset render space of roa_1pshader's WorldPos
+    float3 ViewNrm  : TEXCOORD2;    // view-space normal, for the Effect target
+    float3 Shade    : TEXCOORD3;    // x = fog amount, y = stone light, z = pulse
+};
+
+// STD_VS_INPUT (POSITION, NORMAL, TEXCOORD0) is exactly the stride-32 declaration the ROABlender static
+// export writes. A hand-rolled input that names a stream the mesh lacks breaks the binding (sfx_ward_glow.teq).
+RUNE_VS_OUTPUT VS(STD_VS_INPUT Input)
+{
+    RUNE_VS_OUTPUT Out = (RUNE_VS_OUTPUT)0;
+
+    float4 Pos = Input.Pos;
+    float3 Nrm = Input.Norm;
+
+#ifdef ORBIT
+    // frac() first: TOTAL_TIME is session seconds, so reduce the phase before it reaches sincos.
+    float Angle = frac(TOTAL_TIME * (RUNE_ORBIT_SPEED / SF_TWOPI)) * SF_TWOPI;
+    float sinA;
+    float cosA;
+    sincos(Angle, sinA, cosA);
+    float3x3 Spin = { cosA, 0, sinA,
+                      0,    1, 0,
+                     -sinA, 0, cosA };
+    Pos.xyz = mul(Pos.xyz, Spin);
+    Nrm     = mul(Nrm, Spin);
+#endif
+
+    Out.Pos      = mul(Pos, OBJECT_WVP);
+    Out.WorldPos = mul(Pos, WORLD_MATRIX).xyz;
+    float3 WorldNrm = normalize(mul(Nrm, (float3x3)WORLD_MATRIX));
+    Out.ViewNrm  = mul(WorldNrm, (float3x3)VIEW_MATRIX);
+    Out.Tex      = Input.Tex;
+
+    float SceneLight = saturate(dot(PLANET_LIGHTCOLOR_COMMON.rgb + ATMOSPHERE_AMBIENT.rgb, float3(0.299f, 0.587f, 0.114f)) * 1.5f);
+    Out.Shade.x = CalculateFog_3_0(Out.Pos.z);
+    Out.Shade.y = RUNE_AMBIENT * lerp(RUNE_AMBIENT_NIGHT, 1.0f, SceneLight);
+    Out.Shade.z = RUNE_PULSE_MID + RUNE_PULSE_AMP * sin(frac(TOTAL_TIME / RUNE_PULSE_PERIOD) * SF_TWOPI);
+
+    return Out;
+}
+
+STD_PS_OUTPUT_3 PS(RUNE_VS_OUTPUT Input)
+{
+    STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+
+    float4 BaseTex = tex2D(DEFAULT_SAMPLER_2, Input.Tex);
+    float Fog  = Input.Shade.x;
+    float Glow = BaseTex.a * DiffMaterial.a * Input.Shade.z;
+
+    // A mesh the client has not tinted yet (streamed in before its glyph stone) keeps the engine default
+    // diffuse (1,1,1): show the neutral faint blue then, never white. No palette colour is exact white.
+    float3 Tint = (min(DiffMaterial.r, min(DiffMaterial.g, DiffMaterial.b)) > 0.999f) ? RUNE_NEUTRAL : DiffMaterial.rgb;
+    float3 Color = BaseTex.rgb * Input.Shade.y + Tint * (Glow * RUNE_GLOW_GAIN);
+    Color = lerp(Color, FOG_COLOR.rgb, Fog);
+    Out.Color = float4(Color, saturate(Glow * RUNE_BLOOM) * (1.0f - Fog));
+
+    // As roa_1pshader.teq: the view-space normal in Effect.xy, the eye distance as the SSAO depth.
+    float3 N = normalize(Input.ViewNrm);
+    Out.Effect.xy = 0.5f + N.xy * 0.5f;
+#ifdef SSAO_ENABLE
+    Out.Depth = length(EYE_POS.xyz - Input.WorldPos.xyz);
+#endif
+
+    return Out;
+}
+
+technique T0
+{
+    pass P0
+    {
+        ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+        AlphaBlendEnable = false;
+        AlphaTestEnable  = false;
+
+        ZEnable      = true;
+        ZWriteEnable = true;
+
+        FogEnable = false;
+        CullMode  = CCW;
+
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+    }
+}

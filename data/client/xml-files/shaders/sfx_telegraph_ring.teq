@@ -1,0 +1,92 @@
+// Boss telegraph rings (Demon nova/slam/leap): the mastery ring with ZEnable=false so the ring is
+// NEVER depth-rejected by terrain or props. A danger zone must stay visible through everything.
+//
+// Derived from sfx_meshshieldtransparent.teq with the UV scrolling removed. The rings first
+// used roa_1p_shadertransparent (the generic prop shader with ALPHABLEND), whose low technique
+// (roa_1vshader T0) writes depth unconditionally and whose vs_1_1 fallback no longer compiles
+// under D3DCompiler_47 - so on a slope, aiming downhill, every projectile and effect behind
+// the disc on screen was depth-rejected and vanished ("transparent but not for spells",
+// 2026-09-06). One technique, ZWriteEnable = false, declared transparent to the engine.
+
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "sampler.frag"
+#include "texture.frag"
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+// Tell the engine this one is transparent: transparent pass, no depth pre-pass.
+bool Transparent : REInfoTransparent = true;
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+    float  Fog  : FOG;
+};
+
+struct VS_INPUT
+{
+    float4 Pos  : POSITION;
+    float3 Norm : Normal;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+};
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+    float4 Pos = Input.Pos;
+    SFMatrix WVP = OBJECT_WVP;
+    Out.Pos = mul(Pos, WVP);
+
+    // The effect's mesh colour (SFMeshStartColor) is the whole tint; the ring textures are
+    // pre-coloured per mastery. No vertex-colour alpha: the ring meshes carry none.
+    Out.Diff = DiffMaterial;
+    Out.Tex  = Input.Tex;
+    Out.Fog  = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+    float4 BaseTex = tex2D(DEFAULT_SAMPLER_2, Input.Tex);
+    return BaseTex * Input.Diff;
+}
+
+technique T0
+{
+    pass P0
+    {
+        ColorWriteEnable = RED|BLUE|GREEN;
+
+        AlphaBlendEnable = true;
+        AlphaTestEnable  = false;
+        SrcBlend  = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+
+        ZEnable      = false;
+        ZWriteEnable = false;
+
+        FogEnable = true;
+        // Back faces culled, as the prop shader did: the ring mesh is a short BAND, and with
+        // culling off both its walls drew - two rings around the player (2026-09-06).
+        CullMode  = CCW;
+
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+    }
+}

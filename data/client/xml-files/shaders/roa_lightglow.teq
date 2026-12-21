@@ -1,0 +1,102 @@
+// Issue #283 companion -- FORWARD per-light glow sprite (billboard corona).
+//
+// The deferred object-light pass (roa_objlight.teq) is stencil-masked to object pixels, so a light's
+// source glow can only show where solid geometry sits behind it -- never against the sky or water. This
+// shader draws that corona the other way: a camera-facing additive quad per dynamic light, rendered in
+// the forward stage AFTER the opaque scene (and water) but BEFORE the per-frame Z clear, so it composites
+// over sky, water, terrain and objects alike.
+//
+// The falloff is procedural from the quad UV (0..1) -- no texture asset needed. Vertex colour carries the
+// per-light hue (normalised + warmed on the CPU in SFLightRenderManager); GLOW_INTENSITY scales all glows
+// globally and is a shader-only tunable (edit + clear this shader's cache, no native rebuild).
+//
+// ---------------------------------------------------------------------------------------------------
+// OCCLUSION: decided ONCE PER LIGHT by a GPU occlusion query on the native side
+// (SFLightRenderManager::renderDynamicLightGlow), arriving here in the VERTEX ALPHA. The corona draws
+// with NO depth test and no depth reads of its own. Two failed designs explain why, and neither may be
+// reintroduced:
+//
+//  1. A hardware depth test on this quad ("dark diamond / stacked bars" artifact). The corona is a
+//     large FLAT camera-facing quad; a per-pixel depth test rejects the pixels where it sits behind
+//     nearby geometry BEFORE the pixel shader runs. Nothing draws those pixels -- they are simply
+//     missing, reading as a dark diamond against the bright corona, flickering where the comparison is
+//     precision-unstable. Confirmed in-game: ZEnable=FALSE removed the artifact outright and an
+//     inverted test (ZFunc=Greater) painted exactly the missing region. No quad size, fade width or
+//     depth bias fixes this -- a per-pixel decision slices a flat sprite at ANY size, and at bias
+//     -0.0006 coronas already leaked through walls while the diamond still showed on overlap.
+//
+//  2. A depth-TEXTURE test in this shader (point-sampling the G-buffer at the light centre). The
+//     texture is INCOMPLETE -- propshader/propshadertransparent/defaultshader write no depth at all,
+//     ~50 shaders write only the SSAO_NO_EFFECT sentinel -- and MIXED-UNIT (some writers store linear
+//     eye distance, others clip-z). Character gear and foliage DO write it, so a staff crossing the
+//     sampled texel slammed the corona to zero: this term was the persistent light flicker, and it can
+//     neither occlude correctly (blind to props) nor compare correctly (mixed units).
+//
+// The occlusion query has neither problem: it tests the REAL Z-buffer (sees all geometry) and answers
+// once per light, the granularity that cannot slice a sprite. The native measures visibility as a
+// GRADED fraction over probe samples spread across the glow region, so people and foliage dim the glow
+// partially while walls take it to exactly zero; details and tuning live with the probe code in
+// SFLightRenderManager.cpp. On hardware where queries cannot be created the corona is simply
+// unoccluded (alpha stays 1) -- acceptable, and better than either failed design above.
+// SHIP THIS SHADER AND THE MATCHING SFLightRenderManager CHANGE TOGETHER.
+// ---------------------------------------------------------------------------------------------------
+
+// Self-contained (like roa_objlight.teq): include only shaderconfig.frag and declare the parameters we
+// need via their semantics, so this shader does not depend on matrix.frag / camera.frag compiling here.
+#include "shaderconfig.frag"
+
+const shared float4x4 ViewProjectionMatrix : REPViewProjectionMatrix; // camera-relative view-proj
+
+#define GLOW_INTENSITY 0.50   // global corona brightness (shader-only tune; 0.35->0.50 user bump)
+#define GLOW_WHITE     0.35   // how far the centre bleaches toward white (0 = pure light hue)
+
+// Center (TEXCOORD1) is part of the vertex layout the native fills (it also feeds the probe quads);
+// this pass no longer reads it, but the declaration must stay so the shader matches the FVF.
+struct VS_INPUT  { float4 Pos : POSITION; float4 Color : COLOR0; float2 Tex : TEXCOORD0; float3 Center : TEXCOORD1; };
+struct VS_OUTPUT
+{
+    float4 Pos     : POSITION;
+    float4 Color   : COLOR0;   // rgb = light hue; a = occlusion-query visibility for this light
+    float2 Tex     : TEXCOORD0;
+};
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+    Out.Pos   = mul(Input.Pos, ViewProjectionMatrix);
+    Out.Color = Input.Color;
+    Out.Tex   = Input.Tex;
+    return Out;
+}
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+    float d = length(Input.Tex - 0.5) * 2.0;                       // 0 at centre .. 1 at the inscribed edge
+    float g = saturate(1.0 - d);
+    g = g * g;                                                     // soft, round halo
+    float3 col = lerp(Input.Color.rgb, float3(1.0, 1.0, 1.0), saturate(g * GLOW_WHITE)); // warm rim -> white core
+
+    // Input.Color.a carries this light's occlusion-query visibility (native side). It is applied to the
+    // FINAL colour, deliberately NOT folded into the hue: `col` lerps toward CONSTANT white for the hot
+    // core, a term independent of the vertex colour, so dimming only the RGB left that white core
+    // showing through walls while the outer glow correctly vanished.
+    return float4(col * (g * GLOW_INTENSITY * Input.Color.a), 0.0);   // additive (DestBlend = ONE)
+}
+
+technique T0
+{
+    pass P0
+    {
+        FogEnable        = false;
+        AlphaTestEnable  = FALSE;
+        AlphaBlendEnable = TRUE;
+        ZEnable          = FALSE;   // deliberate -- see design note 1 in the header; occlusion is the query's job
+        ZWriteEnable     = FALSE;   // transparent overlay: never write depth
+        CullMode         = NONE;
+        SrcBlend         = ONE;     // pure additive corona
+        DestBlend        = ONE;
+        ColorWriteEnable = RED | GREEN | BLUE;
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+    }
+}

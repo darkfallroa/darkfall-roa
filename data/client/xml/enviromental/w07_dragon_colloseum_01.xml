@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Props"/>
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK"/>
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT"/>
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<SFString Value="Normal"/>
+<MultiSet>
+<SFBool Value="false"/>
+</MultiSet>
+</ActiveVersion>
+<Low>
+<SFBool Value="FALSE"/>
+<SFString Value="template.x"/>
+</Low>
+<Normal>
+<SFBool Value="FALSE"/>
+<SFString Value="w07_dragon_colloseum_01.sfm"/>
+</Normal>
+<High>
+<SFBool Value="FALSE"/>
+<SFString Value="template.lx"/>
+</High>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal"/>
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="FALSE"/>
+<SFString Value="shaderdefault.xml"/>
+</GlobalShader>
+<SubsetShaders>
+<Shader0>
+<SFString Value="shaderdefault.xml"/>
+<SFInteger Value="1"/>
+</Shader0>
+<Shader1>
+<SFString Value="shaderprop_alphametal.xml"/>
+<SFInteger Value="1"/>
+</Shader1>
+<Shader2>
+<SFString Value="shaderprop_alphametal.xml"/>
+<SFInteger Value="1"/>
+</Shader2>
+<Shader3>
+<SFString Value="shaderdefault.xml"/>
+<SFInteger Value="1"/>
+</Shader3>
+<Shader4>
+<SFString Value="shaderdefault.xml"/>
+<SFInteger Value="1"/>
+</Shader4>
+</SubsetShaders>
+</Normal>
+<NumberOfSubsets>
+<SFInteger Value="5"/>
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="pillar.bmp"/>
+</Texture0>
+</Subset0>
+<Subset1>
+<Texture0>
+<SFString Value="walltile.bmp"/>
+</Texture0>
+</Subset1>
+<Subset2>
+<Texture0>
+<SFString Value="decor.bmp"/>
+</Texture0>
+</Subset2>
+<Subset3>
+<Texture0>
+<SFString Value="column-dragon.bmp"/>
+</Texture0>
+</Subset3>
+<Subset4>
+<Texture0>
+<SFString Value="ceiling.bmp"/>
+</Texture0>
+</Subset4>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-259.0106506" Y="272.7087097" Z="-202.7633514"/>
+</Min>
+<Max>
+<SFVector3 X="182.694397" Y="329.0037537" Z="241.9906616"/>
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-39.2377739" Y="301.5997925" Z="18.83056259"/>
+</Center>
+<Radius>
+<SFFloat Value="254.313736"/>
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-59.66115952" Y="294.1018982" Z="10.30932236"/>
+</Center>
+<Radius>
+<SFFloat Value="245.3538208"/>
+</Radius>
+</BoundingSphere>
+</Subset0>
+<Subset1>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-21.38406181" Y="277.1156921" Z="27.91876984"/>
+</Center>
+<Radius>
+<SFFloat Value="238.9503021"/>
+</Radius>
+</BoundingSphere>
+</Subset1>
+<Subset2>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-37.32261658" Y="300.2744141" Z="18.91227531"/>
+</Center>
+<Radius>
+<SFFloat Value="255.2361298"/>
+</Radius>
+</BoundingSphere>
+</Subset2>
+<Subset3>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-37.41996002" Y="303.6529846" Z="20.283535"/>
+</Center>
+<Radius>
+<SFFloat Value="226.7197571"/>
+</Radius>
+</BoundingSphere>
+</Subset3>
+<Subset4>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-57.90078735" Y="301.4670715" Z="5.839416027"/>
+</Center>
+<Radius>
+<SFFloat Value="245.9181671"/>
+</Radius>
+</BoundingSphere>
+</Subset4>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<PhysicsInformation>
+<PhysicsObjectType Value="Static"/>
+<WaterTransition>
+<Submerged Value="203.64738768"/>
+<Surface Value="101.82369384"/>
+<Touching Value="-152.73554076"/>
+<Floating Value="152.73554076"/>
+    </WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0"/>
+</MassCenter>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-39.06132507" Y="301.9565125" Z="18.9718914"/>
+</Center>
+<Radius>
+<SFFloat Value="254.5592346"/>
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME"/>
+<FileName Value="w07_dragon_colloseum_01.static.sfaabbtreecollisionscheme.sfc"/>
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME"/>
+<FileName Value="dummy.sfc"/>
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME"/>
+<FileName Value="dummy.sfc"/>
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+<VersionInformation Major="1" Minor="0"/>
+</SFObject>

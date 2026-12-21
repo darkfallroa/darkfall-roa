@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFEnvironmentAudios>
+ 
+	<SFEnvironmentAudio Name = "Forest Sound" GlobalId = "1" Dissipation="7.0" Description = "This is a forest Sound. It contains birds and other shit like that. i will make this description very long to see what happens. normally you should see scrollbars!!" >
+		<Ogg FileName="ambience/panozk_test_forest_stereo_loop.ogg" /> 
+		<HeightVolumes>
+			<HeightVolume Height="0.0" Volume="0.7"/> 
+			<HeightVolume Height="5.0" Volume="1.0"/> 
+			<HeightVolume Height="30.0" Volume="1.0"/> 
+			<HeightVolume Height="80.0" Volume="0.0"/> 
+		</HeightVolumes> 
+	</SFEnvironmentAudio> 
+
+	<SFEnvironmentAudio Name = "River Sound" GlobalId = "2" Dissipation="4.0" Description="Used in rivers">
+		<Ogg FileName="ambience/panozk_test_river_stereo_loop.ogg" /> 
+	</SFEnvironmentAudio> 
+	
+	<SFEnvironmentAudio Name = "Mountain Sound" GlobalId = "3" Dissipation="4.0" Description="Mountain wind sound.Paint at the tops of mountains and cliffs.">
+		<Ogg FileName="ambience/panozk_test_mountain_top_wind_stereo_loop.ogg"  /> 
+		<RandomizerList>
+			<Randomizer Period = "10" PeriodDeviation = "5" MinAngle="-20" MaxAngle="45" >
+				<AudioXml FileName = "environmental/rand_wind_gust_1.xml" Volume = "0.3" />;  
+				<AudioXml FileName = "environmental/rand_wind_gust_2.xml" Volume = "0.3" />;  
+				<AudioXml FileName = "environmental/rand_wind_gust_3.xml" Volume = "0.3" />;  
+				<AudioXml FileName = "environmental/rand_wind_gust_4.xml" Volume = "0.3" />;  
+				<AudioXml FileName = "environmental/rand_wind_gust_5.xml" Volume = "0.3" />;  
+				<AudioXml FileName = "environmental/rand_wind_gust_6.xml" Volume = "0.3" />;  
+			</Randomizer>
+			<Randomizer Period = "22.0" PeriodDeviation = "6.0" MinAngle="-20" MaxAngle="45" >
+				<AudioXml FileName = "environmental/rand_wolf_1.xml" Volume = "0.3"/>;  
+				<AudioXml FileName = "environmental/rand_wolf_2.xml" Volume = "0.3"/>;  
+				<AudioXml FileName = "environmental/rand_wolf_3.xml" Volume = "0.3"/>;  
+				<AudioXml FileName = "environmental/rand_wolf_4.xml" Volume = "0.3"/>;  
+				<AudioXml FileName = "environmental/rand_wolf_5.xml" Volume = "0.3"/>;  
+				<AudioXml FileName = "environmental/rand_wolf_6.xml" Volume = "0.3"/>;  
+				<AudioXml FileName = "environmental/rand_wolf_7.xml" Volume = "0.3"/>;  
+				<AudioXml FileName = "environmental/rand_wolf_8.xml" Volume = "0.3"/>;  
+			</Randomizer>
+		</RandomizerList> 
+		<HeightVolumes>
+			<HeightVolume Height="0.0" Volume="0.5"/> 
+			<HeightVolume Height="3.0" Volume="1.0"/> 
+			<HeightVolume Height="10.0" Volume="0.0"/> 
+		</HeightVolumes> 
+		
+		<Preset DayTime = "MORNING,DAY,EVENING" Weather = "CLEAR" >
+		</Preset> 
+		<Preset DayTime = "MORNING,DAY,EVENING" Weather = "RAIN,SNOW" >
+			<RandomizerList> 
+			</RandomizerList>
+		</Preset> 
+		<Preset DayTime = "NIGHT" Weather = "RAIN,SNOW,CLEAR" >
+			<RandomizerList> 
+			</RandomizerList>
+		</Preset> 
+	</SFEnvironmentAudio> 
+
+	<SFEnvironmentAudio Name = "Cave Sound" GlobalId = "4" Dissipation="4.0" Description="Cave Sound.To be used in caves.">
+		<!--<Ogg FileName="environmental/test_amb_cave.ogg"  /> -->
+		<HeightVolumes>
+			<HeightVolume Height="0.0" Volume="1.0"/> 
+			<HeightVolume Height="20.0" Volume="0.8"/> 
+			<HeightVolume Height="40.0" Volume="0.0"/> 
+		</HeightVolumes> 
+		<RandomizerList>
+			<Randomizer Period = "2.0" PeriodDeviation = "1.7" MinAngle="-20" MaxAngle="45" >
+				<AudioXml FileName = "environmental/rand_drip_1.xml" Volume = "0.5"/>;  
+				<AudioXml FileName = "environmental/rand_drip_2.xml" Volume = "0.5"/>;  
+				<AudioXml FileName = "environmental/rand_drip_3.xml" Volume = "0.5"/>;  
+			</Randomizer>
+		</RandomizerList> 
+	</SFEnvironmentAudio> 
+	
+</SFEnvironmentAudios> 

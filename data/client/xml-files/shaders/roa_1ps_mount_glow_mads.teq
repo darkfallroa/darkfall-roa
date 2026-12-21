@@ -1,0 +1,13 @@
+// Mount skin glow, metal-masked mounts (horse, garmir, shulgan drake, tribeland bear, battlehorn).
+// Written by the worldbuilder's MountSkinExporter from MountSkins/shaders/ - edit it there.
+// roa_1ps_animationalphametal.teq (ANIMATE_BONE + roa_1ps_prop_alphametal.teq) plus EQUIPMENT_EMISSION,
+// with metal and smoothness read from a MADS map (Texture1, named per skin in shadermount_glow_<skin>.xml):
+// the colour texture's alpha is the glow mask alone, and the MADS map's red and alpha carry what the alpha
+// did before - the original metal mask on kept tack (armour stays steel), the glow's gloss on magma.
+#define ANIMATE_BONE
+#define MADS
+#define SPEC_ALPHA
+#define ENV_MAP_REFLECT
+#define NO_NMMAP
+#define EQUIPMENT_EMISSION
+#include "roa_1pshader.teq"

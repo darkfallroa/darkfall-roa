@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Client-only props: prop files that the level bake leaves out of the .lvl and records in
+     <tile>.xml here instead, so that every client spawns its own copy and the server can move one
+     player's copy on its own (trigger volume action MOVE_OBJECT). Place them inside a collection:
+     the collection's position is the anchor that names the placement. See SFClientPropData.
+
+     A Prop may carry a Light: a point light that rides with the piece wherever it is moved, drawn
+     like any torch when the player's "Maximum Number of Dynamic Lights" is above 0.
+       X Y Z         where it sits, metres from the piece's origin in the piece's own frame
+       R G B         its colour, used exactly (a free-RGB light gets no warm bias)
+       Radius        OuterRadius; a world light reaches twice this, fading as (1 - d/reach)^2
+       Intensity     as a torch's: candle 0.6 at radius 4, lantern 1.4 at radius 8
+       Pulse         0 steady, else the intensity swings this fraction either way ...
+       PulseSeconds  ... once per this many seconds
+       Kind          WORLD (default): dims under open sky by day to 30%, like every torch.
+                     SPELL: never dims, draws a glow sprite, but reaches at least 10 m. -->
+<SFClientOnlyProps>
+  <!-- The broken Oncylus caltrop: the top stays baked, these three come apart. -->
+  <Prop File="building/other/oncylus/oncylus_caltrop_broken_pillow.xml"/>
+  <Prop File="building/other/oncylus/oncylus_caltrop_broken_gem.xml">
+    <!-- The gem glows like a small lantern and lights the ground under it all the way down: at its
+         centre (the gem spans 0.94 - 1.24 above the origin), ember red rather than the texture's
+         pure red so the ground it lights still reads, a 6 m reach, and a slow breath. -->
+    <Light Y="1.09" R="1.0" G="0.25" B="0.12" Radius="3.0" Intensity="0.6" Pulse="0.12" PulseSeconds="5.0"/>
+  </Prop>
+  <Prop File="building/other/oncylus/oncylus_caltrop_broken_bottom.xml"/>
+</SFClientOnlyProps>

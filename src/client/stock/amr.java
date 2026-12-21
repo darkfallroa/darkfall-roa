@@ -1,0 +1,90 @@
+// Decompiled from the shipped class; may need hand fixes to recompile
+/*
+ * Decompiled with CFR 0.152.
+ */
+import spenefett.gamelogic.framework.clientcontrol.persist.SFPersistenceStorableCategory;
+
+public class amr {
+    public static final boolean fcd = true;
+    public static final double fce = 60.0;
+    public static int fcf = 20;
+    public static final int fcg = 5;
+    public static int fch = 7;
+    public static int fci = 60;
+    public static final double fcj = 60.0;
+    public static int fck = 10;
+    public static final double fcl = 60.0;
+    public static int fcm = 10;
+    public static final double fcn = 60.0;
+    public static int fco = 10;
+    public static final int fcp = 30;
+    public static final double fcq = 180.0;
+    public static final double fcr = 30.0;
+    public static final double fcs = 180.0;
+    public static final int fct = 20;
+    public static final int fcu = 120;
+    public static final int fcv = 40;
+    public static final int fcw = 40;
+    public static final int fcx = 10;
+    public static final int fcy = 10;
+    public static final int fcz = 10;
+    public static final int fda = 5;
+    public static final int fdb = 5;
+    public static boolean fdc = true;
+    public static double fdd = 1200.0;
+    public static final int fde = 10;
+    public static final int fdf = 5;
+    public static final int fdg = 5;
+    public static final int fdh = 5;
+    public static final int fdi = 5;
+    public static final int fdj = 10;
+    public static final boolean fdk = false;
+    public static final boolean fdl = false;
+    public static final double fdm = 30.0;
+    public static final SFPersistenceStorableCategory[] fdn = new SFPersistenceStorableCategory[]{SFPersistenceStorableCategory.CLAN_COMPONENT, SFPersistenceStorableCategory.CLAN, SFPersistenceStorableCategory.ALLIANCE, SFPersistenceStorableCategory.CITY, SFPersistenceStorableCategory.PLAYER_VILLAGE, SFPersistenceStorableCategory.CLAN_CONQUEST, SFPersistenceStorableCategory.LOCAL_STORAGE, SFPersistenceStorableCategory.FORTRESS, SFPersistenceStorableCategory.SPAWNABLE, SFPersistenceStorableCategory.OBELISK};
+    public static final int fdo = 20;
+    public static final int fdp = 49;
+    public static final int fdq = 50;
+    public static final int fdr = 51;
+    public static final int fds = 52;
+    public static final int fdt = 53;
+    public static final int fdu = 54;
+    public static final int fdv = 55;
+    public static final int fdw = 56;
+    public static final int fdx = 57;
+    public static final int fdy = 58;
+    public static final int fdz = 59;
+    public static final int fea = 60;
+    public static final int feb = 61;
+    public static final int fec = 62;
+    public static final int fed = 63;
+    public static final int fee = 64;
+    public static final int fef = 65;
+    public static final int feg = 66;
+    public static final int feh = 67;
+    public static final int fei = 68;
+    public static final int fej = 69;
+    public static final int fek = 70;
+    public static final int fel = 71;
+    public static final int fem = 72;
+    public static final int fen = 73;
+    public static final int feo = 50000;
+    public static final int fep = 0x100000;
+    public static final int feq = 50;
+    public static final int fer = 0x100000;
+    public static final int fes = 50;
+    public static final int fet = 0x100000;
+    public static final int feu = 50;
+    public static final int fev = 0x100000;
+    public static final int few = 50;
+    public static final int fex = 0x100000;
+    public static final int fey = 50;
+    public static final int fez = 0x100000;
+    public static final int ffa = 0;
+    public static final int ffb = 0x100000;
+    public static final int ffc = 50;
+    public static final int ffd = 0x100000;
+    public static final int ffe = 0;
+    public static final int fff = 0x100000;
+}
+

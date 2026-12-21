@@ -1,0 +1,45 @@
+<XML>
+	<VersionInformation Major="0" Minor="1" Incremental="0" />
+	<SFLootInventory>
+		<SFItem ResourceName="r_gold" Quantity="20" Probability="0.75" />
+		<SFItem ResourceName="r_Veilron Chest Key" Quantity="1" Probability="0.01" />
+		<SFRandomItem>
+			<SFItem ResourceName="r_Warbow" Quantity="1" Probability="0.5">
+				<SFItem ResourceName="r_arrow_01" Quantity="20" />
+				<SFItem ResourceName="r_arrow antitank" Quantity="1" />
+				<SFItem ResourceName="r_gnoll spear" Quantity="1" />
+			</SFItem>
+			<SFItem ResourceName="r_Hunting Bow" Quantity="1" Probability="0.5">
+				<SFItem ResourceName="r_arrow_01" Quantity="5" />
+				<SFItem ResourceName="r_arrow antitank" Quantity="1" />
+				<SFItem ResourceName="r_gnoll spear" Quantity="1" />
+			</SFItem>
+		</SFRandomItem> 
+		<SFRandomItem>
+			<SFItem ResourceName="r_armor gnoll greaves" Quantity="1" Probability="0.1" />	
+			<SFItem ResourceName="r_armor studded torso" Quantity="1" Probability="0.05" />	
+			<SFItem ResourceName="r_armor studded elbows" Quantity="1" Probability="0.05" />		
+			<SFItem ResourceName="r_armor studded girdle" Quantity="1" Probability="0.05" />		
+			<SFItem ResourceName="r_armor gnoll bracers" Quantity="1" Probability="0.1" />
+		</SFRandomItem>
+		<SFRandomItem>
+			<SFItem ResourceName="r_gnoll collar" Quantity="1" Probability="0.2" />
+			<SFItem ResourceName="r_gnoll collar" Quantity="1" Probability="0.01" >
+				<SFEnchantment RecipeName="er_dexterity bonus" MagnitudeMultiplier="20" />
+			</SFItem>
+			<SFItem ResourceName="r_potion stamina minor" Quantity="1" Probability="0.1" />
+			<SFItem ResourceName="r_potion health minor" Quantity="1" Probability="0.1" />
+			<SFItem ResourceName="r_meat" Quantity="2" Probability="0.1" />
+			<SFItem ResourceName="r_leather" Quantity="1" Probability="0.1" >
+				<SFItem ResourceName="r_tooth" Quantity="4" Probability="0.1" />
+			</SFItem>
+			<SFItem ResourceName="r_leather" Quantity="4" Probability="0.1" />
+		</SFRandomItem>
+	</SFLootInventory>
+	<SFSkinningInventory>
+		<SFItem ResourceName="r_blood" Quantity="1" Probability="0.5" />
+		<SFItem ResourceName="r_feral lifeforce" Quantity="1" Probability="0.5" />
+		<SFItem ResourceName="r_leather" Quantity="5" Probability="1.0" />
+		<SFItem ResourceName="r_bone" Quantity="2" Probability="0.5" />
+	</SFSkinningInventory>
+</XML>

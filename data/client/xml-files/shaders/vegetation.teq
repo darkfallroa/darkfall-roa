@@ -1,0 +1,191 @@
+#include "shaderconfig.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "mathtypes.frag"
+#include "sampler.frag"
+#include "fog.frag"
+#include "wind.frag"
+#include "time.frag"
+#include "mathfunctions.frag"
+#include "planets.frag"
+#include "atmosphere.frag"
+#include "fadevalues.frag"
+#include "alphaHDRL.frag"
+#include "texture.frag"
+#include "lighting.frag"
+
+// snow weather (remmold): cover-gated object snow amount (0 when the camera is indoors). Whitens vegetation when snowing.
+const shared float REEnvObjectSnowAmount : REEnvObjectSnowAmount;
+// NOTE: the top-down snow-occlusion sampling that once lived here (vegSnowOcclusion + veg_snow_occlusion_map +
+// REEnvSnowOcclusionMatrixAbs + a WorldPosAbs varying) was ABANDONED (it mis-evaluated in the separate outdoor
+// pool and never suppressed frost) but its residue forced this shader up to ps_2_0. That profile change altered
+// the meadow-grass rendering in every scene (fuzzy at distance) even with no snow, so it has been reverted:
+// grass is back on ps_1_1 and only the simple snow-whitening below remains.
+
+static const float FadeStart = 10.0f;
+static const float FadeEnd = 29.0f;
+static const float HeightFadeStart = 30.0f;
+static const float HeightFadeEnd = 90.0f;
+
+
+
+struct VS_OUTPUT
+{
+    float4 Position  	: POSITION;    // position of the vertex
+    float4 Diffuse   	: COLOR0;      // diffuse color of the vertex
+    float2 Tex  	: TEXCOORD0;   // texcoord of the vertex
+    float Fog 		: FOG;
+};
+
+
+struct VS_INPUT
+{
+    float3 Position	: POSITION;
+    float2 Tex		: TEXCOORD0;
+    float2 BW		: TEXCOORD1;
+    float4 Rotation	: TEXCOORD2;
+    float3 Offset	: TEXCOORD3;
+};
+
+
+VS_OUTPUT VS(VS_INPUT In)
+{
+    VS_OUTPUT Output = (VS_OUTPUT)0;
+
+    float XFrac = frac(In.Offset.x + In.Position.x);
+    float ZFrac = frac(In.Offset.z + In.Position.z);
+
+    float ZXFrac = XFrac*ZFrac;
+
+//    float Multiplier = SIN_TIME*In.BW.x*WIND_SPEED*WIND_SPEED;
+    float Multiplier = (SIN_TIME)*WIND_SPEED*WIND_SPEED;
+    float3 Temp = (WindDir*Multiplier*In.BW.x*(ZXFrac*4)); 
+    
+    
+    
+    float3 NewPos = In.Position + Temp;
+    NewPos.y += (XFrac * ZFrac * 0.3f) * In.BW.x;
+    //NewPos.y *= 0.5f;
+    
+    
+    //float3 NormWaveTemp = normalize(NewPos);
+
+    //now rotate the newpos
+    float3x3 RotMat = SFQuaternionToMat3(In.Rotation);    
+    NewPos = mul(NewPos,RotMat);
+    NewPos += In.Offset;
+	float3 ViewSpacePos = NewPos - WORLD_EYE_POS;
+	float3 ViewPos = mul(ViewSpacePos,(float3x3)VIEW_MATRIX);
+
+
+    float3 NewNormal;
+    
+    
+    float3 TempNormal;
+
+    float LerpVal = saturate(abs(Multiplier) );
+
+    TempNormal = lerp(float3(0,1,0),WindDir,LerpVal);
+
+
+    TempNormal = normalize(TempNormal);
+
+    //NewNormal = normalize(mul(TempNormal,RotMat));
+    NewNormal = normalize(mul(float3(0,1,0),RotMat));
+    
+    
+    float Col = saturate(dot(NewNormal,-PLANET_LIGHTDIR_COMMON));
+    //Col *= max(ATMOSPHERE_AMBIENT.x,In.BW.x);
+    //Col *= 0.5f;
+//    float Distort = (XFrac + ZFrac) * 0.2f * In.BW.x;
+    //float Distort = (ZXFrac) * (1.0f- saturate( abs( Multiplier*2.0f) ) );
+    
+    //Col += Distort;
+    //Col = In.BW.x;
+    
+    //Generate a wavefix based on position
+    
+
+    Output.Position = mul(float4(ViewPos,1),PROJECTION_MATRIX);
+    Output.Fog = CalculateFog(Output.Position.z);
+    
+    float SHPRT = saturate(1.0f - In.BW.y);
+    //float SHPRT = saturate(In.BW.y);
+    Output.Tex = In.Tex;
+//    Output.Diffuse = saturate( (Col * PLANET_LIGHTCOLOR_COMMON ) + ATMOSPHERE_AMBIENT)*SHPRT;
+    Output.Diffuse = saturate( (Col * PLANET_LIGHTCOLOR_COMMON) + ATMOSPHERE_AMBIENT);
+//    Output.Diffuse = SHPRT;
+//    Output.Diffuse = saturate( (Col * PLANET_LIGHTCOLOR_COMMON * SHPRT) + (ATMOSPHERE_AMBIENT * (SHPRT*0.5f)));
+    
+    //Output.Diffuse.w = 1.0f;// - saturate((EyeLength - FADE_FROM_VIEW_START)/(FADE_FROM_VIEW_END - FADE_FROM_VIEW_START));
+//    Output.Diffuse.w = 1.0f - saturate((EyeLength - FADE_FROM_VIEW_START)/(FADE_FROM_VIEW_END - FADE_FROM_VIEW_START));
+	//Output.Diffuse.w = 1.0f - saturate(EyeLength/50.0f);
+	Output.Diffuse.w = 1.0f;
+    
+    
+    return Output;
+}
+
+
+float4 PS( VS_OUTPUT In ) : COLOR
+{
+    float4 Color = (float4)0;
+    
+    float4 BaseTex = tex2D(DEFAULT_SAMPLER_2, In.Tex);
+
+
+    Color = BaseTex*In.Diffuse;
+    // snow weather: whiten vegetation when snowing (modulated by the same diffuse so it dims at night; 0 indoors).
+    // NO occlusion term: the top-down occlusion sample in the separate SF_OUTDOOR_POOL was mis-evaluating and
+    // zeroing the frost (the reason the meadow stayed green). Outdoor grass frosting even under tree canopies is
+    // correct anyway (snow filters through); indoor grass is rare enough to ignore.
+    float vegSnow = saturate(REEnvObjectSnowAmount);
+    Color.rgb = lerp(Color.rgb, float3(0.9, 0.92, 0.95) * In.Diffuse.rgb, vegSnow);
+#ifdef NO_VEGETATION_GLOW
+	Color.a = getAlphaTestValHDR_One(BaseTex.a);
+#else
+    Color.a *= VEGETATION_GLOW_FACTOR;
+#endif
+    
+    return Color;
+}
+
+
+
+
+
+
+
+//
+// Technique 0
+//
+
+technique T0
+{
+    pass P0
+    {
+        AlphaTestEnable = true;
+        AlphaBlendEnable = false;
+		
+#ifdef NO_VEGETATION_GLOW
+        ALPHAREF = 255;
+        ALPHAFUNC = NOTEQUAL; 
+#else
+        ALPHAREF = 0x1f;
+		ALPHAFUNC = GREATEREQUAL;
+#endif
+        
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+	
+		FogEnable = FALSE;
+        CullMode = NONE;
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN; 
+        
+        VertexShader = compile vs_1_1 VS();
+        PixelShader  = compile ps_1_1 PS();   // reverted from ps_2_0 (abandoned occlusion attempt left the grass fuzzy at distance)
+	
+        
+
+    }
+}

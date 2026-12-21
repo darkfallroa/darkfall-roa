@@ -1,0 +1,18 @@
+// Decompiled from the shipped class; may need hand fixes to recompile
+/*
+ * Decompiled with CFR 0.152.
+ */
+class ium
+implements hcz {
+    final /* synthetic */ are jhP;
+
+    ium(are are2) {
+        this.jhP = are2;
+    }
+
+    @Override
+    public void w() {
+        are.a(this.jhP, are.b(this.jhP).tT());
+    }
+}
+

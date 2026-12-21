@@ -1,0 +1,123 @@
+// #315 godrays: screen-space radial blur of the bloom bright buffer toward the light's screen pos.
+// Composited ADDITIVELY into the graded scene target before finalPass tonemaps -- so shafts get
+// tonemapped with the scene. Source OCCLUSION is free: the bloom buffer is post-scene, geometry
+// has already masked the sun/strike glow. Source SELECTION is NOT -- that buffer holds every bright
+// pixel in the frame, so the march has to gate it to the light itself (see SOURCE_RADIUS below).
+#include "shaderconfig.frag"
+
+texture SourceTex : REPTextureSourceColor;
+
+sampler Source_Sampler = sampler_state
+{
+    texture = <SourceTex>;
+    AddressU = CLAMP;  AddressV = CLAMP;
+    MipFilter = NONE;  MinFilter = LINEAR;  MagFilter = LINEAR;
+};
+
+float4 GodrayParams;   // x,y = light screen pos (0..1, y down), z = intensity, w = decay per tap
+float4 GodrayColor;    // rgb tint, a unused
+
+struct VS_OUT { float4 Pos : POSITION; float2 Tex : TEXCOORD0; };
+
+VS_OUT VS(float4 Pos : POSITION, float2 Tex : TEXCOORD0)
+{
+    VS_OUT o; o.Pos = Pos; o.Tex = Tex; return o;
+}
+
+#define NUM_TAPS 32
+
+// Scattering-source mask. The march samples the BLOOM buffer, which holds every bright pixel in the
+// frame -- fires, elemental glows, hot specular props -- not only the sun, so without this each of
+// them seeds its own shaft. They also read STRONGER than the real thing: the decay weight below is
+// ~1.0 for taps near the shaded pixel and only 0.92^31 at the tap sitting on the light, so a source
+// close to the pixel scatters ~13x harder than the distant sun. Small sources additionally alias
+// into a DASHED shaft -- tap spacing is |pixel - light| / NUM_TAPS, so a source at radius r repeats
+// at radii r*32/(32-k) for k = 0..31: discrete, widening, dimming copies. Restricting the source to
+// the light's own neighbourhood removes both symptoms at once, and is purely SUBTRACTIVE -- it can
+// only zero taps, never add or move one, so genuine sun shafts are bit-identical to before.
+//
+// Radius is UV, deliberately NOT aspect-corrected: REPBackBufferParameters is not applied to this
+// pass (see SFPostProcessManager::godrayPass), so the shader has no screen dimensions and the mask
+// is an ellipse, wider than tall by the display aspect. That keeps the fix DATA-ONLY -- .teq plus a
+// shadercache re-bake, no client rebuild. Cost: a horizontal band either side of the sun where a
+// bright object can still seed a shaft. Retune here; nothing else depends on the value.
+//
+// Known trade-off: during a lightning strike GodrayParams.xy lerps to the strike POINT while the
+// drawn bolt is a long streak, so only the stretch of bolt inside this radius scatters and flash
+// shafts are shorter than before. Widening the radius during strikes needs an engine-side param
+// (GodrayColor.a is free) -- deliberately out of scope here to keep the change data-only.
+#define SOURCE_RADIUS 0.14
+
+float4 PS(VS_OUT IN) : COLOR
+{
+    float2 toLight = GodrayParams.xy - IN.Tex;
+    float2 stepUV = toLight / NUM_TAPS;
+    float2 uv = IN.Tex;
+    float w = 1.0;
+    float3 acc = 0;
+
+    // Tap distance to the light has an exact closed form -- every tap lies ON the segment to the
+    // light, so tap i sits at |toLight| * (1 - (i+1)/NUM_TAPS). Carrying it as a running scalar in
+    // units of SOURCE_RADIUS costs one subtract per tap instead of a length() per tap, and is
+    // exact, not an approximation. Reaches 0 on the last tap, which sits on the light itself.
+    float md = length(toLight) / SOURCE_RADIUS;
+    float mdStep = md / NUM_TAPS;
+    [loop]
+    for (int i = 0; i < NUM_TAPS; ++i)
+    {
+        uv += stepUV;
+        md -= mdStep;                                  // distance of THIS tap to the light, in radii
+        // bright-threshold the source so mid greys don't smear into shafts
+        float3 s = saturate(tex2D(Source_Sampler, uv).rgb - 0.35) * 1.55;
+        // ...and gate it to the light's neighbourhood so only the sun acts as a source
+        float m = saturate(1.0 - md);
+        acc += s * (w * m * m);
+        w *= GodrayParams.w;
+    }
+    acc = acc / NUM_TAPS * GodrayParams.z;
+    return float4(acc * GodrayColor.rgb, 1.0);
+}
+
+// Composite of the blurred result back up into the graded scene. Plain bilinear magnification of the
+// bloom-resolution scratch -- the blur is low-frequency by construction, so upscaling it loses nothing
+// that a full-resolution blur would have produced (its only source, FinalBloom, is already quarter-res).
+float4 PS_COMPOSITE(VS_OUT IN) : COLOR
+{
+    return float4(tex2D(Source_Sampler, IN.Tex).rgb, 1.0);
+}
+
+// T0: the radial blur. The current engine renders it into the bloom-resolution scratch (which it clears
+// first); older builds render it straight into the graded scene. It stays ADDITIVE deliberately so both
+// are correct: onto a cleared scratch, additive-over-zero is identical to an opaque write, and onto the
+// scene it is exactly the pre-existing full-resolution behaviour. That keeps this file safe to ship
+// AHEAD of the engine change -- an opaque T0 would REPLACE the graded frame on an older client.
+technique T0
+{
+    pass P0
+    {
+        CullMode = NONE;  ZEnable = false;  ZWriteEnable = false;
+        AlphaBlendEnable = true;  SrcBlend = ONE;  DestBlend = ONE;   // additive; see note above
+        AlphaTestEnable = false;  FogEnable = false;
+        ColorWriteEnable = RED|GREEN|BLUE;
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+    }
+}
+
+// T1: additive composite of that scratch onto the graded scene, i.e. the blend T0 used to do itself.
+// Addressed as technique index 1 from SFPostProcessManager::godrayPass(). BOTH techniques are required:
+// the C++ checks the technique count up front and disables godrays outright if T1 is absent, because
+// T0 writes opaque and using it against the scene target would REPLACE the graded frame with the blur.
+// Never reorder these techniques or insert one ahead of T0 -- the pass is addressed by index.
+technique T1
+{
+    pass P0
+    {
+        CullMode = NONE;  ZEnable = false;  ZWriteEnable = false;
+        AlphaBlendEnable = true;  SrcBlend = ONE;  DestBlend = ONE;   // additive onto graded scene
+        AlphaTestEnable = false;  FogEnable = false;
+        ColorWriteEnable = RED|GREEN|BLUE;
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS_COMPOSITE();
+    }
+}

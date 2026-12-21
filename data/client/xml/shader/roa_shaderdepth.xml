@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SFShader>
+<Version_Info Minor="0" Major="1" />
+<Description>
+<SFString Value="Depth-only shader for early-z, no naimation handling, just static geometry" />
+</Description>
+<Shader>
+<RenderEffect>
+<SFString Value="roa_depthshader.teq" />
+</RenderEffect>
+<Restrictions>
+<AllowSoftware>
+<SFBool Value="TRUE" />
+</AllowSoftware>
+<AllowDynamicQuality>
+<SFBool Value="TRUE" />
+</AllowDynamicQuality>
+</Restrictions>
+<TechniqueMapping>
+<MaxTechnique>
+<SFInteger Value="0" />
+</MaxTechnique>
+<MinTechnique>
+<SFInteger Value="0" />
+</MinTechnique>
+<DefaultTechnique>
+<SFInteger Value="0" />
+</DefaultTechnique>
+</TechniqueMapping>
+<Requirements>
+<ReqTexture>
+<SFBool Value="TRUE" />
+</ReqTexture>
+<ReqMesh>
+<SFBool Value="FALSE" />
+</ReqMesh>
+</Requirements>
+<TextureReqs>
+<NumberOfTextures>
+<SFInteger Value="0" />
+</NumberOfTextures>
+</TextureReqs>
+<MeshReqs>
+<NumberOfMeshes>
+<SFInteger Value="0" />
+</NumberOfMeshes>
+<GlobalMeshReq>
+<SFBool Value="TRUE" />
+</GlobalMeshReq>
+</MeshReqs>
+<ShaderPool>
+<SFString Value="SF_OUTDOOR_POOL" />
+<SFInteger Value="1" />
+</ShaderPool>
+</Shader>
+</SFShader>

@@ -1,0 +1,134 @@
+<RootNode>
+<ObjectName>
+	<SFString Value="Configuration"/>
+</ObjectName>
+<df592738975 df107948948="df135454950" name="df110324083-id-">
+	<df307206822>
+		<df135454950>
+			<df54054893>
+				<df929108305 df107948948="df310967631" >
+					<df1053203872>
+						<df948661592 df3781504="id">df266098320-id-</df948661592>	
+						<df948661592 df3781504="label">false</df948661592>						
+					</df1053203872>
+					<df806658010 df3781504="df123985913-id-" df80835235="Race" df38104749="plugin">
+						<df342897814 df107948948="df980085653"  df890125482="list" returnvalue="valueIndex">						
+							<df1047648828 df55872271="CurrentRaces" df541336717="CurrentRace">	
+								<df96558173 df3781504="id">CurrentRaceIndex</df96558173>									
+							</df1047648828>
+							<df525669465 df55872271="Races" df541336717="Race">
+								<df789865966 df3781504="id">Index</df789865966>
+								<df789865966 df3781504="displayContent">Name</df789865966>						
+								<df789865966 df3781504="label">Name</df789865966>						
+							</df525669465>
+							<df1053203872>
+								<df948661592 df3781504="id">CheckboxRaces</df948661592>				
+								<df948661592 df3781504="alignment">column</df948661592>				
+								<df948661592 df3781504="required">true</df948661592>				
+								<df948661592 df3781504="label">true</df948661592>				
+								<df948661592 df3781504="checkboxGroup">true</df948661592>				
+								<df948661592 df3781504="display">Race</df948661592>									
+								<df948661592 df3781504="icon">true</df948661592>				
+								<df948661592 df3781504="iconformat">button_race_{icon_value}.gif</df948661592>			
+								<df948661592 df3781504="icondisable">true</df948661592>				
+								<df948661592 df3781504="icondisableformat">button_race_disable_{icon_value}.gif</df948661592>
+							</df1053203872>							
+						</df342897814>	
+					</df806658010>
+					<df806658010 df3781504="df814199478-id-" df80835235="Alignment" df38104749="plugin">
+						<df342897814 df107948948="df980085653"  df890125482="list" returnvalue="valueIndex">						
+							<df1047648828 df55872271="CurrentAlignments" df541336717="CurrentAlignment">	
+								<df96558173 df3781504="id">CurrentAlignmentIndex</df96558173>									
+							</df1047648828>
+							<df525669465 df55872271="Alignments" df541336717="Alignment">
+								<df789865966 df3781504="id">Index</df789865966>
+								<df789865966 df3781504="displayContent">Name</df789865966>						
+								<df789865966 df3781504="label">Name</df789865966>						
+							</df525669465>
+							<df1053203872>
+								<df948661592 df3781504="id">CheckboxAlignments</df948661592>				
+								<df948661592 df3781504="alignment">column</df948661592>
+								<df948661592 df3781504="required">true</df948661592>				
+								<df948661592 df3781504="label">true</df948661592>				
+								<df948661592 df3781504="checkboxGroup">true</df948661592>				
+								<df948661592 df3781504="display">Alignment</df948661592>
+								<df948661592 df3781504="icon">true</df948661592>				
+								<df948661592 df3781504="iconformat">button_alignment_{icon_value}.gif</df948661592>			
+								<df948661592 df3781504="icondisable">true</df948661592>				
+								<df948661592 df3781504="icondisableformat">button_alignment_disable_{icon_value}.gif</df948661592>				
+							</df1053203872>							
+						</df342897814>	
+					</df806658010>
+					<df806658010 df3781504="df11414189-id-" df80835235="Accept Members" df38104749="plugin">
+						<df342897814 df107948948="df980085653"  df890125482="list" returnvalue="valueIndex">						
+							<df1047648828  df541336717="CurrentAcceptMembers">	
+								<df96558173 df3781504="id">CurrentAcceptMembersIndex</df96558173>									
+							</df1047648828>
+							<df525669465 df541336717="AcceptMembers">
+								<df789865966 df3781504="id">Index</df789865966>
+								<df789865966 df3781504="displayContent">Name</df789865966>						
+								<df789865966 df3781504="label">Name</df789865966>						
+							</df525669465>
+							<df1053203872>
+								<df948661592 df3781504="id">CheckboxAcceptMembers</df948661592>				
+								<df948661592 df3781504="alignment">column</df948661592>				
+								<df948661592 df3781504="label">true</df948661592>				
+								<df948661592 df3781504="checkboxGroup">true</df948661592>				
+								<df948661592 df3781504="display">Accept Members</df948661592>				
+							</df1053203872>							
+						</df342897814>	
+					</df806658010>
+					<df108060181>
+						<df497723659 df530363304="df984238832-id-">
+							<df1053203872>
+								<df948661592 df3781504="display">Save</df948661592>			
+							</df1053203872>
+							<df720051040 df856298222="Click">
+								<df629855832 name="getElementsValues">					
+								</df629855832>
+								<df154491269 df107948948="df977525879">
+									<df1053203872>
+										<df948661592 df3781504="load">true</df948661592>				
+									</df1053203872>													
+									<df36087914>
+										<df810407233 df3781504="ConfigurationsRace" df890125482="object" df199566293="valueIndex">df123985913-id-</df810407233>
+										<df810407233 df3781504="ConfigurationsAlignments" df890125482="object" df199566293="valueIndex">df814199478-id-</df810407233>
+										<df810407233 df3781504="ConfigurationsAcceptMembers" df890125482="object" df199566293="valueIndex">df11414189-id-</df810407233>
+										<df810407233 df3781504="OperationType" df890125482="list">PostOperation</df810407233>
+										<df810407233 df3781504="WebGateRequest" df890125482="list">PostSave</df810407233>
+									</df36087914>
+									<df736710500 df55872271="RootNode ResultNode" df541336717="Result" reload="reloadForm">
+										<df24447081>Message</df24447081>
+									</df736710500>
+								</df154491269>
+							</df720051040>	
+						</df497723659>
+					</df108060181>
+					<df1053401780>
+					<![CDATA[
+					<table cellpadding="4" cellspacing="0" border="0" width="100%">					
+					<tr class="configuration_header"><td style="border-left:1px solid #788ea4;;border-right:1px solid #788ea4;"><!--{df123985913-id-.display}--></td><td><!--{df814199478-id-.display}--></td><td style="border-left:1px solid #788ea4;;border-right:1px solid #788ea4;"><!--{df11414189-id-.display}--></td></tr>
+					<tr ><td valign="top" style="border-left:1px solid #788ea4;;border-right:1px solid #788ea4;" class="configuration_content"><!--{df123985913-id-.data}--><i style="color:#ffffff">(Requires at least one)</i></td><td valign="top" class="configuration_content"><!--{df814199478-id-.data}--><i style="color:#ffffff">(Requires at least one)</i></td><td valign="top" style="border-left:1px solid #788ea4;;border-right:1px solid #788ea4;" class="configuration_content"><!--{df11414189-id-.data}--></td></tr>					
+					</table>
+					
+						<br>
+						
+					]]>
+					</df1053401780>											
+				</df929108305>
+			</df54054893>
+		</df135454950>		
+		<df773225941>
+		<![CDATA[
+		<!--GraphicBorderStart-->
+		<div class="configuration">		
+		<div align=center style="color:white"><b>Configure what kind of players will be able to apply for membership in your Clan.</b></div>
+		<!--{df266098320-id-}-->
+		</div>
+		<!--GraphicBorderEnd-->
+		]]>
+		</df773225941>
+	</df307206822>
+	<ObjectData/>
+</df592738975>
+</RootNode>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Props"/>
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK"/>
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT"/>
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<SFString Value="Normal"/>
+<MultiSet>
+<SFBool Value="false"/>
+</MultiSet>
+</ActiveVersion>
+<Low>
+<SFBool Value="FALSE"/>
+<SFString Value="template.x"/>
+</Low>
+<Normal>
+<SFBool Value="FALSE"/>
+<SFString Value="hometree_elevator_01.sfm"/>
+</Normal>
+<High>
+<SFBool Value="FALSE"/>
+<SFString Value="template.lx"/>
+</High>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal"/>
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="TRUE"/>
+<SFString Value="shaderdefault.xml"/>
+</GlobalShader>
+<SubsetShaders>
+<Shader1>
+<SFString Value="DefaultShader.XML"/>
+<SFInteger Value="1"/>
+</Shader1>
+<Shader2>
+<SFString Value="DefaultShader.XML"/>
+<SFInteger Value="1"/>
+</Shader2>
+</SubsetShaders>
+</Normal>
+<NumberOfSubsets>
+<SFInteger Value="1"/>
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="hometree_elevator_01.bmp"/>
+</Texture0>
+</Subset0>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-3.458035469" Y="-0.4174076617" Z="-3.458035469"/>
+</Min>
+<Max>
+<SFVector3 X="3.458035469" Y="0.603485465" Z="3.458035469"/>
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.009579486214" Y="0.2284600437" Z="0.008234029636"/>
+</Center>
+<Radius>
+<SFFloat Value="3.470984697"/>
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="0.009579486214" Y="0.2284600437" Z="0.008234029636"/>
+</Center>
+<Radius>
+<SFFloat Value="3.470984697"/>
+</Radius>
+</BoundingSphere>
+</Subset0>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<PhysicsInformation>
+<PhysicsObjectType Value="elevator"/>
+<WaterTransition>
+<Submerged Value="2.7744466784"/>
+<Surface Value="1.3872233392"/>
+<Touching Value="-2.0808350088"/>
+<Floating Value="2.0808350088"/>
+    </WaterTransition>
+
+  
+  
+  
+  
+  <ElevatorData>
+      <Points>
+        <Point Index="0">
+          <Position>
+            <SFVector3 X="-9437.176" Y="328.1493" Z="-135.47049"/>
+          </Position>
+          <Rotation>
+            <SFVector3 X="-0.0" Y="0.05749995" Z="0.0"/>
+          </Rotation>
+        </Point>
+        <Point Index="1">
+          <Position>
+            <SFVector3 X="-9437.221" Y="385.95233" Z="-135.4386"/>
+          </Position>
+          <Rotation>
+            <SFVector3 X="-0.0" Y="0.052500024" Z="0.0"/>
+          </Rotation>
+        </Point>
+      </Points>
+      <Looping Value="false"/>
+      <MaxSpeed Value="4.0"/>
+      <Acceleration Value="1.0"/>
+      <PauseTime Value="4.0"/>
+    </ElevatorData>
+  </PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0"/>
+</MassCenter>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingSphere>
+<Center>
+<SFVector3 X="1.304679529e-007" Y="0.2654396296" Z="-4.586246405e-008"/>
+</Center>
+<Radius>
+<SFFloat Value="3.468058348"/>
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME"/>
+<FileName Value="hometree_elevator_01.sfm.static.SFAABBTREECOLLISIONSCHEME.sfc"/>
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME"/>
+<FileName Value="dummy.sfc"/>
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFSPHERECOLLISIONSCHEME"/>
+<FileName Value="hometree_elevator_01.sfm.influence.SFSPHERECOLLISIONSCHEME.sfc"/>
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+<VersionInformation Major="1" Minor="0"/>
+</SFObject>

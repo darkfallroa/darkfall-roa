@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<spenefett.gamelogic.framework.clientcontrol.lawlesstilemanager.SFNewbieTilesConfig>
+    <newbieTiles>
+        <!-- Start of human capital area -->
+        <string>t18</string>
+        <string>t19</string>
+        <string>t20</string>
+        <string>u18</string>
+        <string>u19</string>
+        <string>u20</string>
+        <string>v18</string>
+        <string>v19</string>
+        <string>v20</string>
+        <!-- End of human capital area -->
+        <!-- Start of ork capital area -->
+        <string>u13</string>
+        <string>u14</string>
+        <string>v12</string>
+        <string>v13</string>
+        <string>v14</string>
+        <string>w12</string>
+        <string>w13</string>
+        <string>w14</string>
+        <!-- End of ork capital area -->
+        <!-- Start of alfar capital area -->
+        <string>m22</string>
+        <string>m23</string>
+        <string>m24</string>
+        <string>n22</string>
+        <string>n23</string>
+        <string>n24</string>
+        <string>o22</string>
+        <string>o23</string>
+        <string>o24</string>
+        <!-- End of alfar capital area -->
+        <!-- Tutorial island (issue #300): TileRating.CAPITAL classification suppresses the
+             lawless-dwelling rogue flag (SFPlayerAlignmentSuspiciousManager.isIllegalTileOrElseFalse
+             == TileRating.isLawless()). This alone does NOT fully suppress PvP damage/looting for
+             mixed-alliance players (see SFNewbieProtectionTileConstants / SFUseObjectFO for the
+             actual damage/loot blocks) - see Plan 3 Task 4 report. -->
+        <!-- ff32 counts only where the island is loaded (the tutorial instance); on the live
+             mainland it is open sea, lawless like the tiles around it - see
+             SFGamelogicInfo.isNewbieRatedTile(). The archipelago's other three tiles (ee31, ee32,
+             ff31) went with their islands on 2026-09-27. -->
+        <string>ff32</string>
+    </newbieTiles>
+    <!-- Owned capital blue blocks (capital invader map markers). Tile ids must also appear in
+         newbieTiles above. The tutorial tiles are deliberately absent: they are CAPITAL rated but
+         belong to no alliance. Alliance is the SFRaceAlliance enum name. -->
+    <capitalAreas>
+        <spenefett.gamelogic.framework.clientcontrol.lawlesstilemanager.SFCapitalAreaConfig>
+            <alliance>HUMAN</alliance>
+            <tiles>
+                <string>t18</string>
+                <string>t19</string>
+                <string>t20</string>
+                <string>u18</string>
+                <string>u19</string>
+                <string>u20</string>
+                <string>v18</string>
+                <string>v19</string>
+                <string>v20</string>
+            </tiles>
+        </spenefett.gamelogic.framework.clientcontrol.lawlesstilemanager.SFCapitalAreaConfig>
+        <spenefett.gamelogic.framework.clientcontrol.lawlesstilemanager.SFCapitalAreaConfig>
+            <alliance>WOLF</alliance>
+            <tiles>
+                <string>u13</string>
+                <string>u14</string>
+                <string>v12</string>
+                <string>v13</string>
+                <string>v14</string>
+                <string>w12</string>
+                <string>w13</string>
+                <string>w14</string>
+            </tiles>
+        </spenefett.gamelogic.framework.clientcontrol.lawlesstilemanager.SFCapitalAreaConfig>
+        <spenefett.gamelogic.framework.clientcontrol.lawlesstilemanager.SFCapitalAreaConfig>
+            <alliance>ALFAR</alliance>
+            <tiles>
+                <string>m22</string>
+                <string>m23</string>
+                <string>m24</string>
+                <string>n22</string>
+                <string>n23</string>
+                <string>n24</string>
+                <string>o22</string>
+                <string>o23</string>
+                <string>o24</string>
+            </tiles>
+        </spenefett.gamelogic.framework.clientcontrol.lawlesstilemanager.SFCapitalAreaConfig>
+    </capitalAreas>
+    <invaderRevealDelaySeconds>60.0</invaderRevealDelaySeconds>
+    <invaderPositionUpdateSeconds>30.0</invaderPositionUpdateSeconds>
+    <invaderMarkersEnabled>true</invaderMarkersEnabled>
+</spenefett.gamelogic.framework.clientcontrol.lawlesstilemanager.SFNewbieTilesConfig>

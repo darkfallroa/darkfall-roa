@@ -1,0 +1,107 @@
+//Bloom 4 sample
+
+#include "shaderconfig.frag"
+
+
+texture SourceColor : REPTextureSourceColor;
+
+
+sampler2D SrcColorSampler =
+sampler_state
+{
+    Texture = <SourceColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Linear;
+    MipFilter = Linear;
+#endif
+};
+
+
+
+static const int KernelSize = 4;
+
+
+float2 PixelCoordsFilter[KernelSize] =
+{
+    {  0.5f, -0.5f },
+    {  0.5f,  0.5f },
+    { -0.5f, -0.5f },
+    { -0.5f,  0.5f },
+};
+
+
+float2 TexelCoordsFilter[KernelSize];
+
+
+
+
+float BloomScale = 1.0f;
+
+
+
+float4 BloomFilter( in float2 Tex : TEXCOORD0 ) : COLOR0
+{
+    float4 Color = 0;
+
+    for (int i = 0; i < KernelSize; i++)
+    {    
+        //Color += tex2D( SrcColorSampler, Tex + TexelCoordsFilter[i].xy ) * 0.25f;
+        float4 TempCol = tex2D( SrcColorSampler, Tex + TexelCoordsFilter[i].xy );
+        //Color += (TempCol + (TempCol*(saturate(TempCol.a-0.55f)))) * 0.25f;
+        Color += TempCol * 0.25f;
+    }
+
+    return Color;// * BloomScale;
+}
+
+struct VS_INPUT
+{
+    float2 Tex0	: TEXCOORD0;
+    float2 Tex1	: TEXCOORD1;
+    float2 Tex2	: TEXCOORD2;
+    float2 Tex3	: TEXCOORD3;
+};
+
+
+float4 BloomFilter_1_1(VS_INPUT Input ) : COLOR0
+{
+    float4 Color = 0;
+    float4 TempCol = 0;
+    TempCol = tex2D( SrcColorSampler, Input.Tex0) * 0.25f;
+    Color += TempCol;
+    TempCol = tex2D( SrcColorSampler, Input.Tex1) * 0.25f;
+    Color += TempCol;
+    TempCol = tex2D( SrcColorSampler, Input.Tex2) * 0.25f;
+    Color += TempCol;
+    TempCol = tex2D( SrcColorSampler, Input.Tex3) * 0.25f;
+    Color += TempCol;
+    return Color;
+}
+
+
+
+//
+//
+
+technique Bloom4
+{
+    pass P0
+    {
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+        ZEnable = FALSE;
+	ZWriteEnable = FALSE;
+	CullMode = CCW;
+        
+   
+        VertexShader = null;
+        //PixelShader = compile ps_2_0 BloomFilter();
+        PixelShader = compile ps_1_1 BloomFilter_1_1();
+        ZEnable = false;
+    
+    }
+}

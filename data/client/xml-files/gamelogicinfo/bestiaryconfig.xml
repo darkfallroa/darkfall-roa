@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bestiary configuration. SERVER ONLY: never ship this file to clients.
+     Drafted by spenefett.tools.bestiary.SFBestiaryDraftGenerator, then reviewed by hand.
+     A monster not listed under <Monsters> does not exist for the Bestiary. -->
+<BestiaryConfig>
+    <VersionInformation Incremental="0" Major="0" Minor="1"/>
+    <!-- Kills needed for each knowledge stage, per tier: discovered, anatomy, combat, loot, mastered. -->
+    <Thresholds Tier="LOW" Kills="1,3,10,25,50"/>
+    <Thresholds Tier="MID" Kills="1,2,5,10,20"/>
+    <Thresholds Tier="HIGH" Kills="1,2,3,5,10"/>
+    <Thresholds Tier="BOSS" Kills="1,1,2,3,5"/>
+    <!-- Loot is revealed by kills only when its real per-kill chance is at least MinChance.
+         Stage 3 reveals items at or above Stage3, stage 4 at or above Stage4, stage 5 the rest. -->
+    <LootReveal MinChance="0.05" Stage3="0.5" Stage4="0.2"/>
+    <!-- Items that are never revealed, for one monster (Monster="r_X") or all (Monster="*"). -->
+    <SecretLoot>
+        <!-- <Secret Monster="*" Item="r_example_item"/> -->
+    </SecretLoot>
+    <Monsters>
+        <Monster Resource="r_Irtych"/>  <!-- Irtych -->
+        <Monster Resource="r_seaserpent"/>  <!-- Seaserpent -->
+        <Monster Resource="r_shark"/>  <!-- Great White -->
+        <Monster Resource="r_Dragon Fire"/>  <!-- Fire Dragon -->
+        <Monster Resource="r_Dragon Ice"/>  <!-- Kroshogo -->
+        <Monster Resource="r_Evil Eye"/>  <!-- Evil Eye -->
+        <Monster Resource="r_Spellgazer"/>  <!-- Spellgazer -->
+        <Monster Resource="r_Chaos Overseer"/>  <!-- Chaos Overseer -->
+        <Monster Resource="r_Bear Arctic"/>  <!-- Arctic Bear -->
+        <Monster Resource="r_Bear Brown"/>  <!-- Brown Bear -->
+        <Monster Resource="r_Crog"/>  <!-- Crog -->
+        <Monster Resource="r_Behemoth"/>  <!-- Behemoth -->
+        <Monster Resource="r_Raptor"/>  <!-- Raptor -->
+        <Monster Resource="r_Deathstalker Raptor"/>  <!-- Deathstalker Raptor -->
+        <Monster Resource="r_Tiger"/>  <!-- Tiger -->
+        <Monster Resource="r_Black Knight"/>  <!-- Black Knight -->
+        <Monster Resource="r_Vlad Duskward"/>  <!-- Vlad Duskward -->
+        <Monster Resource="r_Black Lord"/>  <!-- Black Lord -->
+        <Monster Resource="r_Grand Marshal Arkeil"/>  <!-- Grand Marshal Arkeil -->
+        <Monster Resource="r_Flesh Golem"/>  <!-- Flesh Golem -->
+        <Monster Resource="r_son of ochran"/>  <!-- Son of Ochran -->
+        <Monster Resource="r_Forest Golem"/>  <!-- Forest Golem -->
+        <Monster Resource="r_Ironbark the Ancient"/>  <!-- Ironbark The Ancient -->
+        <Monster Resource="r_Treant"/>  <!-- Treant -->
+        <Monster Resource="r_Seidbound"/>  <!-- Seidbound -->
+        <Monster Resource="r_Winterbound"/>  <!-- Winterbound -->
+        <Monster Resource="r_Firescourge"/>  <!-- Firescourge -->
+        <Monster Resource="r_Lava Golem"/>  <!-- Lava Golem -->
+        <Monster Resource="r_Leenspar Golem"/>  <!-- Leenspar Golem -->
+        <Monster Resource="r_Neithal Golem"/>  <!-- Neithal Golem -->
+        <Monster Resource="r_Selentine Golem"/>  <!-- Selentine Golem -->
+        <Monster Resource="r_Theyril Golem"/>  <!-- Theyril Golem -->
+        <Monster Resource="r_Veilron Golem"/>  <!-- Veilron Golem -->
+        <Monster Resource="r_Basalt Golem"/>  <!-- Basalt Golem -->
+        <Monster Resource="r_Basanite Golem"/>  <!-- Basanite Golem -->
+        <Monster Resource="r_Granite Golem"/>  <!-- Granite Golem -->
+        <Monster Resource="r_Obsidian Golem"/>  <!-- Obsidian Golem -->
+        <Monster Resource="r_Sandstone Golem"/>  <!-- Sandstone Golem -->
+        <Monster Resource="r_Air Elemental"/>  <!-- Air Elemental -->
+        <Monster Resource="r_Earth Elemental"/>  <!-- Earth Elemental -->
+        <Monster Resource="r_Fire Elemental"/>  <!-- Fire Elemental -->
+        <Monster Resource="r_Fire Elemental Lesser"/>  <!-- Lesser Fire Elemental -->
+        <Monster Resource="r_Stormgraive"/>  <!-- Water Elemental -->
+        <Monster Resource="r_Windgraive"/>  <!-- Lesser Water Elemental -->
+        <Monster Resource="r_Blood Knight"/>  <!-- Blood Knight -->
+        <Monster Resource="r_Cairn Giant"/>  <!-- Cairn Giant -->
+        <Monster Resource="r_Titan"/>  <!-- Titan -->
+        <Monster Resource="r_Chieftain Khalos"/>  <!-- Chieftan Khalos -->
+        <Monster Resource="r_Erodach"/>  <!-- Erodach -->
+        <Monster Resource="r_Fire Giant"/>  <!-- Fire Giant -->
+        <Monster Resource="r_Hellfire Juggernaught"/>  <!-- Hellfire Juggernaught -->
+        <Monster Resource="r_Hill Giant Clobber"/>  <!-- Hill Giant Clobberer -->
+        <Monster Resource="r_Hill Giant Slugger"/>  <!-- Hill Giant Slugger -->
+        <Monster Resource="r_Frostjarl"/>  <!-- Frostjarl -->
+        <Monster Resource="r_Icejarl"/>  <!-- Icejarl -->
+        <Monster Resource="r_Jotunn"/>  <!-- Jotunn -->
+        <Monster Resource="r_Hjor the Great"/>  <!-- Hjor The Great -->
+        <Monster Resource="r_Minotaur Brute"/>  <!-- Minotaur Brute -->
+        <Monster Resource="r_Minotaur Hero"/>  <!-- Minotaur Hero -->
+        <Monster Resource="r_Minotaur King"/>  <!-- Minotaur King -->
+        <Monster Resource="r_Minotaur Shaman"/>  <!-- Minotaur Shaman -->
+        <Monster Resource="r_Ogre Boss"/>  <!-- Ogre Boss -->
+        <Monster Resource="r_Ogre Bully"/>  <!-- Ogre Bully -->
+        <Monster Resource="r_Revenant Hawk"/>  <!-- Hawk Revenant -->
+        <Monster Resource="r_Revenant Jackal"/>  <!-- Jackal Revenant -->
+        <Monster Resource="r_Revenant Leopard"/>  <!-- Leopard Revenant -->
+        <Monster Resource="r_Revenant Snake"/>  <!-- Snake Revenant -->
+        <Monster Resource="r_Revenant Wolf"/>  <!-- Wolf Revenant -->
+        <Monster Resource="r_Frostwalker"/>  <!-- Frostwalker -->
+        <Monster Resource="r_Yeti"/>  <!-- Yeti -->
+        <Monster Resource="r_Akathar"/>  <!-- Akathar -->
+        <Monster Resource="r_Windlord"/>  <!-- Windlord -->
+        <Monster Resource="r_Melechar"/>  <!-- Melechar -->
+        <Monster Resource="r_melechar guard"/>  <!-- Melechar Guard -->
+        <Monster Resource="r_Melechar Shaman"/>  <!-- Melechar Shaman -->
+        <Monster Resource="r_Thainguard"/>  <!-- Thainguard -->
+        <Monster Resource="r_Thainlich"/>  <!-- Thainlich -->
+        <Monster Resource="r_Thainlord"/>  <!-- Thainlord -->
+        <Monster Resource="r_Nahdruk Heretic"/>  <!-- Nahdruk Heretic -->
+        <Monster Resource="r_Siharo Darkbinder"/>  <!-- Siharo Darkbinder -->
+        <Monster Resource="r_Nahdruk Outcast"/>  <!-- Nahdruk Outcast -->
+        <Monster Resource="r_Arthain"/>  <!-- Arthain -->
+        <Monster Resource="r_Arthain Hump"/>  <!-- Arthain Hunchback -->
+        <Monster Resource="r_Arthain Twoheaded"/>  <!-- Twoheaded Arthain -->
+        <Monster Resource="r_Beastman Destroyer"/>  <!-- Beastman Destroyer -->
+        <Monster Resource="r_Beastman Devastator"/>  <!-- Beastman Devastator -->
+        <Monster Resource="r_Beastman Rampager"/>  <!-- Beastman Rampager -->
+        <Monster Resource="r_Beastman Warlord"/>  <!-- Beastman Warlord -->
+        <Monster Resource="r_Brownie"/>  <!-- Brownie -->
+        <Monster Resource="r_Centaur Chieftain"/>  <!-- Centaur Chieftain -->
+        <Monster Resource="r_Centaur Huntress"/>  <!-- Centaur Huntress -->
+        <Monster Resource="r_Centaur Reaver"/>  <!-- Centaur Reaver -->
+        <Monster Resource="r_centaur warrior"/>  <!-- Centaur Warrior -->
+        <Monster Resource="r_Snowclan Elder"/>  <!-- Snowclan Elder -->
+        <Monster Resource="r_Snowclan Archmage"/>  <!-- Snowclan Archmage -->
+        <Monster Resource="r_Snowclan Oracle"/>  <!-- Snowclan Oracle -->
+        <Monster Resource="r_Snowclan Hunter"/>  <!-- Snowclan Hunter -->
+        <Monster Resource="r_Snowclan Striker"/>  <!-- Snowclan Striker -->
+        <Monster Resource="r_Snowclan Warrior"/>  <!-- Snowclan Warrior -->
+        <Monster Resource="r_Svartdvergir Doombringer"/>  <!-- Svartdvergir Doombringer -->
+        <Monster Resource="r_Ironbeard Heavyfist"/>  <!-- Ironbeard Heavyfist -->
+        <Monster Resource="r_Svartdvergir General"/>  <!-- Svartdvergir General -->
+        <Monster Resource="r_Svartdvergir Initiate"/>  <!-- Svartdvergir Initiate -->
+        <Monster Resource="r_Svartdvergir Nightaxe"/>  <!-- Svartdvergir Nightaxe -->
+        <Monster Resource="r_Svartdvergir Summoner"/>  <!-- Svartdvergir Summoner -->
+        <Monster Resource="r_Ciel Fey Defender"/>  <!-- Ciel Fey Defender -->
+        <Monster Resource="r_Ciel Fey Druid"/>  <!-- Ciel Fey Druid -->
+        <Monster Resource="r_Ciel Fey Forester"/>  <!-- Ciel Fey Forester -->
+        <Monster Resource="r_Forest Prophet Female" Variant="I"/>  <!-- Forest Prophet -->
+        <Monster Resource="r_Forest Prophet Male" Variant="II"/>  <!-- Forest Prophet -->
+        <Monster Resource="r_Gnoll Butcher"/>  <!-- Gnoll Butcher -->
+        <Monster Resource="r_Gnoll Hunter"/>  <!-- Gnoll Hunter -->
+        <Monster Resource="r_Gnoll Shaman"/>  <!-- Gnoll Shaman -->
+        <Monster Resource="r_Gnoll Tribesman"/>  <!-- Gnoll Tribesman -->
+        <Monster Resource="r_Gnoll Vilegaunt"/>  <!-- Gnoll Vilegaunt -->
+        <Monster Resource="r_Gnoll Scourge"/>  <!-- Gnoll Scourge -->
+        <Monster Resource="r_Biletooth"/>  <!-- Biletooth -->
+        <Monster Resource="r_Goblin Fighter"/>  <!-- Goblin Fighter -->
+        <Monster Resource="r_Goblin Marauder"/>  <!-- Goblin Marauder -->
+        <Monster Resource="r_Goblin Scout"/>  <!-- Goblin Scout -->
+        <Monster Resource="r_Goblin Shaman"/>  <!-- Goblin Shaman -->
+        <Monster Resource="r_Goblin Warlord"/>  <!-- Goblin Warlord -->
+        <Monster Resource="r_Wildtribe Chieftain"/>  <!-- Wildtribe Chieftain -->
+        <Monster Resource="r_wildtribe mage"/>  <!-- Wildtribe Mage -->
+        <Monster Resource="r_wildtribe witch doctor"/>  <!-- Wildtribe Witch Doctor -->
+        <Monster Resource="r_Wildtribe Pathfinder"/>  <!-- Wildtribe Pathfinder -->
+        <Monster Resource="r_Wildtribe Shaka"/>  <!-- Wildtribe Shaka -->
+        <Monster Resource="r_Grand Tikoloshe"/>  <!-- Grand Tikoloshe -->
+        <Monster Resource="r_Wildtribe Warrior"/>  <!-- Wildtribe Warrior -->
+        <Monster Resource="r_Hobgoblin Grunt"/>  <!-- Hobgoblin Grunt -->
+        <Monster Resource="r_Hobgoblin Officer"/>  <!-- Hobgoblin Officer -->
+        <Monster Resource="r_Hobgoblin Veteran"/>  <!-- Hobgoblin Veteran -->
+        <Monster Resource="r_Raven Standard Grunt"/>  <!-- Raven Standard Grunt -->
+        <Monster Resource="r_Raven Standard Officer"/>  <!-- Raven Standard Officer -->
+        <Monster Resource="r_Raven Standard Veteran"/>  <!-- Raven Standard Veteran -->
+        <Monster Resource="r_Cave Hag"/>  <!-- Cave Hag -->
+        <Monster Resource="r_Night Hag"/>  <!-- Night Hag -->
+        <Monster Resource="r_Swamp Hag"/>  <!-- Swamp Hag -->
+        <Monster Resource="r_Human Brawler"/>  <!-- Mercian Brawler -->
+        <Monster Resource="r_Human Enforcer"/>  <!-- Mercian Enforcer -->
+        <Monster Resource="r_Human Guildmaster"/>  <!-- Human Guildmaster -->
+        <Monster Resource="r_Human Highwayman"/>  <!-- Mercian Highwayman -->
+        <Monster Resource="r_Human Man-at-arms"/>  <!-- Human Man-at-arms -->
+        <Monster Resource="r_Human Outlaw"/>  <!-- Mercian Outlaw -->
+        <Monster Resource="r_Malaut Acolyte"/>  <!-- Malaut Acolyte -->
+        <Monster Resource="r_Malaut Beguiler"/>  <!-- Malaut Beguiler -->
+        <Monster Resource="r_Varangian Defender"/>  <!-- Varangian Defender -->
+        <Monster Resource="r_Varangian Runewielder"/>  <!-- Varangian Runewielder -->
+        <Monster Resource="r_Varangian Skjalgsblood"/>  <!-- Varangian Skjalgsblood -->
+        <Monster Resource="r_Varangian Warthane"/>  <!-- Varangian Warthane -->
+        <Monster Resource="r_Kobold Raider"/>  <!-- Kobold Raider -->
+        <Monster Resource="r_Kobold Scrapper"/>  <!-- Kobold Scrapper -->
+        <Monster Resource="r_Kobold Scrounger"/>  <!-- Kobold Scrounger -->
+        <Monster Resource="r_Kobold Shaman"/>  <!-- Kobold Shaman -->
+        <Monster Resource="r_Kobold Strongman"/>  <!-- Kobold Strongman -->
+        <Monster Resource="r_Lizardman"/>  <!-- Lizardman -->
+        <Monster Resource="r_Nalaed"/>  <!-- Nalaed -->
+        <Monster Resource="r_Nalaed Elder"/>  <!-- Nalaed Elder -->
+        <Monster Resource="r_Moonbeast Berserker"/>  <!-- Moonbeast Berserker -->
+        <Monster Resource="r_Moonbeast Commandant"/>  <!-- Moonbeast Commandant -->
+        <Monster Resource="r_Moonbeast Disciple"/>  <!-- Moonbeast Disciple -->
+        <Monster Resource="r_Moonbeast Officer"/>  <!-- Moonbeast Officer -->
+        <Monster Resource="r_Moonbeast Ravager"/>  <!-- Moonbeast Ravager -->
+        <Monster Resource="r_Fenris Alpha"/>  <!-- Fenris The Alpha -->
+        <Monster Resource="r_Moonbeast Shaman"/>  <!-- Moonbeast Shaman -->
+        <Monster Resource="r_Achrid"/>  <!-- Achrid -->
+        <Monster Resource="r_Blood Achrid"/>  <!-- Blood Achrid -->
+        <Monster Resource="r_Scorpion King"/>  <!-- Scorpion King -->
+        <Monster Resource="r_Manscorpion"/>  <!-- Manscorpion -->
+        <Monster Resource="r_menhir aelder"/>  <!-- Menhir Aelder -->
+        <Monster Resource="r_Menhir Custodian"/>  <!-- Menhir Custodian -->
+        <Monster Resource="r_menhir sentinel"/>  <!-- Menhir Sentinel -->
+        <Monster Resource="r_menhir stoneguard"/>  <!-- Menhir Stoneguard -->
+        <Monster Resource="r_Gray Ork Assassin"/>  <!-- Gray Ork Assassin -->
+        <Monster Resource="r_Gray Ork Chieftain"/>  <!-- Gray Ork Chieftain -->
+        <Monster Resource="r_Gray Ork Executioner"/>  <!-- Gray Ork Executioner -->
+        <Monster Resource="r_Warlord Choppah"/>  <!-- Warlord Choppah -->
+        <Monster Resource="r_Gray Ork Mauler"/>  <!-- Gray Ork Mauler -->
+        <Monster Resource="r_Gray Ork Warrior"/>  <!-- Gray Ork Warrior -->
+        <Monster Resource="r_Ork Beastmaster"/>  <!-- Ork Beastmaster -->
+        <Monster Resource="r_Ork Bruiser"/>  <!-- Ork Bruiser -->
+        <Monster Resource="r_Ork Protector"/>  <!-- Ork Protector -->
+        <Monster Resource="r_Ork Soldier"/>  <!-- Ork Soldier -->
+        <Monster Resource="r_Ork Thug"/>  <!-- Ork Thug -->
+        <Monster Resource="r_Ork Warmonger"/>  <!-- Ork Warmonger -->
+        <Monster Resource="r_Sadayel Chief"/>  <!-- Sadayel Chieftain -->
+        <Monster Resource="r_sadayel guardian"/>  <!-- Sadayel Guardian -->
+        <Monster Resource="r_Sadayel Shaman"/>  <!-- Sadayel Shaman -->
+        <Monster Resource="r_Sarlid Darkweaver"/>  <!-- Sarlid Darkweaver -->
+        <Monster Resource="r_Sarlid Defender"/>  <!-- Sarlid Defender -->
+        <Monster Resource="r_Sarlid Guard"/>  <!-- Sarlid Guard -->
+        <Monster Resource="r_Sarlid Poison Adept"/>  <!-- Sarlid Poison Adept -->
+        <Monster Resource="r_Servant of Malaut"/>  <!-- Servant of Malaut -->
+        <Monster Resource="r_Servant of Malaut Greater"/>  <!-- Greater Servant -->
+        <Monster Resource="r_Below"/>  <!-- Below -->
+        <Monster Resource="r_Below Uber"/>  <!-- Greater Below -->
+        <Monster Resource="r_Troll"/>  <!-- Troll -->
+        <Monster Resource="r_Troll Cave"/>  <!-- Cave Troll -->
+        <Monster Resource="r_Troll Lord"/>  <!-- Troll Lord -->
+        <Monster Resource="r_Troll Shaman"/>  <!-- Troll Shaman -->
+        <Monster Resource="r_Dragon Dark"/>  <!-- Dark Dragon -->
+        <Monster Resource="r_Eodrin"/>  <!-- Eodrin -->
+        <Monster Resource="r_Gardoroc"/>  <!-- Gardoroc -->
+        <Monster Resource="r_Ancient Dragon"/>  <!-- Ancient Dragon -->
+        <Monster Resource="r_Gargantua"/>  <!-- Gargantua -->
+        <Monster Resource="r_Guardian Golem"/>  <!-- Guardian -->
+        <Monster Resource="r_Salamander"/>  <!-- Salamander -->
+        <Monster Resource="r_Salamander Shade"/>  <!-- Shade Salamander -->
+        <Monster Resource="r_Sarnakh"/>  <!-- Sarnakh -->
+        <Monster Resource="r_Sarnakh Minor"/>  <!-- Minor Sarnakh -->
+        <Monster Resource="r_Sarnakh Vile"/>  <!-- Vile Sarnakh -->
+        <Monster Resource="r_Serpentine"/>  <!-- Serpentine -->
+        <Monster Resource="r_Celestial"/>  <!-- Celestial -->
+        <Monster Resource="r_Celestial Greater"/>  <!-- Greater Celestial -->
+        <Monster Resource="r_Demon"/>  <!-- Demon -->
+        <Monster Resource="r_Devil"/>  <!-- Devil -->
+        <Monster Resource="r_Infernal"/>  <!-- Infernal -->
+        <Monster Resource="r_Infernal Greater"/>  <!-- Greater Infernal -->
+        <Monster Resource="r_Shadow Knight"/>  <!-- Shadow Knight -->
+        <Monster Resource="r_Void Guardian"/>  <!-- Void Guardian -->
+        <Monster Resource="r_Shadow Spirit"/>  <!-- Shadow Spirit -->
+        <Monster Resource="r_Baradron"/>  <!-- Baradron -->
+        <Monster Resource="r_Heielhim"/>  <!-- Heielhim -->
+        <Monster Resource="r_Oak Lord"/>  <!-- Oak Lord -->
+        <Monster Resource="r_Oak Sage"/>  <!-- Oak Sage -->
+        <Monster Resource="r_Deathless Mage"/>  <!-- Deathless Mage -->
+        <Monster Resource="r_Azrael The Traitor"/>  <!-- Azrael The Traitor -->
+        <Monster Resource="r_Elfshade"/>  <!-- Elfshade -->
+        <Monster Resource="r_Darkshade"/>  <!-- Darkshade -->
+        <Monster Resource="r_Elfwraith"/>  <!-- Wraith -->
+        <Monster Resource="r_Ghost"/>  <!-- Ghost -->
+        <Monster Resource="r_Ghoul Devourer"/>  <!-- Ghoul Devourer -->
+        <Monster Resource="r_Ghoul Fleshcrafter"/>  <!-- Ghoul Fleshcrafter -->
+        <Monster Resource="r_Hooded One"/>  <!-- Hooded One -->
+        <Monster Resource="r_The Forgotten One"/>  <!-- The Forgotten One -->
+        <Monster Resource="r_Mummy"/>  <!-- Mummy -->
+        <Monster Resource="r_Mummy Greater"/>  <!-- Greater Mummy -->
+        <Monster Resource="r_Ancient"/>  <!-- Ancient -->
+        <Monster Resource="r_Oathbound"/>  <!-- Oathbound -->
+        <Monster Resource="r_Oathliege"/>  <!-- Oathliege -->
+        <Monster Resource="r_Vladan The Immortal"/>  <!-- Vladan The Immortal -->
+        <Monster Resource="r_Bone Exarch"/>  <!-- Bone Exarch -->
+        <Monster Resource="r_Sun Exarch"/>  <!-- Sun Exarch -->
+        <Monster Resource="r_Giant Skeleton"/>  <!-- Giant Skeleton -->
+        <Monster Resource="r_Gravelord"/>  <!-- Gravelord -->
+        <Monster Resource="r_Child of Khamset"/>  <!-- Child of Khamset -->
+        <Monster Resource="r_Chosen of Khamset"/>  <!-- Chosen of Khamset -->
+        <Monster Resource="r_Hand of Khamset"/>  <!-- Hand of Khamset -->
+        <Monster Resource="r_Slave of Khamset"/>  <!-- Slave of Khamset -->
+        <Monster Resource="r_Severii Archer"/>  <!-- Severii Archer -->
+        <Monster Resource="r_Severii Centurion"/>  <!-- Severii Centurion -->
+        <Monster Resource="r_Severii Legionnaire"/>  <!-- Severii Legionnaire -->
+        <Monster Resource="r_Skeleton"/>  <!-- Brittle Skeleton -->
+        <Monster Resource="r_Skeleton Archer"/>  <!-- Skeleton Archer -->
+        <Monster Resource="r_Skeleton Warrior"/>  <!-- Skeleton Warrior -->
+        <Monster Resource="r_Bone Knight"/>  <!-- Bone Knight -->
+        <Monster Resource="r_Crypt Guard"/>  <!-- Crypt Guard -->
+        <Monster Resource="r_Deadeye"/>  <!-- Deadeye -->
+        <Monster Resource="r_Shroud Knight"/>  <!-- Shroud Knight -->
+        <Monster Resource="r_Undead Dwarf Foreman"/>  <!-- Undead Dwarf Foreman -->
+        <Monster Resource="r_Undead Dwarf Guardian"/>  <!-- Undead Dwarf Guardian -->
+        <Monster Resource="r_Undead Dwarf Miner"/>  <!-- Undead Dwarf Miner -->
+        <Monster Resource="r_Bonecrew Captain"/>  <!-- Bonecrew Captain -->
+        <Monster Resource="r_Bonecrew Mariner"/>  <!-- Bonecrew Mariner -->
+        <Monster Resource="r_Bonecrew Mutineer"/>  <!-- Bonecrew Mutineer -->
+        <Monster Resource="r_Zombie Dire"/>  <!-- Dire Zombie -->
+        <Monster Resource="r_Zombie"/>  <!-- Zombie -->
+        <Monster Resource="r_zombie_02" Variant="I"/>  <!-- Zombie Shambler -->
+        <Monster Resource="r_Zombie_03" Variant="II"/>  <!-- Zombie Shambler -->
+        <Monster Resource="r_Zombie_04" Variant="III"/>  <!-- Zombie Shambler -->
+        <Monster Resource="r_Zombie_05" Variant="IV"/>  <!-- Zombie Shambler -->
+        <Monster Resource="r_Deathless Servant"/>  <!-- Deathless Servant -->
+        <Monster Resource="r_Zombie Warrior" Variant="I"/>  <!-- Zombie Warrior -->
+        <Monster Resource="r_Zombie Warrior_02" Variant="II"/>  <!-- Zombie Warrior -->
+        <Monster Resource="r_Zombie Warrior_03" Variant="III"/>  <!-- Zombie Warrior -->
+        <Monster Resource="r_Zombie warrior_04" Variant="IV"/>  <!-- Zombie Warrior -->
+        <Monster Resource="r_Gorra Dar"/>  <!-- Gorra Dar -->
+        <Monster Resource="r_Gorra Slave"/>  <!-- Gorra Slave -->
+        <Monster Resource="r_Gray Iklit"/>  <!-- Gray Iklit -->
+        <Monster Resource="r_Night Iklit"/>  <!-- Night Iklit -->
+        <Monster Resource="r_Sand Iklit"/>  <!-- Sand Iklit -->
+        <Monster Resource="r_Tomb Iklit"/>  <!-- Tomb Iklit -->
+        <Monster Resource="r_Hivekin Broodguard"/>  <!-- Hivekin Broodguard -->
+        <Monster Resource="r_Hivekin Forager"/>  <!-- Hivekin Forager -->
+        <Monster Resource="r_Hivekin Queen"/>  <!-- Hivekin Queen -->
+        <Monster Resource="r_Hivekin Soldier"/>  <!-- Hivekin Soldier -->
+        <Monster Resource="r_Scumling Guard"/>  <!-- Scumling Guard -->
+        <Monster Resource="r_Scumling Queen"/>  <!-- Scumling Queen -->
+        <Monster Resource="r_Scumling Worker"/>  <!-- Scumling Worker -->
+        <Monster Resource="r_Demon Queen"/>  <!-- Demon Queen -->
+        <Monster Resource="r_Spider Bone"/>  <!-- Bone Spider -->
+        <Monster Resource="r_Spider Cave"/>  <!-- Cave Spider -->
+        <Monster Resource="r_Spider Dire"/>  <!-- Dire Spider -->
+        <Monster Resource="r_Spider Doom"/>  <!-- Doom Spider -->
+        <Monster Resource="r_Spider Ghost"/>  <!-- Ghost Spider -->
+        <Monster Resource="r_Spider Giant"/>  <!-- Giant Spider -->
+        <Monster Resource="r_Spider Hairy"/>  <!-- Hairy Spider -->
+        <Monster Resource="r_Greater Matayin"/>  <!-- Greater Matayin -->
+        <Monster Resource="r_Matayin"/>  <!-- Matayin -->
+        <Monster Resource="r_Kraken"/>  <!-- Kraken -->
+        <Monster Resource="r_The Leviathan"/>  <!-- The Leviathan -->
+        <Monster Resource="r_Bighorn"/>  <!-- Bighorn -->
+        <Monster Resource="r_Bighorn Arctic"/>  <!-- Arctic Bighorn -->
+        <Monster Resource="r_Cassowary"/>  <!-- Cassowary -->
+        <Monster Resource="r_Deer"/>  <!-- Deer -->
+        <Monster Resource="r_Kangaroo"/>  <!-- Kangaroo -->
+        <Monster Resource="r_Moose"/>  <!-- Moose -->
+        <Monster Resource="r_Armadillo"/>  <!-- Armadillo -->
+        <Monster Resource="r_Badger"/>  <!-- Badger -->
+        <Monster Resource="r_Beaver"/>  <!-- Beaver -->
+        <Monster Resource="r_Bombardier"/>  <!-- Bombardier -->
+        <Monster Resource="r_Bombardier Green"/>  <!-- Green Bombardier -->
+        <Monster Resource="r_Bombardier Red"/>  <!-- Red Bombardier -->
+        <Monster Resource="r_Cat Black" Variant="I"/>  <!-- Cat -->
+        <Monster Resource="r_Cat Brown" Variant="II"/>  <!-- Cat -->
+        <Monster Resource="r_Fox"/>  <!-- Fox -->
+        <Monster Resource="r_Fox Arctic"/>  <!-- Arctic Fox -->
+        <Monster Resource="r_Pheasant"/>  <!-- Pheasant -->
+        <Monster Resource="r_Porcupine"/>  <!-- Porcupine -->
+        <Monster Resource="r_Spider Manthe"/>  <!-- Manthe Spider -->
+        <Monster Resource="r_Chicken Brown" Variant="I"/>  <!-- Chicken -->
+        <Monster Resource="r_Chicken White" Variant="II"/>  <!-- Chicken -->
+        <Monster Resource="r_Rabbit"/>  <!-- Rabbit -->
+        <Monster Resource="r_Rat"/>  <!-- Rat -->
+    </Monsters>
+</BestiaryConfig>

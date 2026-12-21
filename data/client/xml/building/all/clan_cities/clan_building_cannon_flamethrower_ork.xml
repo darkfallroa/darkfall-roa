@@ -1,0 +1,167 @@
+<SFObject>
+    <GameInfo>
+        <ResourceType Value="r_clan tower cannon ork flamethrower" />
+    </GameInfo>
+    <OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+    <RenderInformation>
+        <ObjectType>
+            <SFString Value="MESHOBJECT" />
+        </ObjectType>
+        <FileName>
+            <ActiveVersion>
+                <SFString Value="Normal" />
+                <MultiSet>
+                    <SFBool Value="false" />
+                </MultiSet>
+            </ActiveVersion>
+            <Low>
+                <SFBool Value="FALSE" />
+                <SFString Value="template.x" />
+            </Low>
+            <Normal>
+                <SFBool Value="FALSE" />
+                <SFString Value="clan_building_cannon_flamethrower_01.sfm" />
+            </Normal>
+            <High>
+                <SFBool Value="FALSE" />
+                <SFString Value="template.lx" />
+            </High>
+        </FileName>
+        <Shaders>
+            <ActiveVersion>
+                <SFString Value="Normal" />
+            </ActiveVersion>
+            <Normal>
+                <GlobalShader>
+                    <SFBool Value="FALSE" />
+                    <SFString Value="shaderdefault.xml" />
+                </GlobalShader>
+                <SubsetShaders>
+                    <Shader0>
+                        <SFString Value="shaderprop_alphametal.xml" />
+                        <SFInteger Value="1" />
+                    </Shader0>
+                    <Shader1>
+                        <SFString Value="shaderalphaglow.xml" />
+                        <SFInteger Value="1" />
+                    </Shader1>
+                    <Shader2>
+                        <SFString Value="shaderarmoursharp.xml" />
+                        <SFInteger Value="1" />
+                    </Shader2>
+                </SubsetShaders>
+            </Normal>
+            <NumberOfSubsets>
+                <SFInteger Value="3" />
+            </NumberOfSubsets>
+            <DefaultTextures>
+                <Subset0>
+                    <Texture0>
+                        <SFString Value="brimstone_naga01a.tga" />
+                    </Texture0>
+                </Subset0>
+                <Subset1>
+                    <Texture0>
+                        <SFString Value="glowing_chainmail01.tga" />
+                    </Texture0>
+                </Subset1>
+                <Subset2>
+                    <Texture0>
+                        <SFString Value="brimstone_naga01a.tga" />
+                    </Texture0>
+                </Subset2>
+            </DefaultTextures>
+        </Shaders>
+        <VisibilityInformation>
+            <BoundingInformation>
+                <BoundingBox>
+                    <Min>
+                        <SFVector3 X="-7.96476" Y="-6.48382" Z="-3.66826" />
+                    </Min>
+                    <Max>
+                        <SFVector3 X="7.95838" Y="9.43932" Z="12.2549" />
+                    </Max>
+                </BoundingBox>
+                <BoundingSphere>
+                    <Center>
+                        <SFVector3 X="-0.00319046" Y="1.47775" Z="4.29331" />
+                    </Center>
+                    <Radius>
+                        <SFFloat Value="7.96157" />
+                    </Radius>
+                </BoundingSphere>
+                <SubsetInformation>
+                    <Subset0>
+                        <BoundingSphere>
+                            <Center>
+                                <SFVector3 X="-0.004102466162" Y="1.468992591" Z="4.279179573" />
+                            </Center>
+                            <Radius>
+                                <SFFloat Value="7.976207256" />
+                            </Radius>
+                        </BoundingSphere>
+                    </Subset0>
+                    <Subset1>
+                        <BoundingSphere>
+                            <Center>
+                                <SFVector3 X="9.816139936e-007" Y="1.24929297" Z="5.326535225" />
+                            </Center>
+                            <Radius>
+                                <SFFloat Value="5.212532997" />
+                            </Radius>
+                        </BoundingSphere>
+                    </Subset1>
+                    <Subset2>
+                        <BoundingSphere>
+                            <Center>
+                                <SFVector3 X="0.002953641815" Y="1.590731978" Z="4.183612823" />
+                            </Center>
+                            <Radius>
+                                <SFFloat Value="7.596474648" />
+                            </Radius>
+                        </BoundingSphere>
+                    </Subset2>
+                </SubsetInformation>
+            </BoundingInformation>
+        </VisibilityInformation>
+    </RenderInformation>
+    <PhysicsInformation>
+        <PhysicsObjectType Value="spawnablestructure" />
+        <WaterTransition>
+            <Submerged Value="6.22031" />
+            <Surface Value="3.11016" />
+            <Touching Value="-4.66524" />
+            <Floating Value="4.66524" />
+        </WaterTransition>
+    </PhysicsInformation>
+    <MassCenter>
+        <SFVector3 X="0" Y="0" Z="0" />
+    </MassCenter>
+    <CollisionInformation>
+        <BoundingInformation>
+            <BoundingSphere>
+                <Center>
+                    <SFVector3 X="0.000633844" Y="1.46126" Z="4.49121" />
+                </Center>
+                <Radius>
+                    <SFFloat Value="7.77539" />
+                </Radius>
+            </BoundingSphere>
+        </BoundingInformation>
+        <CollisionModelInformation>
+            <StaticScheme>
+                <Type Value="SFSPHERECOLLISIONSCHEME" />
+                <FileName Value="clan_building_cannon_flamethrower_ork.static.SFSPHERECOLLISIONSCHEME.sfc" />
+            </StaticScheme>
+            <DynamicScheme>
+                <Type Value="SFDUMMYCOLLISIONSCHEME" />
+                <FileName Value="dummy.sfc" />
+            </DynamicScheme>
+            <AnimatedInfluenceScheme>
+                <Type Value="SFOBB3COLLISIONSCHEME" />
+                <FileName Value="clan_building_cannon_flamethrower_ork.influence.SFOBB3COLLISIONSCHEME.sfc" />
+            </AnimatedInfluenceScheme>
+        </CollisionModelInformation>
+    </CollisionInformation>
+    <VersionInformation Major="1" Minor="0" />
+</SFObject>

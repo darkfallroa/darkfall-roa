@@ -1,0 +1,215 @@
+//WATER MOAT SHADER
+
+#include "shaderconfig.frag"
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "waves.frag"
+#include "camera.frag"
+#include "environment.frag"
+
+//Tell that this one is transparent
+bool Transparent : REInfoTransparent = true;
+
+
+texture Tex0 : REPTextureDirect;
+
+texture Texture0 : REPTexture0 = NULL;
+texture Texture1 : REPTexture1 = NULL;
+texture Texture2 : REPTexture2 = NULL;
+
+
+sampler s0 = sampler_state
+{
+	texture = (Texture0);
+#ifdef SET_SAMPLERSTATE
+    //MipFilter = ANISOTROPIC;
+    //MinFilter = ANISOTROPIC;
+    //MagFilter = ANISOTROPIC;
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif
+};
+
+sampler s1 = sampler_state
+{
+	texture = (Texture1);
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif
+};
+
+sampler s2 = sampler_state
+{
+	texture = (Texture2);
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif
+};
+
+sampler NormalSampler = sampler_state
+{
+	texture = (Texture1);
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif
+};
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float4 Tex1_2 : TEXCOORD0;
+    //float2 Tex2 : TEXCOORD1;
+    float3 Normal : TEXCOORD1;
+    float3 ViewVec: TEXCOORD2;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float4 Diff : COLOR0;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+static const float2 TexDist1 = {0.0333f, 0.034f};
+static const float2 TexDist2 = {-0.0311f, 0.039f};
+//static const float2 TexDist1 = {0.011f, 0.013f};
+//static const float2 TexDist2 = {-0.13f, 0.09f};
+
+static const float3 Tangent = {0.0f,0.0f,1.0f};
+static const float4 HighlightColor = { 0.8f, 0.8f, 0.5f, 0.0f };
+//static const float3 WaterColor = { 39.0f/255.0f, 29.0f/255.0f, 99.0f/255.0f};
+static const float3 WaterColor = { 0.17f , 0.27f, 0.26f};
+static const float3 WaterColor2 = { 0.37f , 0.47f, 0.46f};
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+
+	float POffset;
+	float NormalizedPOffset;
+	CalculateMoatWave(POffset,NormalizedPOffset,Input.Pos);
+
+	Input.Pos.y += POffset;
+
+	float3 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+	
+	
+	float3 v = normalize(WorldPos - EYE_POS);
+	Out.ViewVec = v;
+	
+	float3 NewNorm = abs(normalize(WorldPos));
+	NewNorm.y = (NormalizedPOffset);
+	
+	Out.Normal = normalize(NewNorm);
+
+
+	Out.Diff = saturate(dot(L,float3(0.0f,1.0f,0.0f)) + ATMOSPHERE_AMBIENT);
+	Out.Diff.w = saturate(pow(Input.Diff.r,2) + 0.5f);
+	Out.Diff.w = 0.8f;
+    Out.Pos  = mul(float4(WorldPos,1.0f), VIEW_PROJECTION_MATRIX);             // position (projected)
+    
+
+	float WindMultiplier = lerp(0.5f,1.5f,WIND_SPEED);
+    //Create coords for the bumpmaps
+    float2 BaseBump = Input.Tex*2.5f;
+    Out.Tex1_2.xy = BaseBump + frac(TexDist1 * TOTAL_TIME * WindMultiplier);
+    Out.Tex1_2.zw = BaseBump + frac(TexDist2 * TOTAL_TIME * WindMultiplier);
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+	
+	float4 Out = (float4)0;
+	float3 Normal = (tex2D(NormalSampler,Input.Tex1_2.xy));
+	float3 Normal2 = (tex2D(NormalSampler,Input.Tex1_2.zw));
+	Normal = (Normal + Normal2 + Input.Normal)/3.0;
+	//Normal = (Normal + Normal2)/2.0;
+	
+	float3 R = reflect(Input.ViewVec,Normal);
+	//float3 R = normalize(Input.ViewVec*Normal);
+	//float3 Local_Reflection = texCUBE(Environment_Sampler,R)*WaterColor2*SKY_COLOR;
+	float3 Local_Reflection = texCUBE(Environment_Sampler,R);
+	float3 Reflection = Local_Reflection*SKY_COLOR;
+	float3 Refraction = WaterColor;
+	float d = dot(R,Normal);
+	
+	float fresnel = tex1D(s0,d)*d;
+	//fresnel = saturate(fresnel+fresnel);
+	
+	
+	Out.xyz = lerp(Reflection,Refraction,fresnel)*Input.Diff;// + (Input.Spec.x*HighlightColor*saturate(0.5f + fresnel + d));
+	//Out.xyz = lerp(Refraction,Reflection,fresnel);//*Input.Diff;// + (Input.Spec.x*HighlightColor*saturate(0.5f + fresnel + d));
+	//Out.xyz = Refraction*Reflection*fresnel*Input.Diff*4;
+	//Out.xyz = Refraction;
+	Out.w = Input.Diff.w;
+	
+	//Out = Input.Diff;
+	
+	return Out;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+   
+    
+    
+		ColorWriteEnable = RED|BLUE|GREEN; //Don't write to the alpha channel
+
+
+        AlphaBlendEnable = true;
+        AlphaTestEnable = false;
+        
+        SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+        
+        
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+	
+		Lighting = FALSE;
+		FogEnable = TRUE;
+        //CullMode = CCW;
+        CullMode = NONE;
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+
+    }
+}

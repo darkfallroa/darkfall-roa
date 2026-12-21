@@ -1,0 +1,820 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SFCity Name="ALFAR DEFAULT CITY" PowerLevel="11023" Radius="20.0"  Type="1">
+  <VersionInformation Incremental="0" Major="0" Minor="1" />
+  <SFPosition>
+    <SFVector3 X="-1478.7947" Y="279.445" Z="8979.385" />
+  </SFPosition>
+  
+  <!-- =========================================== CLAN CITY ============================================= -->
+  
+  <!-- CLAN STONE -->
+  <ElementInfoList>
+    <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_Clanstone City">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+      </PreReqList>
+    </ElementInfo>
+	
+    <ElementInfo Category="CATEGORY_CRAFTING" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Workbench">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clanstone City" />
+      </PreReqList>
+    </ElementInfo>
+
+    <ElementInfo Category="CATEGORY_TRADE" NPCName="clan_alfar_merchant" RacialReqs="false" ResourceTypeName="r_Clan General Store">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clanstone City" />
+      </PreReqList>
+    </ElementInfo>
+
+    <ElementInfo Category="CATEGORY_TRADE" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Bank">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clanstone City" />
+      </PreReqList>
+    </ElementInfo>
+
+    <ElementInfo Category="CATEGORY_RESOURCES" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Spawn Timber">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Workbench" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_RESOURCES" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Spawn Farm">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Workbench" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_RESOURCES" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Spawn Stone">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Workbench" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_CRAFTING" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Oven">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan General Store" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_CRAFTING" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Smelter">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Oven" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_CRAFTING" NPCName="clan_alfar_blacksmith" RacialReqs="false" ResourceTypeName="r_Clan Smithy">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Smelter" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_HOUSING" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan House alfar_01">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Bank" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_HOUSING" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan House alfar_02">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Bank" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_HOUSING" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan House alfar_03">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Bank" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_HOUSING" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan House alfar_04">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Bank" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_HOUSING" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan House alfar_05">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Bank" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_KEEPS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Keep alfar">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Bank" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_RESOURCES" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Spawn Metal_01">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_RESOURCES" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Spawn Metal_02">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_RESOURCES" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Spawn Metal_03">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="2" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_EXTRAS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Scaffhold_01">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+	<ElementInfo Category="CATEGORY_EXTRAS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Scaffhold_02">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+	<ElementInfo Category="CATEGORY_EXTRAS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Scaffhold_03">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+	<ElementInfo Category="CATEGORY_EXTRAS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Scaffhold_04">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_EXTRAS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Barrels_01">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+	<ElementInfo Category="CATEGORY_EXTRAS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Crates_01">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+	<ElementInfo Category="CATEGORY_EXTRAS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Crates_02">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+	<ElementInfo Category="CATEGORY_EXTRAS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Crates_03">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_EXTRAS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Building Base">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+	
+	<ElementInfo Category="CATEGORY_CRAFTING" NPCName="clan_alfar_arcanist" RacialReqs="false" ResourceTypeName="r_Clan Laboratory">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_WALLS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Wall Entrance alfar">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="2" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+	
+	
+	<ElementInfo Category="CATEGORY_GUILDS" NPCName="clan_alfar_mage" RacialReqs="false" ResourceTypeName="r_Clan Mages Guild alfar">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="1" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_GUILDS" NPCName="clan_alfar_fighter" RacialReqs="false" ResourceTypeName="r_Clan Fighters Guild alfar">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="1" Resource="r_Clan Keep alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_CRAFTING" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Foundry">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="2" Resource="r_Clan Keep alfar" />
+        <SFPair Level="1" Resource="r_Clan Smithy" />
+      </PreReqList>
+    </ElementInfo>	
+
+	<ElementInfo Category="CATEGORY_HARBOUR" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Harbor Base">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="2" Resource="r_Clan Keep alfar" />
+        <SFPair Level="1" Resource="r_Clan Smithy" />
+      </PreReqList>
+    </ElementInfo>	
+
+	<ElementInfo Category="CATEGORY_HARBOUR" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Shipyard">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Harbor Base" />
+      </PreReqList>
+    </ElementInfo>	
+
+	<ElementInfo Category="CATEGORY_RELIGION" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Church alfar">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Mages Guild alfar" />
+      </PreReqList>
+    </ElementInfo>	
+	
+	<ElementInfo Category="CATEGORY_CRAFTING" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Thaumaturgist">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Church alfar" />
+        <SFPair Level="0" Resource="r_Clan Laboratory" />
+      </PreReqList>
+    </ElementInfo>	
+	
+	<ElementInfo Category="CATEGORY_HOUSING" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Barracks alfar">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Fighters Guild alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_WALLS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Wall alfar_01">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+	
+	<ElementInfo Category="CATEGORY_WALLS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Wall alfar_02">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_WALLS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Wall alfar_03">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_WALLS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Wall alfar_04">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_WALLS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Wall Seam alfar">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_TOWERS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Wall Tower alfar_01">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+	
+	<ElementInfo Category="CATEGORY_TOWERS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Wall Tower alfar_02">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_PALISADES" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Palisade Tower_01">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_PALISADES" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Palisade Wall_01">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_PALISADES" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Palisade Wall_02">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+	
+	<ElementInfo Category="CATEGORY_PALISADES" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Palisade Wall_03">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_CANNONS" NPCName="" RacialReqs="false" ResourceTypeName="r_clan tower cannon alfar base">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_CANNONS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Tower Cannon alfar Lightning Base">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_CANNONS" NPCName="" RacialReqs="false" ResourceTypeName="r_clan tower cannon alfar shrapnel base">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_CANNONS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Tower Cannon alfar Flamethrower Base">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_CANNONS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Tower Cannon alfar Fireball Base">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_CANNONS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Tower Cannon alfar Acid Base">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_GUARD_TOWERS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Guardtower alfar">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="2" Resource="r_Clan Church alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_WONDERS" NPCName="" RacialReqs="false" ResourceTypeName="r_Wonder Anvil of Ice">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Guardtower alfar" />
+        <SFPair Level="0" Resource="r_Clan Thaumaturgist" />
+        <SFPair Level="2" Resource="r_Clan Barracks alfar" />
+        <SFPair Level="1" Resource="r_Clan Smithy" />
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+
+	<ElementInfo Category="CATEGORY_WONDERS" NPCName="" RacialReqs="false" ResourceTypeName="r_Wonder Tree of Life">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Guardtower alfar" />
+        <SFPair Level="0" Resource="r_Clan Thaumaturgist" />
+        <SFPair Level="2" Resource="r_Clan Barracks alfar" />
+        <SFPair Level="1" Resource="r_Clan Smithy" />
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+	<ElementInfo Category="CATEGORY_WONDERS" NPCName="" RacialReqs="false" ResourceTypeName="r_Wonder Shining Stairs">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Guardtower alfar" />
+        <SFPair Level="0" Resource="r_Clan Thaumaturgist" />
+        <SFPair Level="2" Resource="r_Clan Barracks alfar" />
+        <SFPair Level="1" Resource="r_Clan Smithy" />
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+	<ElementInfo Category="CATEGORY_WONDERS" NPCName="" RacialReqs="false" ResourceTypeName="r_Wonder Eye of the Moon">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Guardtower alfar" />
+        <SFPair Level="0" Resource="r_Clan Thaumaturgist" />
+        <SFPair Level="2" Resource="r_Clan Barracks alfar" />
+        <SFPair Level="1" Resource="r_Clan Smithy" />
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+	<ElementInfo Category="CATEGORY_WONDERS" NPCName="" RacialReqs="false" ResourceTypeName="r_Wonder Crystal Cave">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Guardtower alfar" />
+        <SFPair Level="0" Resource="r_Clan Thaumaturgist" />
+        <SFPair Level="2" Resource="r_Clan Barracks alfar" />
+        <SFPair Level="1" Resource="r_Clan Smithy" />
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+	<ElementInfo Category="CATEGORY_WONDERS" NPCName="" RacialReqs="false" ResourceTypeName="r_Wonder Nightveil">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Guardtower alfar" />
+        <SFPair Level="0" Resource="r_Clan Thaumaturgist" />
+        <SFPair Level="2" Resource="r_Clan Barracks alfar" />
+        <SFPair Level="1" Resource="r_Clan Smithy" />
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+	<ElementInfo Category="CATEGORY_WONDERS" NPCName="" RacialReqs="false" ResourceTypeName="r_Wonder Usurpers End">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Guardtower alfar" />
+        <SFPair Level="0" Resource="r_Clan Thaumaturgist" />
+        <SFPair Level="2" Resource="r_Clan Barracks alfar" />
+        <SFPair Level="1" Resource="r_Clan Smithy" />
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+	<ElementInfo Category="CATEGORY_WONDERS" NPCName="" RacialReqs="false" ResourceTypeName="r_Wonder Wordstone">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Guardtower alfar" />
+        <SFPair Level="0" Resource="r_Clan Thaumaturgist" />
+        <SFPair Level="2" Resource="r_Clan Barracks alfar" />
+        <SFPair Level="1" Resource="r_Clan Smithy" />
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+	<ElementInfo Category="CATEGORY_WONDERS" NPCName="" RacialReqs="false" ResourceTypeName="r_Wonder Nithron Throne">
+      <SFPosition>
+        <SFVector3 X="0" Y="0" Z="0" />
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0" />
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_Clan Guardtower alfar" />
+        <SFPair Level="0" Resource="r_Clan Thaumaturgist" />
+        <SFPair Level="2" Resource="r_Clan Barracks alfar" />
+        <SFPair Level="1" Resource="r_Clan Smithy" />
+        <SFPair Level="0" Resource="r_Clan Wall Entrance alfar" />
+      </PreReqList>
+    </ElementInfo>
+	
+	
+	</ElementInfoList>
+</SFCity>

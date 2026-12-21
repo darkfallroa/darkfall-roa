@@ -1,0 +1,29 @@
+// Dragon armour: normal-mapped + bone-animated, on the ALPHA_GLOW prop_alphametal path (NOT the
+// armoursharp/SPEC_GLOW path). Created so the dragon helmet uses the SAME uniform-glow path as the
+// rest of the dragon set (arms/legs/torso/chest/gloves/boots/girdle). Mirrors roa_1pscm_animdragonarmor
+// plus NORMALMAP (and matches the chest's roa_1psnmcm_dragonarmor plus ANIMATE_BONE).
+#define TINTCOLOR
+#define TINTCOLOR_V4
+#define ANIMATE_BONE
+#define NORMALMAP
+// ALPHATEST: the helmet's previous teq (armoursharp) used alpha-cutout transparency; the
+// prop_alphametal path below does not, so without this the once-invisible alpha=0 areas render
+// solid black. Restore the clip so transparent parts are discarded again.
+#define ALPHATEST
+// The helmet's texture ALPHA is that TRANSPARENCY mask (armoursharp semantics), NOT a metalness
+// map -- but this chain goes through roa_1ps_prop_alphametal (SPEC_ALPHA), which reads alpha as
+// metalness AND smoothness. Visible pixels have alpha ~1, so the helmet silently became
+// metallic 1.0 / roughness 0.2 (a polished mirror). The old broken ambient model masked that;
+// under the corrected PBR (kda + roughness-aware grazing Fresnel in roa_graphics.frag) it
+// surfaced as a bright Fresnel EDGE GLOW and a dead-dark ambient. Override with FIXED values
+// (METAL/ROUGH are applied after SPEC_ALPHA in roa_1pshader.teq), matching the old armoursharp
+// helmet: METAL 0.8 through METAL_RANGE(0.5,0.8) -> metallic 0.74; ROUGH 0.8 through
+// SMOOTH_RANGE(0.4,0.8) -> roughness 0.52 (satin metal, not mirror).
+#define METAL 0.8
+#define ROUGH 0.8
+#define TINT_BLEND float4(0.5,0,1,0)
+#define SMOOTH_RANGE float2(0.4, 0.8)
+#define METAL_RANGE float2(0.5, 0.8)
+#define ALPHA_GLOW
+#include "roa_1ps_prop_alphametal.teq"
+// cache-buster: sky-occlusion enclosure test (snowocclusion.frag) 2026-08-22

@@ -1,0 +1,131 @@
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "sampler.frag"
+#include "texture.frag"
+#include "waves.frag"
+
+
+texture Texture0 : REPTexture0 = NULL;
+texture Texture1 : REPTexture1 = NULL;
+texture Texture2 : REPTexture2 = NULL;
+texture Texture3 : REPTexture3 = NULL;
+
+sampler NormalSampler = sampler_state
+{
+	texture = (Texture1);
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+	float2 Tex2 : TEXCOORD0;
+	float2 Tex3 : TEXCOORD1;
+	float2 Tex4 : TEXCOORD2;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+    
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    float3 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+
+	Out.Pos = mul(float4(WorldPos,1),VIEW_PROJECTION_MATRIX);
+    
+    float Diff = saturate(dot(WorldNorm, L));
+    
+    Out.Diff = Diff  + ATMOSPHERE_AMBIENT;
+
+	Out.Tex2 = Input.Pos.xz*0.01f;
+	Out.Tex3 = Out.Tex2 + TOTAL_TIME*0.00017f;
+	Out.Tex4 = Out.Tex2 - TOTAL_TIME*0.0015f;
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+	float4 Out = (float4)0;
+	
+	float rnd = 0.0f;
+	float f = 1.0f;
+	float2 TexCOORD = Input.Tex3;
+	float2 TexCOORD2 = Input.Tex4;
+	for (int i=0; i < 3; i++)
+	{
+		float4 Noise = tex2D(NormalSampler,TexCOORD * f);
+		rnd += ((Noise.x + Noise.y + Noise.z)/3)/f;
+		f *= 4.7f;
+	}
+	
+	TexCOORD = Input.Tex2;
+	TexCOORD *= (rnd + 0.75f);
+	float4 Tex = tex2D(DEFAULT_SAMPLER_2,TexCOORD);
+	float4 Noise2 = tex2D(DEFAULT_SAMPLER_2,TexCOORD2*rnd);
+	float4 Lava = Tex * (rnd + 0.5f) * 3.0f * Noise2;
+	Out = Lava * Input.Diff;
+	Out.a = 0.0f;
+	return Out;
+}
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+        
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+	
+		FogEnable = TRUE;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+    }
+}

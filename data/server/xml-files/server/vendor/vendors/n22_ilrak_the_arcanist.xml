@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Alfar Elder Male_2"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Ilrak the Arcanist"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Mage Guild 02"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_arcanist_alfar_basic.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList>
+      <TrainingItem>
+        <SFString Value="train_arcanist_basic.xml"/>
+      </TrainingItem>
+    </TrainingList>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="n22_mandrakes_for_ilrak.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="n22_sulfur_for_ilrak.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="n22_resin_for_ilrak.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="n22_magic_support.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="15"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

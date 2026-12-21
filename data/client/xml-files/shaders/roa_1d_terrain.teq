@@ -1,0 +1,1684 @@
+// you shouldn't use this shader directly! it won't compile. you need to define TERRAIN_MAT_COUNT and then include this file in another shader
+// ps_3_0 constant budget: terrain is at the register cap at Max shadow smoothing -- take the
+// 8-tap blurred path there instead of the 16-tap Poisson (see cascadedshadowmap.frag).
+#define SHADOW_BUDGET_NO_POISSON
+
+#include "shaderconfig.frag"
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "atmosphere.frag"
+#include "noise.frag"
+#include "fadevalues.frag"
+#include "SHPRTUtils.frag"
+#include "SHPRTVertexNoSpectral.frag"
+#include "camera.frag"
+#include "terrain.frag"
+#include "texture.frag"
+#if TERRAIN_MAT_COUNT >= 8
+#define SNOW_OCCLUSION_DISABLE   // 8-mat terrain is already at the ps_3_0 16-sampler cap; skip the occlusion sampler
+#endif
+#include "snowocclusion.frag"
+#include "HDRLUtils.frag"
+#include "light_constants.frag"
+#include "shadowmap.frag"
+
+// #296: grazing-angle shadow acne fix. Terrain casts into the shadow atlas AND receives, so it
+// self-shadows; a constant depth-compare epsilon (SHADOW_EPSILON) is too small when the sun grazes
+// the surface (dawn/dusk / slopes facing away), producing shimmer at certain times of day. Grow the
+// epsilon toward grazing incidence, scaled by this factor. Higher = more grazing-angle bias / less
+// acne, but risks peter-panning (shadow detaching from its caster) at extreme grazing; 8 was the
+// starting point.
+// 8 -> 0 (2026-09-08): two later changes made the term redundant and left only its cost. The
+// receiver-plane bias in cascadedshadowmap.frag (ShadowReceiverPlaneSlope, 2026-09-07) makes every
+// tap expect the receiver's OWN plane depth at the tap, so a grazing slope no longer reads its
+// neighbouring texels as occluders; and terrain casters are written 1 m deeper along the light
+// (SFShadowMapRenderManager TerrainShadowDepthBias), so terrain cannot self-shadow within 1 m of
+// depth whatever the epsilon. What the factor still did was push every MESH shadow off its contact
+// with the ground: at 45 deg sun it multiplied the epsilon by 3.4, which with the kernel applying it
+// on both sides was 0.00034 of the 380 m ortho range = 13 cm along the light (field report: "the
+// shadow doesn't start at the edge of the object, it has a small gap"). Kept as a tunable at 0.
+#define SHADOW_TERRAIN_SLOPE_BIAS 0.0f
+
+#include "stdio.frag"
+
+#include "motionblur.frag"
+
+#include "ssao.frag"
+#include "lighting.frag"
+
+// so that the test passes
+#undef ANIMATE_SAIL
+
+//#define GAMMA
+// include after every other
+#define DYNAMIC_LIGHTS
+#if TERRAIN_MAT_COUNT >= 7
+// #283 perf: the 7/8-material variants sit at the ps_3_0 16-sampler cap (same budget rule as the detail
+// texture above), so there is no room for the dynamic-light table sampler -- they keep reading the lights
+// from constant arrays. Everything at 6 materials and below takes the table (see roa_graphics.frag).
+// Since 2026-09-16 that constant path is the 16-entry NEAREST subset (REEnvDynamicLightNear*), not the
+// 48-wide arrays: the per-pixel select cascade scaled with the array size and this ground -- every capital
+// tile has 7-material subsets -- was the whole "dynamic lighting on" FPS drop in cities.
+#define DYNLIGHT_CONSTANT_TABLE
+#endif
+#include "roa_graphics.frag"
+
+// =================================================================================================
+// TERRAIN HEIGHT + AO PAYLOAD  (all 33 terrain "Far" DXT5nm normal maps carry two extra channels)
+// -------------------------------------------------------------------------------------------------
+// DXT5nm only ever uses G (= normal.y) and A (= normal.x). R and B shipped as dead constants and have
+// now been baked with per-material payload data:
+//     .r = HEIGHT  0..1, full range per material, low-frequency (Poisson-integrated from the normals)
+//     .b = AO      [0.55..1.0] in practice, 1.0 = unoccluded (already in "multiply me" form)
+// Both are read out of the SAME tex2D result the normal decode consumes -> zero extra texture fetches
+// and zero extra samplers (ps_3_0 is at the 16-sampler cap at TERRAIN_MAT_COUNT 7).
+//
+// Payload recovery noise through the DXT5 round trip is ~2.4/255, so these are treated as SMOOTH data:
+// they only ever feed a saturate()/pow() weighting or a lighting multiply, never a per-texel decision.
+//
+// Every tunable below is #ifndef-guarded so a wrapper (terrain_new_<N>mat3.teq) can override it by
+// #defining before its #include of this file.
+// =================================================================================================
+
+// Master switch for height-aware material blending. 0 = the original linear per-material blend
+// (bit-for-bit the old behaviour, payload fetch optimised away by the compiler).
+#ifndef TERRAIN_HEIGHTBLEND_ENABLE
+#define TERRAIN_HEIGHTBLEND_ENABLE 1
+#endif
+
+// Contest sharpness. Higher = crisper, more "the taller material simply wins" transitions;
+// lower = softer cross-fade. 1.0 is nearly the old linear blend.
+#ifndef TERRAIN_HEIGHTBLEND_SHARP
+#define TERRAIN_HEIGHTBLEND_SHARP 3.0f
+#endif
+
+// Height floor added before the contest. Keeps a material with height 0 from being annihilated by a
+// neighbour, i.e. sets how much of the blend is still driven by the painted vertex weights.
+// Higher = closer to the old linear blend; lower = height dominates.
+#ifndef TERRAIN_HEIGHTBLEND_BIAS
+#define TERRAIN_HEIGHTBLEND_BIAS 0.30f
+#endif
+
+// Baked AO strength into the PBR ao term. 0 = off (ao stays the old hardcoded 1), 1 = full baked AO.
+#ifndef TERRAIN_AO_STRENGTH
+// 1.0 -> 0.65. The baked AO is a TERRAIN-ONLY darkener: objects pass ao = 1 and never receive it,
+// and AO multiplies the AMBIENT term only -- so in direct sun the two match, while under an
+// overcast/dawn sky (ambient dominant) the ground sank well below the props standing on it
+// (field report: "objects correctly reflect the light, terrain is just too dark in certain
+// skies"). Softening the strength keeps the crevice/height shading the material blending was
+// added for -- AO range 0.55..1 becomes 0.71..1 -- while closing most of the terrain-vs-object gap.
+#define TERRAIN_AO_STRENGTH 0.65f
+#endif
+
+// Twilight easing of the baked AO. The baked AO multiplies the AMBIENT term only (LightingPBR:
+// litPix = direct + ambient*ao), so its visibility is proportional to the ambient share of the
+// light. At midday direct sun swamps it; near dawn/dusk the directional term collapses and the
+// AO pattern -- which follows the same per-material height fields that drive the layered
+// material blend -- suddenly modulates ALL of the light, over-darkening the ground pattern.
+// Ease the baked AO down as the sun drops below TERRAIN_AO_TWILIGHT_HI_SIN elevation, retaining
+// TERRAIN_AO_TWILIGHT_KEEP of its effect at/below the horizon. Elevation convention matches
+// cascadedshadowmap.frag's caster fade: planet light dirs point body->scene, so -lightdir.y ==
+// sin(elevation). All-uniform math -- the D3DX preshader folds the whole factor. Secondary
+// softener next to the primary dawn fix (TERRAIN_DUSK_HUE_GUARD in roa_graphics.frag).
+// TERRAIN_AO_TWILIGHT_KEEP 1.0 disables the easing.
+#ifndef TERRAIN_AO_TWILIGHT_KEEP
+#define TERRAIN_AO_TWILIGHT_KEEP 0.35f
+#endif
+#ifndef TERRAIN_AO_TWILIGHT_HI_SIN
+#define TERRAIN_AO_TWILIGHT_HI_SIN 0.2588f   // sin(15 deg): full baked AO at or above this elevation
+#endif
+
+// =================================================================================================
+// PHASE 2 -- SHARED DETAIL TEXTURE  (`terrain_detail_shared.dds`, semantic REPTerrainDetailTexture)
+// -------------------------------------------------------------------------------------------------
+// ONE extra sampler, ONE extra texture, TWO taps of it, serving two unrelated jobs at opposite ends
+// of the distance range. Both payloads live in the same DXT5 file:
+//     .a / .g = DXT5nm MICRO-DETAIL NORMAL -- high-frequency tileable surface grain. Added to the
+//               blended terrain normal in the NEAR field only, where the material Far normals have
+//               run out of texel density and the ground reads as smooth plastic.
+//     .r      = MACRO brightness variation -- ~650 m low-frequency field, faded IN with distance to
+//               break up the obvious repeat of the tiled materials on far hillsides.
+//     .b      = a second independent low-frequency field, RESERVED (hue / moisture). Generated, but
+//               deliberately NOT read yet.
+// The .r/.b fields are low-frequency ONLY: they share the DXT5 5:6:5 colour endpoints with .g (the
+// detail normal's y), so high-frequency content there would wreck the normal -- the same crosstalk
+// rule the phase-1 payload bake follows. Measured G damage through the round trip: rms 1.15 / 255.
+//
+// SAMPLER BUDGET: declared ONLY under `TERRAIN_MAT_COUNT <= 6`. ps_3_0 allows 16 samplers and the
+// 7-material terrain is already exactly at 16 (7 Near + 7 Far + shadow + snow occlusion), so at N=7
+// and N=8 the sampler must not exist at all -- not merely go unused. At N=6 this takes 14 -> 15.
+//
+// FAILURE-SAFE: if the engine could not load the texture nothing is bound and the sampler reads
+// BLACK. Black decodes to a garbage normal (x=-1, y=+1) and a macro value of 0 (which would darken
+// the terrain by 15%), so BOTH taps are gated on the sample not being black -- see TERRAIN_DETAIL_BOUND
+// in the PS. Unbound therefore costs two texture reads and produces a pixel-exact no-op.
+// =================================================================================================
+
+// Master switch. 0 = no sampler, no taps, no cost -- exactly the phase-1 shader.
+#ifndef TERRAIN_DETAIL_ENABLE
+#define TERRAIN_DETAIL_ENABLE 1
+#endif
+
+// --- micro-detail normal ---
+// UV scale for the grain, in 1/world-unit. 0.7 => the 1024 texture repeats every ~1.43 m, so its
+// 16-texel finest features land at ~2 cm. Raise for finer/busier grain, lower for coarser.
+#ifndef TERRAIN_DETAIL_TILING
+#define TERRAIN_DETAIL_TILING 0.7f
+#endif
+
+// How hard the grain pushes the blended normal. Applied as a UDN/whiteout add before renormalising,
+// so this is roughly "tangent of the added slope": 0.4 with this texture gives ~2.8 deg of typical
+// perturbation and ~9 deg at the rare extremes. 0 = off. Above ~1.0 the ground starts to look
+// sandpapered. (Softened 0.5 -> 0.4 after the first in-game look.)
+#ifndef TERRAIN_DETAIL_STRENGTH
+#define TERRAIN_DETAIL_STRENGTH 0.4f
+#endif
+
+// --- repetition breakers (both fight the "obviously tiling grain" read) ---
+// 1) PHASE WARP. The reserved macro .b field (low-frequency, ~667 m features) offsets the detail UV,
+// so the grain's phase drifts continuously across the landscape and the 1.43 m repeat never lines up
+// with itself twice in view. Costs no extra tap -- the macro sample is already fetched. Units are
+// detail-UV, so 0.35 = up to +/-0.175 of a full period of drift. 0 = off.
+#ifndef TERRAIN_DETAIL_WARP
+#define TERRAIN_DETAIL_WARP 0.35f
+#endif
+
+// 2) DUAL SCALE. A second tap of the SAME texture at a non-harmonic scale ratio, blended with the
+// first. Two incommensurable periods beat against each other, so the visible repeat becomes their
+// least common multiple instead of 1.43 m. Costs ONE extra texture fetch -- affordable only because
+// this whole block is gated to TERRAIN_MAT_COUNT <= 6. 0 = single scale, no extra tap.
+#ifndef TERRAIN_DETAIL_DUALSCALE
+#define TERRAIN_DETAIL_DUALSCALE 1
+#endif
+// Scale ratio of the second layer. Deliberately NOT a simple fraction (0.37, not 0.5 or 0.25): a
+// harmonic ratio re-aligns with the first layer every few periods and reinforces the repeat instead
+// of hiding it.
+#ifndef TERRAIN_DETAIL_DUALSCALE_RATIO
+#define TERRAIN_DETAIL_DUALSCALE_RATIO 0.37f
+#endif
+// Weight of the second layer. 0.4 = the 60/40 blend (0.6 primary / 0.4 secondary).
+#ifndef TERRAIN_DETAIL_DUALSCALE_MIX
+#define TERRAIN_DETAIL_DUALSCALE_MIX 0.4f
+#endif
+
+// The base triplanar material UV scale. This is the original hardcoded 0.058 from worldPosProject,
+// given a name so the parallax offset (expressed in material-UV units) can be converted into the
+// detail texture's UV scale. Changing it retunes ALL terrain material tiling.
+#ifndef TERRAIN_MATERIAL_TILING
+#define TERRAIN_MATERIAL_TILING 0.058f
+#endif
+
+// --- ANTI-TILING: low-frequency warp of the GROUND-LEG material UVs ---
+// The material textures repeat every 1/TERRAIN_MATERIAL_TILING ~= 17.2 m. Once the re-baked normals
+// gave those textures real relief, that repeat became a legible GRID from altitude -- macro
+// brightness alone does not break it, because a brightness field cannot hide a repeating SHAPE.
+// Warping the UVs does: each 17.2 m tile lands on a slightly different part of the texture, so the
+// pattern never repeats identically twice.
+//
+// Units: WORLD units (roughly metres) of displacement, converted to UV at the application site by
+// multiplying by TERRAIN_MATERIAL_TILING. 2.6 => +/-1.3 m, about +/-7.5% of one repeat.
+// Raising this is the first tuning move if the grid still reads from the air; it costs nothing.
+//
+// SAFE FOR MIPPING: the warp field is low-frequency (~83-167 m features) with a ~1.3 m amplitude, so
+// d(warp)/d(world) is ~0.03 against a base UV gradient of 1.0 -- a ~3% perturbation of ddx/ddy. A
+// warp built from a HIGH-frequency source would instead wreck mip/aniso selection and alias badly;
+// see the channel note at the application site for why .g is unusable here.
+#ifndef TERRAIN_MATERIAL_WARP
+// ZEROED 2026-08-21 (was 2.6): the warp -- like parallax -- only applies on TERRAIN_MAT_COUNT <= 6
+// variants (the detail sampler does not fit the 7/8-material sampler budget), so every border between
+// a low-material tile and a 7/8-material tile shifted the ground pattern by up to +/-1.3 m along a
+// dead-straight line. ANY TCy modifier gated by material count creates these borders. Re-enable only
+// as an ALL-VARIANT treatment (procedural ALU warp with no sampler, register budget permitting).
+#define TERRAIN_MATERIAL_WARP 0.0f
+#endif
+
+// =================================================================================================
+// PHASE 3a -- PARALLAX from the baked material HEIGHT payload (phase-1 Far .r)
+// -------------------------------------------------------------------------------------------------
+// Single-step planar bump offset -- deliberately NOT full parallax-occlusion mapping: no ray march,
+// no iteration, no loop. Terrain is a Y-up ground plane, so no tangent frame is needed; the offset is
+// computed directly in world XZ and applied to the ground (XZ) leg of the existing triplanar fetch.
+//
+//     pOfs = toEye.xz * (blendedHeight - 0.5) * SCALE * fade          [toEye normalised]
+//
+// * `blendedHeight - 0.5` centres the relief on the nominal surface, so high texels push toward the
+//   eye and low texels away, instead of the whole surface sliding one way.
+// * There is deliberately NO division by toEye.y. This is OFFSET LIMITING: the "true" planar offset
+//   divides by toEye.y and tends to infinity at grazing angles (smearing, and the source of the
+//   original in-game "morphing" report); dropping the divide bounds the offset at 0.5 * SCALE by
+//   construction, with no clamp, no max() and no extra constant. See the derivation at the offset.
+// * The fade ramps the EFFECT out with distance, not the cost -- there is no branch around the
+//   offset fetches. A data-dependent branch containing gradient operations is the ps_3_0 trap this
+//   file already documents (fxc X4014), and the whole point of the phase-1 restructure was to keep
+//   the fetches unconditional.
+//
+// ORDER MATTERS: the blend WEIGHTS are computed from the UNOFFSET first round and are NOT re-derived
+// after offsetting. Weights are a field-level property of where materials are painted; parallaxing
+// them would make the material boundary itself swim with view angle. Only the final SURFACE (albedo,
+// normal, AO) is resampled at the offset UV. The refetched heights are discarded.
+//
+// Gated to TERRAIN_MAT_COUNT <= 6 alongside the detail work -- it doubles the Far fetch count, which
+// only fits below the sampler/instruction pressure of the 7- and 8-material shaders.
+// =================================================================================================
+
+// Master switch. 0 = the round-2 code path exactly (pass 1 keeps producing normals/AO and pass 2
+// consumes them unoffset); no offset arithmetic and no second Far round are compiled at all.
+//
+// *** RE-ENABLED. THIS SHADER LIVES ON A ONE-REGISTER MARGIN -- READ THIS BEFORE ADDING ANYTHING. ***
+//
+// The engine's shader-cache warmer compiles through D3DXCreateEffectCompiler (d3dx9_43.dll), NOT
+// fxc/D3DCompiler_47, and its register allocator is much weaker. A failed effect means the warmer
+// writes no cache blob and the in-game compile fails outright (hr=0x88760B59) -- broken terrain, not
+// a silent quality loss. fxc gates cannot prove anything here: fxc accepts this shader at every combo
+// and both optimisation levels in configurations D3DX9 rejects.
+//
+// Parallax was defaulted to 0 last round because that compiler hit two ps_3_0 limits. Current state
+// of each, re-measured with d3dx9psb.exe (the register-budget probe next to the gate, which reports
+// the TEMP and CONSTANT high-water marks through the same compiler):
+//
+//   * X4505 (temp registers) -- FIXED, by TERRAIN_PARALLAX_NORMALS_MAXMAT 5, which is why that
+//     default must stay at 5. Temp high-water at sq=3: N=6 (refetch path off) r24, N=5 (refetch on)
+//     r26, against a ceiling of 32. Raising MAXMAT to 6 makes it WORSE, not better -- the offset
+//     normal refetch is the expensive path, not pass 1.
+//
+//   * X4507 (constant registers) -- was the real blocker, and it is a genuinely tight budget rather
+//     than a bug. Of ps_3_0's 224 constant registers, c0..c158 are gone before a single literal:
+//     DynamicLightPos[48] + DynamicLightColor[48] = 96, REEnvFootprints[24] = 24,
+//     ShadowViewProjectionMatrixArray[4] = 16, plus the rest. Then, because ps_3_0 pixel shaders
+//     CANNOT relative-address constants, the [loop] over dynamic lights flattens into a 48-way cmp
+//     select chain that needs its indices as literals -- another 24 registers. SHADER_SHADOW_
+//     SMOOTHING_QUALITY=3's 16-tap Poisson disc costs 8 more. That leaves this shader ~23 registers
+//     of literals of its own, and at sq=3 it used 55 of them with parallax OFF.
+//     (2026-09-16: on the 7/8-material variants -- the ones under DYNLIGHT_CONSTANT_TABLE -- the light
+//     arrays are now the 16-entry NEAR subset: 32 registers + ~8 index literals instead of 96 + 24.
+//     The <= 6-material variants read the light TABLE texture and carry no light constants at all.)
+//
+// Parallax now fits in exactly ONE more (56 defs, constant high-water 215 vs 214 off), which the
+// engine compiler accepts at every combo. Getting there took, in order:
+//   - deleting TERRAIN_PARALLAX_MAXOFS and rolling its ceiling into the offset formulation;
+//   - aligning TERRAIN_PARALLAX_NEAR/FAR to TERRAIN_DETAIL_NEAR/FAR so the two distance fades are one
+//     common subexpression instead of two;
+//   - switching to offset limiting, which removes the grazing-angle divide and its constant.
+// Each is documented at the thing it changed. Nothing else in the parallax block is removable.
+//
+// SO: adding ANY new literal constant to this pixel shader -- a new tunable, a new magic number in
+// the puddle/snow/macro code, a wider engine array -- can push it back over and break terrain for
+// everyone at Max shadow quality. Adding four is guaranteed to. Run gate_d3dx9_par.ps1 (16 warmer
+// combos x 7 material counts, ENGINE compiler, all 112 must pass) before shipping any change to this
+// file or anything it includes. d3dx9psb.exe gives you the register numbers in a fraction of the time
+// while you iterate; the gate is what decides.
+//
+// The other half of the revival was NOT a shader change: the first in-game look read as "morphing"
+// because the baked height payload was deliberately low-frequency, so a smooth field slid whole areas
+// together. bake_heightao.cjs SIGMA_COARSE is now 1.2 (was 2.0) and the payload has real mid-frequency
+// relief for the eye to lock onto.
+#ifndef TERRAIN_PARALLAX_ENABLE
+// DISABLED 2026-08-21: the shipped _dt_normal.dds rebakes (08-13) carry NO height payload -- their .r
+// channel is uniformly ZERO (verified across dirt/highlands/central at the top mip). With h == 0 the
+// offset degenerates to a CONSTANT (0 - 0.5) full-magnitude slide of the ground texture near the
+// camera (up to 0.5*SCALE = 0.010 UV ~ 17 cm, fading 12 m -> 3 m) -- no relief, only a seam/mismatch
+// artifact. Re-enable ONLY after the height bake actually writes Far .r (R non-zero AND wrap-continuous).
+#define TERRAIN_PARALLAX_ENABLE 0
+#endif
+
+// Offset magnitude, in MATERIAL-UV units at TERRAIN_MATERIAL_TILING.
+// 0.035 -> 0.016 after the first in-game look (0.035 produced a coherent "morphing" swim on the old
+// low-frequency height payload) -> 0.020 with the switch to OFFSET LIMITING below, which removed the
+// 1/max(toEye.y, MINSLOPE) factor. The two changes cancel by construction: the ceiling on the offset
+// is now exactly 0.5 * SCALE = 0.010, which is the value the old TERRAIN_PARALLAX_MAXOFS box clamp
+// enforced, and the mid-range strength matches the old tuned curve to within a few thousandths of a
+// UV. See the derivation at the offset itself.
+// This scale is now paired with a SHARPER height payload (bake_heightao.cjs SIGMA_COARSE 2.0 -> 1.2),
+// which is the actual fix for the morphing: relief the eye can lock onto rather than a smooth field
+// sliding whole areas together.
+// 0 = off (offset degenerates to exactly 0).
+#ifndef TERRAIN_PARALLAX_SCALE
+#define TERRAIN_PARALLAX_SCALE 0.020f
+#endif
+
+// (TERRAIN_PARALLAX_MINSLOPE and TERRAIN_PARALLAX_MAXOFS are GONE. Offset limiting makes both
+// unnecessary -- the offset is bounded by construction instead of by a clamp -- and each literal
+// constant removed is budget this shader does not have. Do not reintroduce them without re-running
+// gate_d3dx9_par.ps1.)
+
+// Effect fade, world units. Full strength closer than NEAR, zero past FAR. Beyond that the relief is
+// far below a pixel and would only add shimmer.
+//
+// DELIBERATELY EQUAL TO TERRAIN_DETAIL_NEAR / TERRAIN_DETAIL_FAR (3 / 12), not the original 4 / 16.
+// The detail block a few hundred lines down computes smoothstep(TERRAIN_DETAIL_FAR,
+// TERRAIN_DETAIL_NEAR, detailDist) on the SAME distance value, so with matching endpoints the two
+// fades are one common subexpression: the parallax fade becomes free in both instructions and, more
+// importantly, in literal constant registers. Different endpoints cost two more constants for a
+// ramp shape nobody can distinguish. If you retune one, retune the other or you silently pay for
+// both. (Semantically they belong together anyway -- both are near-field surface effects.)
+#ifndef TERRAIN_PARALLAX_NEAR
+#define TERRAIN_PARALLAX_NEAR 3.0f
+#endif
+#ifndef TERRAIN_PARALLAX_FAR
+#define TERRAIN_PARALLAX_FAR 12.0f
+#endif
+
+// Near-field fade, in world units. Full strength closer than NEAR, gone past FAR. This is a
+// near-field-only effect on purpose: beyond a few metres the grain is below a pixel and would only
+// alias, and the texture's own mip chain is already flattening it toward (0,0,1).
+#ifndef TERRAIN_DETAIL_NEAR
+#define TERRAIN_DETAIL_NEAR 3.0f
+#endif
+#ifndef TERRAIN_DETAIL_FAR
+#define TERRAIN_DETAIL_FAR 12.0f
+#endif
+
+// --- macro variation ---
+// UV scale for the macro tap, in 1/world-unit. 0.0015 => the texture repeats every ~667 m, so its
+// features are hundreds of metres across: hillside-scale mottling, not visible noise.
+#ifndef TERRAIN_MACRO_SCALE
+#define TERRAIN_MACRO_SCALE 0.0015f
+#endif
+
+// Macro tint depth. The tint target is 0.85 + 0.3*macroR, i.e. +/-15% brightness at full strength;
+// 0.6 gives roughly +/-9%. 0 = off.
+#ifndef TERRAIN_MACRO_STRENGTH
+#define TERRAIN_MACRO_STRENGTH 0.6f
+#endif
+
+// Macro fade-IN distance, in world units. Macro variation is a distance phenomenon -- up close the
+// player sees the real material and a broad tint would just read as dirty lighting.
+#ifndef TERRAIN_MACRO_NEAR
+#define TERRAIN_MACRO_NEAR 20.0f
+#endif
+#ifndef TERRAIN_MACRO_FAR
+#define TERRAIN_MACRO_FAR 80.0f
+#endif
+
+// --- snow weather (remmold weather): ground-snow coverage + footprints, fed from the engine ---
+// REEnvSnowAmount: 0..1 ground-snow amount (0 = no snow, branch-skipped -> zero cost). REEnvFootprints:
+// (worldX, worldZ, strength, heading) per recent footstep, strength fading 1->0; heading = character facing
+// (shader forward = (sin w, cos w)) so the print renders as an oriented boot shape; dents/reveals snow underfoot.
+const shared float  REEnvSnowAmount    : REEnvSnowAmount;
+const shared float4 REEnvFootprints[16] : REEnvFootprints;  // [16] MUST match SFFootprintStore::MAX_FOOTPRINTS.
+// 24 -> 16 (2026-08-21): the terrain variants sit AT the ps_3_0 224-register cap and the oriented-footprint /
+// snow-normalization literals tipped them over (X4507 in the cache warmer / on load). 8 freed registers buy
+// ~2x the headroom those features cost; the visible trail shortens from ~12 to ~8 strides.
+
+// --- rain weather (remmold weather): surface wetness + puddles, fed from the engine ---
+// REEnvRainAmount: 0..1 wetness (0 = dry, branch-skipped -> zero cost). Ramps up while raining, decays after.
+const shared float  REEnvRainAmount    : REEnvRainAmount;
+
+// use terrain for occlusion
+#define OCCLUDER
+#ifdef OCCLUDER
+// use a depth pre-pass for terrain
+bool DepthOnly : REInfoDepthPrePass = true;
+#endif
+
+texture Near0 : REPNearTexture0;
+texture Far0 : REPFarTexture0;
+
+#if TERRAIN_MAT_COUNT >= 2 
+texture Near1 : REPNearTexture1;
+texture Far1 : REPFarTexture1;
+#endif 
+
+#if TERRAIN_MAT_COUNT >= 3 
+texture Near2 : REPNearTexture2;
+texture Far2 : REPFarTexture2;
+#endif
+
+#if TERRAIN_MAT_COUNT >= 4 
+texture Near3 : REPNearTexture3;
+texture Far3 : REPFarTexture3;
+#endif
+
+#if TERRAIN_MAT_COUNT >= 5 
+texture Near4 : REPNearTexture4;
+texture Far4 : REPFarTexture4;
+#endif
+
+#if TERRAIN_MAT_COUNT >= 6 
+texture Near5 : REPNearTexture5;
+texture Far5 : REPFarTexture5;
+#endif
+
+#if TERRAIN_MAT_COUNT >= 7 
+texture Near6 : REPNearTexture6;
+texture Far6 : REPFarTexture6;
+#endif
+
+#if TERRAIN_MAT_COUNT >= 8 
+texture Near7 : REPNearTexture7;
+texture Far7 : REPFarTexture7;
+#endif
+
+const float4 NearScale0 : REPNearTextureScale0;
+const float4 NearScale1 : REPNearTextureScale1;
+
+const float4 FarScale0 : REPFarTextureScale0;
+const float4 FarScale1 : REPFarTextureScale1;
+
+sampler NearSampler0 = sampler_state
+{
+    texture = <Near0>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // albedo was device-default (LINEAR) -> fuzzy at distance/grazing on every biome; match the Far/normal fix
+    MagFilter = LINEAR;
+};
+
+#if TERRAIN_MAT_COUNT >= 2 
+sampler NearSampler1 = sampler_state
+{
+    texture = <Near1>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // albedo was device-default (LINEAR) -> fuzzy at distance/grazing on every biome; match the Far/normal fix
+    MagFilter = LINEAR;
+};
+#endif
+
+#if TERRAIN_MAT_COUNT >= 3 
+sampler NearSampler2 = sampler_state
+{
+    texture = <Near2>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // albedo was device-default (LINEAR) -> fuzzy at distance/grazing on every biome; match the Far/normal fix
+    MagFilter = LINEAR;
+};
+#endif
+
+#if TERRAIN_MAT_COUNT >= 4
+sampler NearSampler3 = sampler_state
+{
+    texture = <Near3>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // albedo was device-default (LINEAR) -> fuzzy at distance/grazing on every biome; match the Far/normal fix
+    MagFilter = LINEAR;
+};
+#endif
+
+#if TERRAIN_MAT_COUNT >= 5
+sampler NearSampler4 = sampler_state
+{
+    texture = <Near4>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // albedo was device-default (LINEAR) -> fuzzy at distance/grazing on every biome; match the Far/normal fix
+    MagFilter = LINEAR;
+};
+#endif
+
+#if TERRAIN_MAT_COUNT >= 6
+sampler NearSampler5 = sampler_state
+{
+    texture = <Near5>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // albedo was device-default (LINEAR) -> fuzzy at distance/grazing on every biome; match the Far/normal fix
+    MagFilter = LINEAR;
+};
+#endif
+
+#if TERRAIN_MAT_COUNT >= 7
+sampler NearSampler6 = sampler_state
+{
+    texture = <Near6>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // albedo was device-default (LINEAR) -> fuzzy at distance/grazing on every biome; match the Far/normal fix
+    MagFilter = LINEAR;
+};
+#endif 
+
+#if TERRAIN_MAT_COUNT >= 8
+sampler NearSampler7 = sampler_state
+{
+    texture = <Near7>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // albedo was device-default (LINEAR) -> fuzzy at distance/grazing on every biome; match the Far/normal fix
+    MagFilter = LINEAR;
+};
+#endif
+
+sampler FarSampler0 = sampler_state
+{
+    texture = <Far0>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // was LINEAR: normal maps now get anisotropic minification like the albedo, so the
+    MagFilter = LINEAR;        // surface bump/blend detail holds at distance + grazing angles instead of washing to fuzzy/flat
+};
+
+#if TERRAIN_MAT_COUNT >= 2 
+sampler FarSampler1 = sampler_state
+{
+    texture = <Far1>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // was LINEAR: normal maps now get anisotropic minification like the albedo, so the
+    MagFilter = LINEAR;        // surface bump/blend detail holds at distance + grazing angles instead of washing to fuzzy/flat
+};
+#endif
+
+#if TERRAIN_MAT_COUNT >= 3 
+sampler FarSampler2 = sampler_state
+{
+    texture = <Far2>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // was LINEAR: normal maps now get anisotropic minification like the albedo, so the
+    MagFilter = LINEAR;        // surface bump/blend detail holds at distance + grazing angles instead of washing to fuzzy/flat
+};
+#endif
+
+#if TERRAIN_MAT_COUNT >= 4 
+sampler FarSampler3 = sampler_state
+{
+    texture = <Far3>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // was LINEAR: normal maps now get anisotropic minification like the albedo, so the
+    MagFilter = LINEAR;        // surface bump/blend detail holds at distance + grazing angles instead of washing to fuzzy/flat
+};
+#endif 
+
+#if TERRAIN_MAT_COUNT >= 5 
+sampler FarSampler4 = sampler_state
+{
+    texture = <Far4>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // was LINEAR: normal maps now get anisotropic minification like the albedo, so the
+    MagFilter = LINEAR;        // surface bump/blend detail holds at distance + grazing angles instead of washing to fuzzy/flat
+};
+#endif
+
+#if TERRAIN_MAT_COUNT >= 6 
+sampler FarSampler5 = sampler_state
+{
+    texture = <Far5>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // was LINEAR: normal maps now get anisotropic minification like the albedo, so the
+    MagFilter = LINEAR;        // surface bump/blend detail holds at distance + grazing angles instead of washing to fuzzy/flat
+};
+#endif
+
+#if TERRAIN_MAT_COUNT >= 7 
+sampler FarSampler6 = sampler_state
+{
+    texture = <Far6>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // was LINEAR: normal maps now get anisotropic minification like the albedo, so the
+    MagFilter = LINEAR;        // surface bump/blend detail holds at distance + grazing angles instead of washing to fuzzy/flat
+};
+#endif
+
+//#if TERRAIN_MAT_COUNT >= 8
+//sampler FarSampler7 = sampler_state
+//{
+//    texture = <Far7>;
+//    AddressU = WRAP;
+//    AddressV = WRAP;
+//    MipFilter = LINEAR;
+//   MinFilter = LINEAR;
+//   MagFilter = LINEAR;
+//;
+//#endif
+
+// --- PHASE 2: the shared detail texture (see the tunables block at the top of this file) ---
+// SAMPLER BUDGET GATE. ps_3_0 allows 16 samplers; the material samplers alone are 2*N, plus
+// light_shadow_map and snow_occlusion_map:
+//     N=6 -> 12 + 2 = 14  (this sampler makes 15 -- one to spare)
+//     N=7 -> 14 + 2 = 16  (EXACTLY at the cap; declaring this sampler would be error X4510)
+//     N=8 -> 15 + 1 = 16  (no FarSampler7, snow occlusion disabled -- also exactly at the cap)
+// So the declaration must be COMPILED OUT above 6 materials, not merely left unread: an unused
+// `sampler` still consumes a register in fx_2_0. The PS body is gated on the same condition.
+#if TERRAIN_DETAIL_ENABLE && TERRAIN_MAT_COUNT <= 6
+texture TerrainDetailTexture : REPTerrainDetailTexture;
+
+sampler TerrainDetailSampler = sampler_state
+{
+    texture   = <TerrainDetailTexture>;
+    AddressU  = WRAP;          // the texture is generated on a torus and tiles seamlessly
+    AddressV  = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // matches the Near/Far convention: the grain is viewed at grazing
+    MagFilter = LINEAR;        // angles on the ground, where ANISOTROPIC is exactly what saves it
+};
+#endif
+
+struct VS_INPUT
+{
+    float4 Position : POSITION;
+    float3 Normal : NORMAL;
+    float4 BlendWeights0 : TEXCOORD0;
+    float4 BlendWeights1 : TEXCOORD1;
+};
+
+struct VS_OUTPUT_TERR
+{
+    float4 Position  : POSITION;
+// used for generating UV
+    float3 vPosition  : TEXCOORD0; // w00t!!!
+    float3 WorldNormal : TEXCOORD1;
+	float4 WorldPos   		: TEXCOORD2;
+	
+    float4 BW0 : TEXCOORD3;//COLOR0;
+    float4 BW1 : TEXCOORD4;//COLOR1;
+    
+	//float3 ToEye : TEXCOORD5;
+	//float3 ToLight : TEXCOORD6;
+	
+#ifdef DEPTH_WRITE_ENABLE
+	float1 ZPos 				: TEXCOORD7;
+#endif
+    float Fog : FOG;
+};
+
+VS_OUTPUT_TERR VS(VS_INPUT Input) 
+{
+    VS_OUTPUT_TERR Out = (VS_OUTPUT_TERR)0;
+
+    SFMatrix WVP = OBJECT_WVP;
+    Out.Position = mul(Input.Position, WVP);
+    Out.vPosition = (float3)Input.Position;
+	
+	Out.WorldPos = mul(Input.Position,WORLD_MATRIX);
+	//float4x4 WorldView = mul( WORLD_MATRIX, VIEW_MATRIX);
+	float4 ViewPos = mul(Out.WorldPos,VIEW_MATRIX);
+	//Out.Position = mul(ViewPos, PROJECTION_MATRIX);
+	//Out.ToEye = normalize(mul(Out.WorldPos,(float3x3)VIEW_MATRIX));
+	//Out.ToLight = normalize(mul(-PLANET_LIGHTDIR_COMMON, (float3x3)VIEW_MATRIX));
+	
+#ifdef DEPTH_WRITE_ENABLE
+	Out.ZPos.x = Out.Position.z;
+	//Out.ZPos.y = length(mul(Out.WorldPos.xyz,(float3x3)VIEW_MATRIX));
+	//Out.ZPos.y = length(EYE_POS.xyz-Out.WorldPos.xyz);
+#endif
+    Out.WorldNormal = normalize(mul(Input.Normal,(float3x3)WORLD_MATRIX));
+    
+    Out.BW0 = Input.BlendWeights0;
+    Out.BW1 = Input.BlendWeights1;
+
+//#ifdef SHADER_PS1
+//    Out.Fog = CalculateFog(Out.Position.z);
+//#else
+    Out.Fog = CalculateFog_3_0(Out.Position.z);
+//#endif
+        
+    return Out;
+}
+
+half3 whiteoutNormalBlend(half3 tnormalX, half3 tnormalY, half3 tnormalZ, float3 i_worldNormal, float3 blend) {
+// Swizzle world normals into tangent space and apply Whiteout blend
+	tnormalX = half3(
+		tnormalX.xy + i_worldNormal.zy,
+		abs(tnormalX.z) * i_worldNormal.x
+		);
+	tnormalY = half3(
+		tnormalY.xy + i_worldNormal.xz,
+		abs(tnormalY.z) * i_worldNormal.y
+		);
+	tnormalZ = half3(
+		tnormalZ.xy + i_worldNormal.xy,
+		abs(tnormalZ.z) * i_worldNormal.z
+		);
+
+// Swizzle tangent normals to match world orientation and triblend
+	half3 worldNormal = normalize(
+		tnormalX.zyx * blend.x +
+		tnormalY.xzy * blend.y +
+		tnormalZ.xyz * blend.z
+		)
+		;
+	return worldNormal;
+}
+
+// Highest material count that gets a parallax offset at all.
+#ifndef TERRAIN_PARALLAX_MAXMAT
+#define TERRAIN_PARALLAX_MAXMAT 6
+#endif
+// Highest material count that additionally gets its NORMALS/AO resampled at the offset UV.
+// Above this the offset applies to the ALBEDO only and the normals come from the unoffset pass 1.
+//
+// WHY 5 AND NOT 6: the offset normal refetch needs three live float4s per material plus a second
+// whiteoutNormalBlend, and at 6 materials that overflows ps_3_0's 32 temp registers -- but only in
+// the compiler that matters. fxc (D3DCompiler_47) fits it at every setting; D3DX9's ID3DXEffectCompiler,
+// which is what the engine's cache warmer actually uses, does not, and fails with
+// X4505 "maximum temp register index exceeded". Shrinking live ranges (see the hSum and TCy notes)
+// bought real headroom but not enough, so the normal refetch is dropped at exactly one material
+// count. 6-material terrain still gets parallax on the albedo; 1-5 keep the full effect.
+#ifndef TERRAIN_PARALLAX_NORMALS_MAXMAT
+#define TERRAIN_PARALLAX_NORMALS_MAXMAT 5
+#endif
+
+#define TERRAIN_PARALLAX_ACTIVE         (TERRAIN_PARALLAX_ENABLE && TERRAIN_MAT_COUNT <= TERRAIN_PARALLAX_MAXMAT)
+#define TERRAIN_PARALLAX_NORMALS_ACTIVE (TERRAIN_PARALLAX_ACTIVE && TERRAIN_MAT_COUNT <= TERRAIN_PARALLAX_NORMALS_MAXMAT)
+
+// --- one material's Far (DXT5nm) triplanar fetch set: normal + HEIGHT + AO out of the SAME 3 samples ---
+// SMP     : the material's FarSampler
+// N_OUT   : float3, world-space triplanar-blended normal for this material (as before)
+// H_OUT   : float, triplanar-blended HEIGHT payload (Far .r)
+// AO_OUT  : float, triplanar-blended AO payload    (Far .b)
+// The three float4s are scoped to the block so only N_OUT/H_OUT/AO_OUT stay live across materials --
+// that is what keeps the two-pass (fetch-then-weight) restructure inside the ps_3_0 register budget.
+// `bw` (triplanar axis weights) already sums to 1, so the dot() below is a proper convex combination.
+#if TERRAIN_PARALLAX_NORMALS_ACTIVE
+// PHASE 3a: pass 1 exists ONLY to produce the heights that drive the blend weights and the parallax
+// offset -- the surface normal and AO are resampled at the OFFSET uv in pass 2, so decoding them here
+// would be dead work. Dropping the three DXT5NMDecodes and the whiteout blend per material recovers
+// most of the cost of the second Far round (that blend is the single most expensive thing this
+// shader does per material). Fetch COUNT is unchanged; only arithmetic is removed.
+// Only when the normals are actually resampled -- at 6 materials (albedo-only parallax) pass 1 is
+// still the sole source of normals/AO and must keep producing them.
+#define TERRAIN_FAR_FETCH(SMP, N_OUT, H_OUT, AO_OUT)                                          \
+	{                                                                                         \
+		H_OUT = dot(float3(tex2D(SMP, TCx).r, tex2D(SMP, TCy).r, tex2D(SMP, TCz).r), bw);      \
+	}
+#else
+#define TERRAIN_FAR_FETCH(SMP, N_OUT, H_OUT, AO_OUT)                                          \
+	{                                                                                         \
+		float4 _px = tex2D(SMP, TCx);                                                         \
+		float4 _py = tex2D(SMP, TCy);                                                         \
+		float4 _pz = tex2D(SMP, TCz);                                                         \
+		H_OUT  = dot(float3(_px.r, _py.r, _pz.r), bw);                                        \
+		AO_OUT = dot(float3(_px.b, _py.b, _pz.b), bw);                                        \
+		N_OUT  = whiteoutNormalBlend(DXT5NMDecode(_px), DXT5NMDecode(_py), DXT5NMDecode(_pz),  \
+		                             i_worldNormal, bw);                                      \
+	}
+#endif
+
+// --- PASS 2 for one material: albedo + normal + AO, accumulated with the shared weight W ---
+// NSMP/FSMP : the material's Near and Far samplers
+// W         : that material's normalised blend weight
+// N_IN/AO_IN: the pass-1 normal/AO (used only when parallax is OFF)
+//
+// Only the TCy (ground / XZ) leg carries the parallax offset. TCx and TCz are the two VERTICAL-face
+// projections, where a Y-up planar offset is meaningless; they also carry weight bw.x/bw.z, which go
+// to zero on flat ground exactly where the parallax matters. Leaving them unoffset additionally lets
+// fxc common-subexpression-eliminate them against pass 1 where it can.
+// NOTE both variants sample the SAME `TCy`. The parallax offset is folded into TCy in place (see the
+// register-pressure note at that assignment), so the albedo is automatically offset whenever parallax
+// is active and automatically unoffset when it is not -- no second UV and no third macro variant.
+#if TERRAIN_PARALLAX_NORMALS_ACTIVE
+#define TERRAIN_PASS2(NSMP, FSMP, W, N_IN, AO_IN)                                             \
+	{                                                                                         \
+		NearColor += (W)*(bw.x*tex2D(NSMP, TCx) + bw.y*tex2D(NSMP, TCy) + bw.z*tex2D(NSMP, TCz)); \
+		float4 _qx = tex2D(FSMP, TCx);                                                        \
+		float4 _qy = tex2D(FSMP, TCy);                                                        \
+		float4 _qz = tex2D(FSMP, TCz);                                                        \
+		worldNormal += (W)*whiteoutNormalBlend(DXT5NMDecode(_qx), DXT5NMDecode(_qy),           \
+		                                       DXT5NMDecode(_qz), i_worldNormal, bw);         \
+		blendedAO   += (W)*dot(float3(_qx.b, _qy.b, _qz.b), bw);                              \
+	}
+#else
+// No offset refetch: normals/AO come from the unoffset pass 1. Used both when parallax is off
+// entirely AND at 6 materials, where the refetch does not fit ps_3_0's temp budget in D3DX9.
+#define TERRAIN_PASS2(NSMP, FSMP, W, N_IN, AO_IN)                                             \
+	{                                                                                         \
+		NearColor += (W)*(bw.x*tex2D(NSMP, TCx) + bw.y*tex2D(NSMP, TCy) + bw.z*tex2D(NSMP, TCz)); \
+		worldNormal += (W)*(N_IN);                                                            \
+		blendedAO   += (W)*(AO_IN);                                                           \
+	}
+#endif
+
+// height-aware contest weight for one material: painted vertex weight scaled by how "proud" this
+// material's surface is at this texel, then raised to the sharpness power. The max() floor keeps
+// pow() away from pow(0, k) (which is a NaN/-inf hazard in ps_3_0's log/exp expansion).
+#define TERRAIN_HW(VW, H)  pow(max((VW) * saturate((H) + TERRAIN_HEIGHTBLEND_BIAS), 1e-6f), TERRAIN_HEIGHTBLEND_SHARP)
+
+// =================================================================================================
+// CONTINUOUS WORLD-XZ UV for the detail texture, at scale S.  (PS scope: reads `Input`.)
+// -------------------------------------------------------------------------------------------------
+// WHY NOT Input.vPosition: it is the raw VS_INPUT POSITION, i.e. OBJECT-LOCAL, and every terrain
+// tile is its own object with its own origin. Any field built on it RESTARTS at each tile boundary
+// -- which is exactly the visible seam the first phase-2 build showed. (The triplanar material UVs
+// use it and get away with it only because their 0.058 scale happens to land near the tile pitch;
+// a 667 m macro field has no such luck and breaks glaringly.)
+//
+// THE CHAIN (both engine configurations):
+//     Input.WorldPos      = mul(Input.Position, WORLD_MATRIX)
+//     WORLD_EYE_POS       = Camera->getPosition()      -- TRUE world camera pos, set every frame
+//     EYE_POS             = Camera->getClosePosition() -- (0,0,0) when objects are transferred into
+//                                                         camera space, else == WORLD_EYE_POS
+//     absoluteWorld = Input.WorldPos + (WORLD_EYE_POS - EYE_POS)
+//   * EnableTransferObjectsIntoCameraSpace = TRUE (the default): WORLD_MATRIX is eye-rebased, so
+//     Input.WorldPos is camera-relative and EYE_POS is 0 -> we add the full camera world position.
+//   * FALSE: Input.WorldPos is already absolute and EYE_POS == WORLD_EYE_POS -> we add nothing.
+//   Either way the result is the ONE absolute world position of that surface point.
+//
+// SEAM PROOF: a point on the edge shared by tiles A and B has a single absolute world position, and
+// both tiles compute it identically (each reconstructs absoluteWorld from its own WORLD_MATRIX plus
+// the same frame-constant camera term). Identical world XZ -> identical UV -> no seam. This holds
+// for every scale S, so the macro tap, both detail taps and the warp all agree at the boundary.
+//
+// PRECISION: we deliberately do NOT form the large absolute coordinate and then scale it. Absolute
+// world coords are big; adding the camera position per pixel would quantise the sum to ~8 mm and the
+// 1.4 mm-per-texel grain would visibly stair-step. Instead the CAMERA term is wrapped to its
+// fractional UV part ONCE (frac), which is legal because the sampler is WRAP and only frac(uv)
+// affects the fetch. The per-pixel term (Input.WorldPos, camera-relative, small) then keeps full
+// float precision, and ddx/ddy are untouched by the frame-constant offset so mip/aniso selection is
+// unaffected.
+#define TERRAIN_WORLD_UV(S)  (Input.WorldPos.xz * (S) + frac((WORLD_EYE_POS.xz - EYE_POS.xz) * (S)))
+
+// --- value-noise for irregular rain puddles (world-anchored). A product of sines makes a regular GRID of equal
+// pools; hash-based value noise gives random positions AND random sizes so pools don't line up. ---
+float puddleHash(float2 p)
+{
+	float3 p3 = frac(float3(p.x, p.y, p.x) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return frac((p3.x + p3.y) * p3.z);
+}
+float puddleValueNoise(float2 p)
+{
+	float2 i = floor(p);
+	float2 f = frac(p);
+	float2 u = f * f * (3.0 - 2.0 * f);
+	float a = puddleHash(i);
+	float b = puddleHash(i + float2(1.0, 0.0));
+	float c = puddleHash(i + float2(0.0, 1.0));
+	float d = puddleHash(i + float2(1.0, 1.0));
+	return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+}
+float puddleFbm(float2 p)
+{
+	// two octaves, the second rotated + scaled so no axis alignment survives -> organic, non-repeating pools
+	float n = puddleValueNoise(p);
+	float2 r = float2(p.x * 0.80 - p.y * 0.60, p.x * 0.60 + p.y * 0.80) * 2.17;
+	n += 0.5 * puddleValueNoise(r);
+	return n / 1.5;   // ~0..1
+}
+
+#ifdef SHADER_PS1
+float4 PS(VS_OUTPUT_TERR Input) : COLOR
+#else
+STD_PS_OUTPUT_3 PS(VS_OUTPUT_TERR Input)
+#endif
+{   
+
+#ifdef SHADER_PS1
+	float4 ReturnVal = 0;
+#else
+	STD_PS_OUTPUT_3 ReturnVal = (STD_PS_OUTPUT_3)0;
+#endif
+
+// world space normal
+	float3 i_worldNormal = normalize(Input.WorldNormal);
+	
+	// TERRAIN_MATERIAL_TILING is the original hardcoded 0.058 given a name (identical value, so this
+	// is behaviour-preserving) -- phase 3a needs it to convert a parallax offset expressed in
+	// MATERIAL-UV units into the detail texture's own UV scale.
+	float3 worldPosProject = float3(Input.vPosition.x, Input.vPosition.y, Input.vPosition.z)*TERRAIN_MATERIAL_TILING;
+    
+    // =============================================================================================
+    // GROUND-LEG MATERIAL UV -- world-continuous (fixes the base-texture seam at tile joins).
+    // ---------------------------------------------------------------------------------------------
+    // The two VERTICAL legs stay on the tile-local projection (see the note below); only the ground
+    // leg is re-anchored, because that is the one the player actually reads as "the ground pattern".
+    //
+    // WHY: worldPosProject is Input.vPosition (OBJECT-LOCAL) * TERRAIN_MATERIAL_TILING, and a tile's
+    // extent is not an integer number of texture repeats, so the pattern PHASE jumped at every tile
+    // border -- a visible grid of pattern seams across the whole world. Pre-existing engine
+    // behaviour; the phase-3a relief only made it easier to see. TERRAIN_WORLD_UV anchors the phase
+    // to absolute world XZ instead, so it is continuous across every border by construction (same
+    // derivation and same seam proof as the detail/macro taps -- see that macro).
+    //
+    // DENSITY IS UNCHANGED: terrain world matrices carry translation only (no scale), so one local
+    // unit is one world unit and TERRAIN_MATERIAL_TILING still means the same repeats-per-metre.
+    // What changes is WHERE the pattern lands on each tile, not how dense or how it looks.
+    //
+    // PRECISION: the frac() inside TERRAIN_WORLD_UV is taken at the FINAL scale, so the per-frame
+    // camera constant stays in [0,1) and the per-pixel term (camera-relative WorldPos * 0.058) stays
+    // small. At this scale the constant's quantisation is ~0.5 texel of a 2048 material at 65 km from
+    // origin -- 8x finer than the detail tap's already-shipped 4 texels at TILING 0.7.
+    //
+    // FOLLOW-UP (not this round): TCx/TCz still jump at borders. Their seams are far less visible
+    // (they only carry weight on steep faces via bw.x/bw.z), and world-anchoring them needs a
+    // world-continuous Y, which has its own precision question since world Y is unbounded here.
+    float2 TCx = worldPosProject.zy;
+    float2 TCy = TERRAIN_WORLD_UV(TERRAIN_MATERIAL_TILING);
+    float2 TCz = worldPosProject.xy;
+
+#if TERRAIN_DETAIL_ENABLE && TERRAIN_MAT_COUNT <= 6
+	// =============================================================================================
+	// ANTI-TILING MACRO TAP -- hoisted ALL the way up here (it used to sit down in the detail block)
+	// because it now also drives the material-UV warp, which must be applied BEFORE pass 1 so the
+	// heights, the albedo and the normals are all sampled from the SAME warped location.
+	// Still ONE tap: .r = brightness tint, .b = detail phase warp, .rb together = the material warp.
+	// =============================================================================================
+	float4 mTexHoisted = tex2D(TerrainDetailSampler, TERRAIN_WORLD_UV(TERRAIN_MACRO_SCALE));
+
+	// WARP VECTOR SOURCE: .r and .b -- the ONLY two low-frequency channels in this texture.
+	// NOT .g (and not .a): those two carry the DXT5nm micro-detail normal, which is built from
+	// 16/32/64-cell noise lattices and is deliberately HIGH frequency. Sampled at macro scale its
+	// features are ~10-40 m of bipolar grain, so using .g would inject fast, noisy jitter into the
+	// material UVs -- visibly worse than the grid it is meant to hide, and it would corrupt mip/aniso
+	// selection through ddx/ddy. .r and .b are generated from independent seeds (make_detail_shared.cjs
+	// MACRO_R_OCTAVES / MACRO_B_OCTAVES, lattice 4+8), so they form a genuinely independent 2D vector
+	// with no extra fetch -- a twin offset tap was considered and rejected as unnecessary cost given
+	// how close this shader sits to the ps_3_0 ceiling.
+	float2 matWarp = (mTexHoisted.rb - 0.5f) * TERRAIN_MATERIAL_WARP;
+
+	// Ground leg only -- TCx/TCz are the vertical-face projections and carry no weight on the flat
+	// ground where the grid is visible. Parallax (if ever re-enabled) stacks its pOfs on top later.
+	TCy += matWarp * TERRAIN_MATERIAL_TILING;
+
+	// REGISTER PRESSURE: keep only the two scalars that are needed later, not the whole float4, so
+	// nothing but a single packed float2 stays live across pass 1 and pass 2. (Carrying a float4
+	// through that stretch is the kind of thing that overflowed ps_3_0's temp file before.)
+	float2 macroRB = mTexHoisted.rb;
+#endif
+	   
+    // Tri planar projections
+    float3 bw = max(float3(0.0f, 0.0f, 0.0f), abs(i_worldNormal) - float3(0.2f, 0.2f, 0.2f));
+    bw = pow(0.7*bw, float3(3.0f, 3.0f, 3.0f));
+    bw /= dot(bw, float3(1.0, 1.0f, 1.0f));
+	
+    float4 NearColor = float4(0.0f, 0.0f, 0.0f, 0.0f);
+	float3 worldNormal = 0;
+	float  blendedAO   = 0.0f;
+
+	// bump intensity
+	//float3 bumpIntensity = float3(1.0f, 1.0f, 1.0f);
+
+	// =============================================================================================
+	// PASS 1 -- Far (DXT5nm) fetches: per-material normal + the baked HEIGHT/AO payload.
+	// Same number of tex2D calls as before; .r/.b just stop being thrown away. The triplanar normal
+	// is collapsed to a single float3 per material here so pass 2 does not have to keep 3x float3
+	// per material alive (that is what fits the two-pass restructure into the ps_3_0 registers).
+	// =============================================================================================
+	float3 matN0; float matH0, matAO0;
+	TERRAIN_FAR_FETCH(FarSampler0, matN0, matH0, matAO0)
+
+#if TERRAIN_MAT_COUNT >= 2
+	float3 matN1; float matH1, matAO1;
+	TERRAIN_FAR_FETCH(FarSampler1, matN1, matH1, matAO1)
+#endif
+
+#if TERRAIN_MAT_COUNT >= 3
+	float3 matN2; float matH2, matAO2;
+	TERRAIN_FAR_FETCH(FarSampler2, matN2, matH2, matAO2)
+#endif
+
+#if TERRAIN_MAT_COUNT >= 4
+	float3 matN3; float matH3, matAO3;
+	TERRAIN_FAR_FETCH(FarSampler3, matN3, matH3, matAO3)
+#endif
+
+#if TERRAIN_MAT_COUNT >= 5
+	float3 matN4; float matH4, matAO4;
+	TERRAIN_FAR_FETCH(FarSampler4, matN4, matH4, matAO4)
+#endif
+
+#if TERRAIN_MAT_COUNT >= 6
+	float3 matN5; float matH5, matAO5;
+	TERRAIN_FAR_FETCH(FarSampler5, matN5, matH5, matAO5)
+#endif
+
+#if TERRAIN_MAT_COUNT >= 7
+	float3 matN6; float matH6, matAO6;
+	TERRAIN_FAR_FETCH(FarSampler6, matN6, matH6, matAO6)
+#endif
+
+#if TERRAIN_MAT_COUNT >= 8
+	// Material 8 has no FarSampler7 (ps_3_0 is already at the 16-sampler cap), so it has no normal and
+	// no payload: give it a neutral height so it neither wins nor loses the contest, and no occlusion.
+	float matH7 = 0.5f, matAO7 = 1.0f;
+#endif
+
+	// =============================================================================================
+	// HEIGHT-AWARE BLEND WEIGHTS
+	// The painted per-material vertex weights (Input.BW0/BW1) used to be applied linearly, so in the
+	// contested band two materials simply cross-faded -- grass ghosting evenly over cobbles. Instead,
+	// scale each painted weight by that material's baked surface HEIGHT and let the taller one take
+	// the band: grass then sinks into the gaps BETWEEN cobbles instead of washing over their tops.
+	//   hw_i  = ( bw_i * saturate(height_i + BIAS) ) ^ SHARP
+	//   w_i   = hw_i / sum(hw)
+	// SHARP is the contest width (higher = crisper); BIAS is how much painted weight still matters.
+	// wTotal restores the ORIGINAL (un-normalised) weight magnitude on the albedo further down, so
+	// this is energy-neutral: with all heights equal, w_i * wTotal == the old bw_i exactly.
+	// ONE weight set -- w0..w7 feed the albedo, the normal AND the AO blend identically.
+	// =============================================================================================
+	float wTotal = Input.BW0.x;
+#if TERRAIN_MAT_COUNT >= 2
+	wTotal += Input.BW0.y;
+#endif
+#if TERRAIN_MAT_COUNT >= 3
+	wTotal += Input.BW0.z;
+#endif
+#if TERRAIN_MAT_COUNT >= 4
+	wTotal += Input.BW0.w;
+#endif
+#if TERRAIN_MAT_COUNT >= 5
+	wTotal += Input.BW1.x;
+#endif
+#if TERRAIN_MAT_COUNT >= 6
+	wTotal += Input.BW1.y;
+#endif
+#if TERRAIN_MAT_COUNT >= 7
+	wTotal += Input.BW1.z;
+#endif
+#if TERRAIN_MAT_COUNT >= 8
+	wTotal += Input.BW1.w;
+#endif
+
+	// REGISTER PRESSURE (X4505 fix): the parallax offset needs the weighted height
+	//     blendedHeight = SUM(w_i * matH_i)   where   w_i = hw_i * rcpW
+	// Computing it after rcpW would force all matH_i to stay live PAST the weight ladder and into
+	// the parallax block -- 6 extra scalars alive across the most register-starved stretch of the
+	// shader, which is what tipped D3DX9's allocator over the ps_3_0 32-temp ceiling.
+	// Factor rcpW out instead:  SUM(hw_i * matH_i) * rcpW  == SUM(w_i * matH_i)
+	// and accumulate hSum right where matH_i is already live, so every matH_i dies immediately.
+	float hSum = 0.0f;
+#if TERRAIN_HEIGHTBLEND_ENABLE
+	float hw0 = TERRAIN_HW(Input.BW0.x, matH0);
+	float hwSum = hw0;   hSum  = hw0*matH0;
+#if TERRAIN_MAT_COUNT >= 2
+	float hw1 = TERRAIN_HW(Input.BW0.y, matH1);   hwSum += hw1;   hSum += hw1*matH1;
+#endif
+#if TERRAIN_MAT_COUNT >= 3
+	float hw2 = TERRAIN_HW(Input.BW0.z, matH2);   hwSum += hw2;   hSum += hw2*matH2;
+#endif
+#if TERRAIN_MAT_COUNT >= 4
+	float hw3 = TERRAIN_HW(Input.BW0.w, matH3);   hwSum += hw3;   hSum += hw3*matH3;
+#endif
+#if TERRAIN_MAT_COUNT >= 5
+	float hw4 = TERRAIN_HW(Input.BW1.x, matH4);   hwSum += hw4;   hSum += hw4*matH4;
+#endif
+#if TERRAIN_MAT_COUNT >= 6
+	float hw5 = TERRAIN_HW(Input.BW1.y, matH5);   hwSum += hw5;   hSum += hw5*matH5;
+#endif
+#if TERRAIN_MAT_COUNT >= 7
+	float hw6 = TERRAIN_HW(Input.BW1.z, matH6);   hwSum += hw6;
+#endif
+#if TERRAIN_MAT_COUNT >= 8
+	float hw7 = TERRAIN_HW(Input.BW1.w, matH7);   hwSum += hw7;
+#endif
+
+	// +1e-4: hwSum can only reach 0 if every painted weight is 0 (saturate(h + BIAS) >= BIAS > 0), but
+	// guard the reciprocal anyway -- a divide by zero here would be a screen of NaN terrain.
+	float rcpW = 1.0f / (hwSum + 1e-4f);
+	float w0 = hw0 * rcpW;
+#if TERRAIN_MAT_COUNT >= 2
+	float w1 = hw1 * rcpW;
+#endif
+#if TERRAIN_MAT_COUNT >= 3
+	float w2 = hw2 * rcpW;
+#endif
+#if TERRAIN_MAT_COUNT >= 4
+	float w3 = hw3 * rcpW;
+#endif
+#if TERRAIN_MAT_COUNT >= 5
+	float w4 = hw4 * rcpW;
+#endif
+#if TERRAIN_MAT_COUNT >= 6
+	float w5 = hw5 * rcpW;
+#endif
+#if TERRAIN_MAT_COUNT >= 7
+	float w6 = hw6 * rcpW;
+#endif
+#if TERRAIN_MAT_COUNT >= 8
+	float w7 = hw7 * rcpW;
+#endif
+#else
+	// TERRAIN_HEIGHTBLEND_ENABLE 0: plain normalised painted weights. Combined with the `NearColor *=
+	// wTotal` below this reproduces the original linear blend exactly.
+	// hSum accumulated here for the same live-range reason as the height-blend path above; the
+	// factored form is SUM(bw_i * matH_i) * rcpW.
+	float rcpW = 1.0f / (wTotal + 1e-4f);
+	float w0 = Input.BW0.x * rcpW;   hSum  = Input.BW0.x*matH0;
+#if TERRAIN_MAT_COUNT >= 2
+	float w1 = Input.BW0.y * rcpW;   hSum += Input.BW0.y*matH1;
+#endif
+#if TERRAIN_MAT_COUNT >= 3
+	float w2 = Input.BW0.z * rcpW;   hSum += Input.BW0.z*matH2;
+#endif
+#if TERRAIN_MAT_COUNT >= 4
+	float w3 = Input.BW0.w * rcpW;   hSum += Input.BW0.w*matH3;
+#endif
+#if TERRAIN_MAT_COUNT >= 5
+	float w4 = Input.BW1.x * rcpW;   hSum += Input.BW1.x*matH4;
+#endif
+#if TERRAIN_MAT_COUNT >= 6
+	float w5 = Input.BW1.y * rcpW;   hSum += Input.BW1.y*matH5;
+#endif
+#if TERRAIN_MAT_COUNT >= 7
+	float w6 = Input.BW1.z * rcpW;
+#endif
+#if TERRAIN_MAT_COUNT >= 8
+	float w7 = Input.BW1.w * rcpW;
+#endif
+#endif
+
+	// =============================================================================================
+	// PHASE 3a -- PARALLAX OFFSET (see the header block at the top of this file)
+	// Computed HERE: after the weights (which stay derived from the unoffset round) but before pass 2
+	// (which does all its sampling at the offset UV).
+	// =============================================================================================
+	// Everything below is inside TERRAIN_PARALLAX_ACTIVE -- including the hoisted view vector. Keeping
+	// the hoist out of the disabled path is what makes TERRAIN_PARALLAX_ENABLE=0 restore the round-2
+	// bytecode EXACTLY (an unconditional hoist still compiled to +1 instruction slot there, because
+	// computing the length before pass 2 rather than after perturbs the scheduler).
+#if TERRAIN_PARALLAX_ACTIVE
+	// View distance in WORLD space. `EYE_POS - Input.WorldPos` is this file's own toEye expression and
+	// is correct in both engine configurations (camera-space transfer on -> EYE_POS is 0 and WorldPos
+	// is camera-relative; off -> both absolute). The detail block below reuses terrainViewDist so the
+	// length() is paid once for all three fades.
+	// REGISTER PRESSURE: only the SCALAR distance escapes this region. The float3 eye vector is scoped
+	// inside the block below so it dies before pass 2 instead of occupying a register throughout it.
+	float terrainViewDist;
+	float2 pOfs;
+	{
+		float3 terrainEyeVec = EYE_POS.xyz - Input.WorldPos.xyz;
+		terrainViewDist = length(terrainEyeVec);
+
+		// Weighted height, factored as SUM(hw_i*matH_i)*rcpW so that every matH_i could die back in
+		// the weight ladder (see the hSum note there). Algebraically identical to SUM(w_i*matH_i).
+		float blendedHeight = hSum * rcpW;
+
+		// fade the EFFECT, never the fetches: no branch, so no divergent-flow gradient trap.
+		// Endpoints match TERRAIN_DETAIL_FAR/NEAR on purpose so this is the SAME expression the
+		// detail block builds -- see the note on TERRAIN_PARALLAX_NEAR. CSE makes it free.
+		float pFade = smoothstep(TERRAIN_PARALLAX_FAR, TERRAIN_PARALLAX_NEAR, terrainViewDist);
+
+		// OFFSET-LIMITED PARALLAX (this is the textbook variant, and it is also the cheap one).
+		// Phase 3a used the "true" planar form, toEye.xz / max(toEye.y, MINSLOPE), then bolted a box
+		// clamp on the end to stop the 1/y blow-up at grazing angles. Offset limiting just DROPS the
+		// division by y:
+		//     pOfs = toEye.xz * (h - 0.5) * SCALE
+		// |toEye.xz| <= 1 by construction, so the offset is inherently bounded by 0.5 * SCALE with no
+		// max(), no clamp, and no MINSLOPE constant -- the magnitude rolls off as sin(view angle)
+		// instead of tan(view angle), which is precisely the behaviour the clamp was faking.
+		//
+		// It is not an approximation of the tuned result, it reproduces it. With SCALE 0.016 ->
+		// 0.020 (chosen so the ceiling stays 0.5 * 0.020 = 0.010, the old MAXOFS value):
+		//     45 deg from vertical : old 0.0080 (unclamped)  new 0.0071
+		//     60 deg               : old 0.0100 (clamped)    new 0.0087
+		//     80 deg               : old 0.0100 (clamped)    new 0.0098
+		// i.e. within a few thousandths of a UV everywhere, and smooth where the old one had a corner.
+		//
+		// COST: removes a max(), a divide and the MINSLOPE literal constant. Constants -- not
+		// instructions, not samplers -- are what keep this shader out of the engine's ps_3_0 compiler
+		// (see the X4507 note at the top), so a literal removed is the whole point.
+		//
+		// The 1/|v| here is the normalize; 1e-5 guards the camera-exactly-on-the-surface case and is
+		// already in this shader's literal pool, so it is free. Only the float2 result escapes the
+		// block -- terrainEyeVec dies here rather than living across the whole of pass 2.
+		// (blendedHeight - 0.5) centres the relief on the nominal surface. Everything to the right of
+		// terrainEyeVec.xz is one scalar, so a faded-out or SCALE=0 offset is exactly 0 and folds away.
+		pOfs = terrainEyeVec.xz
+		       * ((blendedHeight - 0.5f) * (TERRAIN_PARALLAX_SCALE * pFade)
+		          / max(terrainViewDist, 1e-5f));
+		// REGISTER PRESSURE: fold the offset straight into TCy rather than keeping a second TCyP
+		// alongside it. Pass 1 is finished with TCy by this point, so nothing needs the unoffset
+		// value again -- carrying both cost a live float2 across the whole of pass 2 for nothing.
+		TCy += pOfs;
+	}
+#endif
+
+	// =============================================================================================
+	// PASS 2 -- gather albedo / normal / AO with the ONE shared weight set.
+	// With parallax active every sample here is taken at the OFFSET ground UV; the weights above are
+	// deliberately NOT re-derived.
+	// =============================================================================================
+	TERRAIN_PASS2(NearSampler0, FarSampler0, w0, matN0, matAO0)
+
+#if TERRAIN_MAT_COUNT >= 2
+	TERRAIN_PASS2(NearSampler1, FarSampler1, w1, matN1, matAO1)
+#endif
+
+#if TERRAIN_MAT_COUNT >= 3
+	TERRAIN_PASS2(NearSampler2, FarSampler2, w2, matN2, matAO2)
+#endif
+
+#if TERRAIN_MAT_COUNT >= 4
+	TERRAIN_PASS2(NearSampler3, FarSampler3, w3, matN3, matAO3)
+#endif
+
+#if TERRAIN_MAT_COUNT >= 5
+	TERRAIN_PASS2(NearSampler4, FarSampler4, w4, matN4, matAO4)
+#endif
+
+#if TERRAIN_MAT_COUNT >= 6
+	TERRAIN_PASS2(NearSampler5, FarSampler5, w5, matN5, matAO5)
+#endif
+
+#if TERRAIN_MAT_COUNT >= 7
+	TERRAIN_PASS2(NearSampler6, FarSampler6, w6, matN6, matAO6)
+#endif
+
+#if TERRAIN_MAT_COUNT >= 8
+	// no FarSampler7 -> albedo + (neutral) AO only, exactly as before
+	NearColor   += w7*(bw.x*tex2D(NearSampler7, TCx) + bw.y*tex2D(NearSampler7, TCy) + bw.z*tex2D(NearSampler7, TCz));
+	blendedAO   += w7*matAO7;
+#endif
+
+	// w0..wN are normalised (sum 1) so blendedAO is a true convex combination of the per-material AO.
+	// Put the original weight magnitude back on the albedo/roughness so brightness is unchanged.
+	NearColor *= wTotal;
+    
+    //NearColor.w = 0.0f;
+    
+    float4 diffuseColor = NearColor;
+	
+#ifdef GAMMA
+    // to linear space
+	// TODO: save new terrain textures as linear, so that they can be added together
+	diffuseColor.rgb *= diffuseColor.rgb;
+#endif
+	
+	// normalize the blended normal, use world Z (UDN blend)
+	//worldNormal = normalize( float3(worldNormal.xy, i_worldNormal.z) );
+	
+	//worldNormal = normalize( worldNormal );
+	// bumpiness
+	//worldNormal.xy *= 2f;
+	worldNormal = normalize( worldNormal );
+
+#if TERRAIN_DETAIL_ENABLE && TERRAIN_MAT_COUNT <= 6
+	// =============================================================================================
+	// PHASE 2 -- SHARED DETAIL TEXTURE. Three taps of ONE texture (two with TERRAIN_DETAIL_DUALSCALE
+	// off) doing two unrelated jobs at opposite ends of the distance range: micro grain fades OUT
+	// with distance, macro variation fades IN. They never both cost full strength on the same pixel.
+	// All taps use CONTINUOUS absolute world XZ via TERRAIN_WORLD_UV -- see that macro for why the
+	// object-local Input.vPosition (used by the first phase-2 build) produced per-tile seams.
+	// Placed here because worldNormal and diffuseColor are both final at this point but nothing
+	// downstream has consumed them yet -- viewNormal, the snow/rain branches, the PBR lighting and
+	// the MRT normal output all pick these up below, so the detail flows into every one of them.
+	// =============================================================================================
+	{
+		// Distance to this surface. With parallax active this was already computed above pass 2, so
+		// reuse it rather than paying a second length(); otherwise compute it here exactly as round 2
+		// did (which is what keeps TERRAIN_PARALLAX_ENABLE=0 bit-identical to round 2).
+#if TERRAIN_PARALLAX_ACTIVE
+		float detailDist = terrainViewDist;
+#else
+		float detailDist = length(EYE_POS.xyz - Input.WorldPos.xyz);
+#endif
+
+		// PHASE 3a: the micro grain is SURFACE-LOCKED, so it must ride the same parallax offset as
+		// the material textures or it would visibly float above the displaced relief. `pOfs` is in
+		// MATERIAL-UV units, so it is rescaled into each detail layer's own UV space here. The MACRO
+		// tap deliberately gets NO offset: it is a distance phenomenon (it only fades in past 20 m,
+		// where the parallax fade has already reached zero) and shifting it would do nothing but cost
+		// instructions.
+		// (Measured during the revival: removing these two lines to save their literal constants
+		// bought exactly ONE constant register at 5 materials and ZERO at 4 and 6 -- the two ratios
+		// mostly pack into registers that already exist. Not worth decoupling the grain from the
+		// relief for, so they stay.)
+#if TERRAIN_PARALLAX_ACTIVE
+		float2 dOfs  = pOfs * (TERRAIN_DETAIL_TILING / TERRAIN_MATERIAL_TILING);
+		float2 dOfs2 = dOfs * TERRAIN_DETAIL_DUALSCALE_RATIO;
+#else
+		float2 dOfs  = 0.0f;
+		float2 dOfs2 = 0.0f;
+#endif
+
+		// The macro tap now happens far above, before pass 1, because it also drives the material-UV
+		// anti-tiling warp. Only the two low-frequency scalars were carried down (macroRB = .rb), so
+		// there is still exactly ONE macro fetch and no float4 lived across the material passes.
+
+		// PHASE WARP: drift the grain's phase with the low-frequency .b field so the 1.43 m repeat
+		// never lines up with itself across a hillside. Continuous in world space (it is built from a
+		// continuous UV), so it cannot reintroduce a tile seam.
+		float2 warp = (macroRB.y - 0.5f) * TERRAIN_DETAIL_WARP;
+
+		float4 dTex = tex2D(TerrainDetailSampler, TERRAIN_WORLD_UV(TERRAIN_DETAIL_TILING) + warp + dOfs);
+#if TERRAIN_DETAIL_DUALSCALE
+		// SECOND SCALE at a non-harmonic ratio. Note this builds its OWN wrapped UV rather than
+		// scaling the first one: reusing `detailUV * ratio` would also scale the first layer's
+		// frac() camera offset, and that product jumps every time the first layer's offset wraps --
+		// a visible snap of the second layer each 1.43 m of camera travel.
+		float4 dTex2 = tex2D(TerrainDetailSampler,
+		                     TERRAIN_WORLD_UV(TERRAIN_DETAIL_TILING * TERRAIN_DETAIL_DUALSCALE_RATIO) + warp + dOfs2);
+		dTex = lerp(dTex, dTex2, TERRAIN_DETAIL_DUALSCALE_MIX);
+#endif
+		float macroR = macroRB.x;
+
+		// BIND GATE / FAILURE-SAFE. If the engine could not load terrain_detail_shared nothing is
+		// bound and the sampler reads BLACK: a+g == 0 would decode to the garbage tangent normal
+		// (-1, +1) and macroR == 0 would push the macro tint to 0.78, darkening ALL distant terrain
+		// by 22%. The real texture never drops below a+g = 0.737 anywhere (measured over every
+		// texel at generation time), so this threshold separates the two cases with enormous margin
+		// and an unbound sampler becomes a pixel-exact no-op.
+		// Deliberately a step() MULTIPLIER and not an `if`: the condition is per-pixel data, so a
+		// branch around the taps would be divergent flow control containing gradient operations,
+		// which ps_3_0 rejects (fxc X4014). Unconditional fetches are cheaper than fighting it.
+		float bound = step(0.004f, dTex.a + dTex.g);
+
+		// --- MICRO-DETAIL NORMAL: near field only ---
+		// Full strength inside TERRAIN_DETAIL_NEAR, gone past TERRAIN_DETAIL_FAR. Beyond a few
+		// metres the grain is sub-pixel and would only alias; the texture's own mip chain is
+		// already flattening it toward (0,0,1) by then anyway.
+		float nearFade = smoothstep(TERRAIN_DETAIL_FAR, TERRAIN_DETAIL_NEAR, detailDist) * bound;
+		// DXT5nm decode, identical convention to DXT5NMDecode in roa_graphics.frag: x from ALPHA,
+		// y from GREEN with the sign flip.
+		float2 dn = float2(dTex.a * 2.0f - 1.0f, -(dTex.g * 2.0f - 1.0f));
+		// UDN / whiteout add, then renormalise. NOTE the axis mapping: the detail is projected on
+		// the XZ plane (its UVs are world XZ) and this shader's up axis is Y, so the tangent x/y
+		// perturb world .xz -- NOT .xy as in the usual z-up formulation.
+		worldNormal.xz += dn * (TERRAIN_DETAIL_STRENGTH * nearFade);
+		worldNormal = normalize(worldNormal);
+
+		// --- MACRO VARIATION: far field only ---
+		// Ramps IN with distance to break up the obvious repeat of the tiled materials across far
+		// hillsides. Multiplies the albedo only (never the normal or roughness), so it reads as
+		// large-scale ground colour variation rather than as lighting.
+		float farFade = smoothstep(TERRAIN_MACRO_NEAR, TERRAIN_MACRO_FAR, detailDist) * bound;
+		// Widened 0.85+0.30*r -> 0.78+0.44*r: +/-15% swing was too timid to help break the tiling grid
+		// from altitude. Now +/-22% at full strength (x TERRAIN_MACRO_STRENGTH 0.6 => ~ +/-13% shipped).
+		diffuseColor.rgb *= lerp(1.0f, 0.78f + 0.44f * macroR, TERRAIN_MACRO_STRENGTH * farFade);
+	}
+#endif
+
+	//worldNormal *= 2;
+
+	float ambient = 1;//0.8f+ 0.2f*saturate(worldNormal.y);//1.0f;//Lambert(worldNormal,float3(0,1,0));1.0f;//
+	float3 viewNormal = normalize(mul(worldNormal, (float3x3)VIEW_MATRIX));
+	float4 finalColor = 0;
+	float roughness = max(Epsilon,diffuseColor.a);
+
+	// --- snow accumulation + footprints (uniform branch: skipped entirely when REEnvSnowAmount == 0) ---
+	// hoisted (same pattern as `puddle` below): the twilight-floor boost in LightingPBRTerrain
+	// reads the snow albedo blend, which is otherwise scoped inside this branch.
+	float snowBlend = 0.0;
+	[branch] if (REEnvSnowAmount > 0.0)
+	{
+		// snow settles on up-facing ground, not on vertical faces.
+		// Drive the coverage mask from the SMOOTH GEOMETRIC normal (i_worldNormal), NOT the per-pixel
+		// normal-mapped `worldNormal`: the bumped normal's high-frequency detail chewed the snow/bare-ground
+		// boundary into a ragged per-texel "noise" edge. The geometric normal follows the real ground slope,
+		// so the snow cutoff is a clean smooth line.
+		float snow = REEnvSnowAmount * saturate(i_worldNormal.y * 1.2);
+		snow = snow * snow * (3.0 - 2.0 * snow);                 // soften the coverage edge
+
+		// footprints dent / reveal the snow where characters recently walked.
+		// Each print is an ORIENTED FOOT SHAPE, not a circle: .w carries the character's facing as a world
+		// heading (shader forward = (sin w, cos w), packed by SFFootprintStore); the print is an ellipse
+		// elongated along the facing and tapered so the heel end is narrower than the toe. With an old DLL
+		// that leaves .w = 0 every print just points +Z (still foot-shaped, wrong orientation).
+		float foot = 0.0;
+		[loop] for (int fi = 0; fi < 16; ++fi)
+		{
+			float  fstr = REEnvFootprints[fi].z;                // 1 (fresh) .. 0 (faded / inactive)
+			float2 fd   = Input.WorldPos.xz - REEnvFootprints[fi].xy;
+			// facing: (sin w, cos w) in world XZ. NOTE: separate scalars for the sincos out-args -- the
+			// legacy D3DX9 effect compiler rejects swizzled components (fwd.x) as out parameters.
+			float fwdSin = 0.0; float fwdCos = 0.0;
+			sincos(REEnvFootprints[fi].w, fwdSin, fwdCos);
+			float2 fwd = float2(fwdSin, fwdCos);
+			float  along  = dot(fd, fwd);                       // + toward the toe
+			float  across = dot(fd, float2(fwd.y, -fwd.x));     // sideways across the foot
+			const float FOOT_HALF_LEN = 0.15;                   // ~0.30 world-unit boot length
+			// half-width grows heel -> toe so the ellipse reads as a boot print rather than a blob
+			float  footHalfW = lerp(0.040, 0.062, saturate(along / FOOT_HALF_LEN * 0.5 + 0.5));
+			float  e = (along * along) / (FOOT_HALF_LEN * FOOT_HALF_LEN) + (across * across) / (footHalfW * footHalfW);
+			foot = max(foot, fstr * saturate((1.0 - e) * 1.2));  // *1.2: defined core with a soft rim (1.5 was too crisp)
+		}
+		// SUBTLE prints: compress the snow rather than punching through to bare ground. FOOT_REVEAL caps
+		// how much snow a print removes (1.0 = old full reveal); the ground only tints through faintly.
+		// The trampled look is completed by the albedo darkening just after the snow colour blend below.
+		const float FOOT_REVEAL = 0.45;
+		snow *= 1.0 - foot * FOOT_REVEAL;
+		snow = saturate(snow);
+
+		// suppress snow under roofs/overhangs via the top-down occlusion map (Input.WorldPos is camera-relative)
+		snow *= 1.0 - snowOcclusion(Input.WorldPos.xyz);
+
+		// blend the terrain surface toward snow (albedo + roughness + a gentle normal flatten); it is then
+		// lit by the existing PBR path below (sun + #283 dynamic lights) with no extra work.
+		// snowOpacity: boost the albedo coverage so a decent amount of snow reads as FULLY white. The snow amount
+		// RAMPS and sits ~0.5-0.7 for most of a storm, so the plain blend left 30-50% of the ground texture showing
+		// through -> reads as "pixelation", worst where strength is lowest (the cutoff edge). The boost hides the
+		// underlying texture once snow is substantial; only a genuine light dusting stays partial. The normal
+		// flatten stays tied to the un-boosted `snow` so the lighting change remains subtle.
+		float snowOpacity = saturate(snow * 1.7);
+		snowBlend = snowOpacity;   // exported for the twilight-floor snow boost (see hoist above)
+		// Peak albedo lowered 0.92-0.98 -> 0.80-0.88 (real snow diffuse ~0.8): the old value stacked with
+		// the shadow floor, the AO fades and the normal flatten so full coverage in sunlight clipped to a
+		// blinding white. MUST stay in sync with roa_1pshader/roa_1vshader SNOW_ALBEDO and the 0.83 luma
+		// constant in roa_graphics.frag's dusk floor.
+		const float3 SNOW_ALBEDO = float3(0.80, 0.83, 0.88);
+		// Detail-through-snow reads as TONAL shading, never colour: the partial blend used to let
+		// the base albedo's hue bleed through (red cobble at dusk, blue at night -- playtest).
+		// Desaturate the base toward its own luminance in proportion to snow presence (65%, a
+		// 35% colour residue keeps it organic); bare ground (snow 0) is untouched. The reference
+		// look: white snow with the ground pattern faintly visible as brightness variation.
+		float snowBaseLuma = dot(diffuseColor.rgb, float3(0.299, 0.587, 0.114));
+		diffuseColor.rgb = lerp(diffuseColor.rgb, float3(snowBaseLuma, snowBaseLuma, snowBaseLuma), 0.65 * saturate(snow * 2.0));
+		// Modulate the snow colour by the base luminance so the ground pattern survives FULL coverage as a
+		// faint brightness variation (the constant-albedo blend wiped every trace of it once snowOpacity
+		// hit 1 -> "terrain detail lost at max coverage"). 0.86 + 0.28*luma: typical ground luma ~0.5 gives
+		// full SNOW_ALBEDO; dark ground dims its snow ~10%. Tonal only -- hue can never bleed through.
+		float3 snowCol = SNOW_ALBEDO * (0.86 + 0.28 * snowBaseLuma);
+		diffuseColor.rgb = lerp(diffuseColor.rgb, snowCol, snowOpacity);
+		// Footprint = COMPRESSED snow, not exposed dirt: a faint darkening inside the print (scaled by
+		// coverage so the bare-ground edge is untouched) reads as a trodden depression. Pairs with
+		// FOOT_REVEAL above; raise 0.14 toward 0.25 for deeper-looking prints.
+		diffuseColor.rgb *= 1.0 - foot * 0.14 * snowOpacity;
+		roughness        = lerp(roughness, 0.95, snowOpacity);
+		worldNormal      = normalize(lerp(worldNormal, float3(0.0, 1.0, 0.0), snow * 0.45));   // keep ~half the normal-mapped relief lighting under snow (0.7 flattened the surface into a detail-less sheet)
+		viewNormal       = normalize(mul(worldNormal, (float3x3)VIEW_MATRIX));
+	}
+
+	// --- rain wetness + puddles (remmold weather; uniform branch, zero cost when dry) ---
+	float puddle = 0.0;   // hoisted: the post-lighting WATER SURFACE (below the shadow pass) reads this
+	[branch] if (REEnvRainAmount > 0.0)
+	{
+		// interiors stay dry: reuse the top-down occlusion map (Input.WorldPos is camera-relative)
+		float wet = saturate(REEnvRainAmount * (1.0 - snowOcclusion(Input.WorldPos.xyz)));
+
+		// Puddles FILL from the lowest ground as it rains: a rising "water level" (= wet) tested against a
+		// world-anchored procedural ground-lowness field (Input.vPosition = the stable world coords the terrain
+		// textures use, so pools don't swim). As wet climbs 0->1 the pool AREA GROWS outward from the lowest spots
+		// (a spreading shoreline), instead of a fixed-shape patch just getting darker.
+		float flatness = saturate((i_worldNormal.y - 0.80) / 0.20);       // only near-flat ground pools
+		// irregular WORLD-ANCHORED pool field from value-noise FBM (NOT a product of sines, which lined pools up on
+		// a grid). Gives random positions AND random sizes. 0.055 scale = pool spacing/size (higher = smaller/tighter).
+		float low = puddleFbm(Input.vPosition.xz * 0.055);
+		// water LEVEL rises with wet^2 (slow onset), capped so pools stay modest and spread gradually. Lower the 0.9
+		// base (or raise the 0.30 cap) for more/bigger pools; raise the base for fewer.
+		float level = wet * wet * 0.30;
+		puddle = flatness * saturate((low - (0.9 - level)) * 6.0);        // fills the lowest noise cells, grows slowly
+
+		// WET GROUND everywhere: water darkens the diffuse and drops roughness (glossy). Pool interiors go glassy
+		// (also feeds the PBR sun specular); the real water surface + sky reflection is added post-lighting below.
+		diffuseColor.rgb *= lerp(1.0, 0.6, wet);
+		roughness         = lerp(roughness, 0.3, wet);
+		roughness         = lerp(roughness, 0.05, puddle);
+		worldNormal       = normalize(lerp(worldNormal, float3(0.0, 1.0, 0.0), puddle));   // flat water surface
+		viewNormal        = normalize(mul(worldNormal, (float3x3)VIEW_MATRIX));
+	}
+
+#ifndef TERRAIN_MAT_COUNT
+	finalColor.rgb = diffuseColor.rgb;
+#else
+#ifdef SHADER_PS1_
+	
+	//float diffuse =  LambertWorldSpace(worldNormal);
+	float diffuse =  saturate(dot(worldNormal, -PLANET_LIGHTDIR_COMMON));
+	//float3 ambientColor = ATMOSPHERE_AMBIENT.rgb;//* AMBIENT_FACTOR 
+
+	//float3 lightColor = PLANET_LIGHTCOLOR_COMMON.rgb;
+	finalColor.rgb = saturate(ATMOSPHERE_AMBIENT.rgb+diffuse)*PLANET_LIGHTCOLOR_COMMON.rgb*diffuseColor.rgb;//;//;*(1-specular)
+
+#ifdef SPEC_TERRAIN
+	float smoothness = 1-roughness;
+	float specExp = (2.0f/(roughness*roughness))-2.0f;
+	float specFactor = lerp(0.02f, 0.06f, smoothness);
+	//float specular = SpecularBlinnPhongTerr(viewNormal, normalize(Input.ToLight), normalize(Input.ToEye), specExp);//*specFactor;//;
+	//float specular = SpecularBlinnPhong(viewNormal, normalize(Input.ToLight), normalize(Input.ToEye), specExp);
+	float specular = SpecularBlinnPhong(worldNormal, -PLANET_LIGHTDIR_COMMON, normalize(EYE_POS.xyz-Input.WorldPos.xyz), specExp);//*0.06f;//
+	float3 specColor = specular*specFactor;//;//*0.04f;//;//*0.6f;//*lightColor.rgb;
+	finalColor.rgb += specColor;
+#endif
+#else
+	
+	//finalColor.rgb = LightingPBR( diffuseColor.rgb, roughness, worldNormal, -PLANET_LIGHTDIR_COMMON, normalize(EYE_POS.xyz-Input.WorldPos.xyz),1).rgb;
+
+	// view-space lighting
+	//float3 viewNormal = normalize(mul(worldNormal,(float3x3)VIEW_MATRIX));
+	float3 toLight = normalize(mul(-PLANET_LIGHTDIR_COMMON,(float3x3)VIEW_MATRIX));
+	float3 toEye = normalize(mul(EYE_POS.xyz-Input.WorldPos.xyz,(float3x3)VIEW_MATRIX));
+	// Baked AO (Far .b payload, blended with the same height-aware weights as the albedo/normal) replaces
+	// the hardcoded 1. It is already 1.0-at-unoccluded, so it drops straight in; the payload floor is 0.55
+	// so this can darken crevices but never goes cave-dark. TERRAIN_AO_STRENGTH 0 restores the old `1`.
+	float terrainAO = lerp(1.0f, saturate(blendedAO), TERRAIN_AO_STRENGTH);
+	// Twilight easing (see the TERRAIN_AO_TWILIGHT_* block up top): sun elevation from the same
+	// world-space light dir toLight is built from a few lines above. Uniform math, preshader-folded.
+	float aoSunUp = saturate(-normalize(PLANET_LIGHTDIR_COMMON).y / TERRAIN_AO_TWILIGHT_HI_SIN);
+	terrainAO = lerp(1.0f, terrainAO, lerp(TERRAIN_AO_TWILIGHT_KEEP, 1.0f, aoSunUp));
+	// Snow fills crevices: fade the baked AO out with snow coverage. This was the last
+	// terrain-only darkener making terrain snow render dimmer than object snow (objects pass
+	// ao=1; screen-space AO already fades itself under snow in roa_ao_apply) -- with it faded,
+	// the two snow surfaces read as ONE material.
+	terrainAO = lerp(terrainAO, 1.0f, snowBlend * 0.6);   // *0.6: keep ~40% of the baked AO at full snow -- crevice/shape shading is most of the "terrain detail" that read as lost under a full blanket
+	finalColor.rgb = LightingPBRTerrain( diffuseColor.rgb, roughness, viewNormal, toLight, toEye, terrainAO, Input.WorldPos.xyz, snowBlend).rgb;
+	
+#endif
+#endif
+	//finalColor.rgb = diffuseColor.rgb;
+	
+#ifdef GAMMA
+	// to gamma space
+	// enable if all textures are linear
+	finalColor.rgb = sqrt(finalColor.rgb);
+#endif
+	
+#ifdef SHADER_PS1
+
+#else
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+	// #296: grazing-angle acne fix. Terrain self-shadows; a constant epsilon is too small when the sun
+	// grazes the surface (dawn/dusk / slopes facing away) -> shimmer at certain times of day. Grow the
+	// depth-compare epsilon toward grazing (NdotL -> 0), keep it tight at high sun (NdotL -> 1) so
+	// shadows stay crisp midday. Reuses i_worldNormal (smooth geometric normal, already normalized
+	// above, unaffected by the snow/puddle shading-normal flatten) rather than recomputing.
+	// SHADOW_TERRAIN_SLOPE_BIAS is 0 since 2026-09-08 (see its definition): the receiver-plane bias and
+	// the 1 m terrain caster push cover the acne, and the factor only detached mesh shadows from
+	// their contact points. The expression folds to SHADOW_EPSILON; kept so the tunable still works.
+	float NdotL = saturate(dot(i_worldNormal, -PLANET_LIGHTDIR_COMMON));   // 1 = sun square-on, 0 = grazing
+	float slopeEps = SHADOW_EPSILON * (1.0 + SHADOW_TERRAIN_SLOPE_BIAS * (1.0 - NdotL));
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos.x,slopeEps);
+	// Snow stays bright in sun-shadow (real snow reflects skylight) -> lift the directional shadow factor toward
+	// lit in proportion to ground-snow coverage. Fades the blocky cascaded-shadow-map staircase that is glaring
+	// on flat white snow (no albedo texture to hide it), without touching shadows on bare ground.
+	const float SNOW_SHADOW_FLOOR = 0.65;   // 0.7 -> 0.55 -> 0.65: 0.55 brought the blocky CSM staircase back on white snow (tree shadows); 0.65 keeps real contrast while fading the blocks (the snow highlight ceiling in roa_graphics also cuts the lit-vs-shadow step)
+	float snowCover = saturate(REEnvSnowAmount * saturate(i_worldNormal.y * 1.2));   // up-facing ground only (geometric normal, matches the snow-albedo mask)
+	L = lerp(L, max(L, SNOW_SHADOW_FLOOR), snowCover);
+
+	// #296 back-face bleed fix (same guard as objects in roa_1pshader): the shadow factor darkens the whole
+	// lit colour, ambient included, but a cast shadow may only remove DIRECT sun. Ground turned away from the
+	// sun (steep slopes; NdotL -> 0) gets no direct sun to remove, so shadowing it just wrongly darkens its
+	// ambient. Fade L toward fully-lit as the surface turns away. Reuses the geometric-normal NdotL above.
+	const float SHADOW_FACING_SLOPE = 8.0f;
+	L = lerp(1.0f, L, saturate(NdotL * SHADOW_FACING_SLOPE));
+
+	float RealShadowVal = saturate(L + SHADOW_AMBIENT);
+	finalColor.rgb *= RealShadowVal;
+#endif	
+#endif
+
+
+	
+	// --- puddle WATER SURFACE (rain): fresnel SKY REFLECTION + sun glint over a darkened pool, so puddles read as
+	//     real water (bright/reflective at grazing angles, dark head-on) rather than a flat dark patch. Scales with
+	//     `puddle` (which grows as it rains). Applied post-shading, pre-fog so distant pools fog out. Zero outside
+	//     pools -> untouched. Flat water normal = world-up. ---
+	[branch] if (puddle > 0.0)
+	{
+		float3 Vw    = normalize(EYE_POS.xyz - Input.WorldPos.xyz);       // surface -> eye (world space)
+		float  fres  = 0.03 + 0.97 * pow(1.0 - saturate(Vw.y), 5.0);      // Schlick fresnel (water F0~0.03); grazing = mirror
+		float3 skyR  = lerp(FOG_COLOR.rgb, ATMOSPHERE_AMBIENT.rgb * 1.6, saturate(Vw.y)); // reflect horizon -> zenith
+		float3 Hw    = normalize(Vw - PLANET_LIGHTDIR_COMMON);            // half-vector to the sun (N = up)
+		float  glint = pow(saturate(Hw.y), 300.0);                        // sharp specular sun glint on the surface
+		float3 water = skyR * fres + PLANET_LIGHTCOLOR_COMMON.rgb * glint;
+		finalColor.rgb = lerp(finalColor.rgb, finalColor.rgb * 0.4 + water, puddle);
+	}
+
+//#ifndef SHADER_PS1
+	// need to calculate fog on our own
+	// Finding 6: height-thinned, sun-inscattered fog (shared helper -- must match objects+veg).
+	finalColor.rgb = ApplyDistanceFog(finalColor.rgb, Input.Fog, Input.WorldPos.xyz);
+//#endif
+    finalColor.a = 0.0f;
+
+#ifdef SHADER_PS1
+	ReturnVal = finalColor;
+#else    
+	ReturnVal.Color = finalColor;
+	
+	float3 viewVertNormal;
+	viewVertNormal = viewNormal;
+	//viewVertNormal = normalize(mul(i_worldNormal, (float3x3)VIEW_MATRIX));	
+	
+	//half vf = dot(viewVertNormal, toEye);
+	//viewVertNormal *= sign( vf );
+	
+	//viewVertNormal.yz = -viewVertNormal.yz;
+	
+	ReturnVal.Effect.xy = 0.5+viewVertNormal.xy*0.5;
+	
+	//ReturnVal.Effect.a = 0;
+#ifdef DEPTH_WRITE_ENABLE
+	//ReturnVal.Depth = Input.ZPos.y;
+	ReturnVal.Depth = length(EYE_POS.xyz-Input.WorldPos.xyz);
+#endif
+#endif
+	
+	return ReturnVal;
+}
+
+technique T0
+{
+    pass P0
+    {
+   
+        ColorWriteEnable = ALPHA|RED|BLUE|GREEN; 
+        AlphaTestEnable = false;
+        AlphaBlendEnable = FALSE;
+        ZEnable = TRUE;
+		
+#ifdef OCCLUDER
+		//DepthBias = -0.001;
+		ZWriteEnable = false;
+		ZFunc = LessEqual;
+#else
+		ZFunc = LessEqual;
+		ZWriteEnable = true;
+#endif
+	
+        CullMode = CCW;
+		FogEnable = false;
+	
+// always PS3.0	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS(); // ps_1_1
+    }
+}

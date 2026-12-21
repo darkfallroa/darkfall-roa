@@ -1,0 +1,518 @@
+<XML>
+    <VersionInformation Major="0" Minor="1" Incremental="0" />
+    <!-- LOCAL: monsters only, for the mastery taunts. tg_Creatures includes
+         players, and a taunt area centred on the caster then always marks the
+         caster - "You marked yourself" every cast, with the flash on himself
+         rather than on anything taunted. Additive: no existing group changed. -->
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Mastery Monsters" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Monsters" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Clanstones" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Clanstones" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Dynamic Clan Bindstones" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Faction Structures" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Factionstones" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Faction Structures" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Siege Hammer" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Clanstones" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Dynamic Clan Bindstones" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Living Creatures" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Quest Target Props" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Teleporters" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Control Points" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Funhulks" />
+        </SFResourceName>		
+        <SFResourceName>
+            <SFString Value="r_Destroyable Monster Structures" />
+        </SFResourceName>		
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Constructs" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Constructs" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Corpses" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Corpses" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Creatures" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Living Creatures" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Quest Target Props" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Teleporters" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Funhulks" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Creatures and Structures" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Clanstones" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Dynamic Clan Bindstones" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Living Creatures" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Quest Target Props" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Structures" />
+        </SFResourceName>		
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Players and Monsters" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Monsters" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Player Races" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Quest Target Props" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Creatures Vehicles Artillery" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Artillery" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Living Creatures" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Quest Target Props" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Vehicles" />
+        </SFResourceName>
+    </SFTargetGroup>    
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Dragons" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Dragons" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Gankables" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Gankables" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_General" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Bindstones" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Living Creatures" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Structures" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Herb Gathering" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Clan Spawn Farm" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Herb Spawns" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Player House Herb Gathering" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Infernals" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Infernals" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Logging" />
+        </SFGroupName>
+         <SFResourceName>
+            <SFString Value="r_Clan Spawn Timber" />
+        </SFResourceName>
+         <SFResourceName>
+            <SFString Value="r_Clan Spawn Selentine" />
+        </SFResourceName>
+         <SFResourceName>
+            <SFString Value="r_Clan Spawn Veilron" />
+        </SFResourceName>
+         <SFResourceName>
+            <SFString Value="r_Clan Spawn Neithal" />
+        </SFResourceName>
+         <SFResourceName>
+            <SFString Value="r_Clan Spawn Leenspar" />
+        </SFResourceName>
+         <SFResourceName>
+            <SFString Value="r_Clan Spawn Theyril" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Logging Spawns" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Player House Logging" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_WE Selentine Grove" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_WE Veilron Grove" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_WE Neithal Grove" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_WE Leenspar Grove" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_WE Theyril Grove" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Mining" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Clan Spawn Metal_01" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Clan Spawn Metal_02" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Clan Spawn Metal_03" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Clan Spawn Metal_04" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Clan Spawn Metal_05" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Clan Spawn Metal_06" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Clan Spawn Stone" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Mining Spawns" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Digging" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Terrain" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Monster Corpses" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Monster Corpse" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Mounts" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Mounts" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Players" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Player Races" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Resources" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="Resource" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Structures" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Structures" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Tombstones" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Structures Including Faction" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Structures" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Tombstones" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Factionstones" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Faction Structures" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Undead" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Undead" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Unspawnable Resources" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Land Vehicles" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Mounts" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Ships Helm" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Water" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Water" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Has Health" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Artillery" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Clanstones" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Dynamic Clan Bindstones" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Clan Structures" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Control Points" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Living Creatures" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Player Houses" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Teleporters" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Vehicles" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Destroyable Monster Structures" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Cold Damage" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Living Creatures" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Quest Target Props" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Teleporters" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Camp Fire" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Funhulks" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Wild Resource Nodes" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Mining Spawn Rock" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Mining Spawn Metal" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Logging Spawn Tree" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_Herb Spawn Standard" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Npc Read" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_NPC Alfar Elder Male" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Alfar Elder Male_2" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Alfar Robe Female" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Dwarf Elder Male" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Dwarf Elder Male_2" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Dwarf Robe Female" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Human Elder Male" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Human Elder Male_2" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Human Robe Female" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Mahirim Elder Male" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Mahirim Elder Male_2" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Mahirim Robe Female" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Mirdain Big Male" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Mirdain Elder Male" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Mirdain Elder Male_2" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Mirdain Robe Female" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Ork Normal Male" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Ork Elder Male" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Ork Elder Male_2" />
+        </SFResourceName>
+        <SFResourceName>
+            <SFString Value="r_NPC Ork Robe Female" />
+        </SFResourceName>
+    </SFTargetGroup>
+    <SFTargetGroup>
+        <SFGroupName>
+            <SFString Value="tg_Land Fortress" />
+        </SFGroupName>
+        <SFResourceName>
+            <SFString Value="r_Sea Fortress Main Land" />
+        </SFResourceName>
+    </SFTargetGroup>
+</XML>

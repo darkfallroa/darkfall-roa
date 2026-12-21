@@ -134987,3 +134987,22 @@ The installed server ID space remains stable for saves. The client had reused 10
 | Animation dependencies | The client retains the Moonbeast templates and polar bear repair. The supplied RC15 audit reported 81 exceptions shared with the reference. Custom skins and their separate animation bindings remain outside the release. |
 
 Source equality covers the recovered subset. The historical records mix stock fixes and subsequent custom features. Presence of a handler alone does not verify every historical behavior.
+
+## RC17 content audit
+
+The server no longer loads the casino modules, ship finish vendor, guitar and coffin animations, gank and mount skins, mount ability effects or custom quest runtime. StockContent removes the calls from the existing binaries. It preserves base speed, damage and vital calculations and uses the wallet class as the shared crafting monitor. Mount recovery, figurine placement and return remain. The host no longer provisions a casino state directory. Old saves are left intact. The stock client animation table replaces the extended table.
+
+Only slot_rim was present in the former custom HUD archive folder. The new roa_hud folder also contains slot, action_labels and cooldown_sweep for the optional bars. ChatArt uses roa_chat and roa_combat names. No caller or archived art in either chat folder was found. The client loader and launch options now use ROA-prefixed environment switches.
+
+### Remaining case-insensitive Eternal matches
+
+| Location | Reason |
+|---|---|
+| Stock client SFFactionWarScoreConfig | Faction rank titles, including the Scourge Eternal |
+| Client bitmap and GUI resource entries for Eternal Jade | Stock dye and pigment icons, two sizes each |
+| Client translations, dye recipes, resource attributes and resource tree | Stock localized text, item names and lore |
+| Server crafting durations, resource attributes, item files and resource trees | Stock Eternal Jade names and existing lore, including the word eternally |
+| Server quests l14_honoring_the_alliance, s21_the_searing_light_of_auros and w12_seeds_of_prophecy | Stock quest prose |
+| System.IO.Compression.Native.dll in both products and client libcef.dll | Third-party binary constants and compression dictionary substrings |
+
+The file manifest also includes the stock dye and pigment filenames. The audit covers indexed archive names and decoded text entries. It does not classify arbitrary pixel or audio bytes as text.

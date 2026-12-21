@@ -1,0 +1,13 @@
+// Mount skin glow, cut-out mounts (bluetail runner, eradan, death pig). Written by the worldbuilder's
+// MountSkinExporter from MountSkins/shaders/ - edit it there.
+// roa_1p_standardanimationckey.teq plus EQUIPMENT_EMISSION: the colour texture's alpha is BOTH the
+// cut-out (0 = hole) and the glow (warm orange emission, founder-armour style). Opaque texels that do
+// not glow carry alpha 10/255, above the lowered cut-out threshold (0.02, as roa_1p_animorkface.teq) and
+// low enough that their emission is invisible. Its shader XML casts shadow through shader_s_anim.xml,
+// which does not read alpha: the ckey shadow pass clips at 127/255 and would drop the whole body.
+#define NO_NMMAP
+#define ANIMATE_BONE
+#define ALPHATEST
+#define ALPHATEST_VALUE 0.02
+#define EQUIPMENT_EMISSION
+#include "roa_1pshader.teq"

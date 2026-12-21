@@ -1,0 +1,215 @@
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "instancing.frag"
+#include "texture.frag"
+#include "sampler.frag"
+#include "shadowmap.frag"
+
+
+#include "ssao.frag"
+#include "lighting.frag"
+
+
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float4 Diff : COLOR0;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+	//Instancing data
+	float4 WMat1 : TEXCOORD5;
+	float4 WMat2 : TEXCOORD6;
+	float4 WMat3 : TEXCOORD7;
+	float4 WMat4 : TEXCOORD8;
+};
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float4 Light: COLOR1;
+    float2 Tex  : TEXCOORD0;
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   : TEXCOORD1;
+#endif
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos : TEXCOORD2;
+#endif	
+    float Fog : FOG;
+};
+
+
+
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+	SFMatrix WMat;
+	WMat[0] = Input.WMat1;
+	WMat[1] = Input.WMat2;
+	WMat[2] = Input.WMat3;
+	WMat[3] = Input.WMat4;
+	
+	
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+   
+    WindOutPut WOut;
+    
+    float3 NewNorm = float3(0,1,0);
+    
+    //WOut = CalculateWindPosObjectSpace(Input.Pos,NewNorm);
+	WOut = CalculateWindPosObjectSpaceInstanceVP(Input.Pos,NewNorm,WMat,Input.Diff,Input.Norm);
+    
+#ifdef SHADER_SHADOW_ENABLE
+	Out.WorldPos = float4(WOut.Pos,1);
+#endif
+
+    Out.Pos  = mul(float4(WOut.Pos,1), VIEW_PROJECTION_MATRIX);             // position (projected)
+#ifdef DEPTH_WRITE_ENABLE
+	Out.ZPos = Out.Pos.z;
+#endif	
+    float3 WorldPos = WOut.Pos;
+
+    float3 WorldNorm2 = normalize(mul(Input.Norm,(float3x3)WMat));
+    
+    float3 WorldNorm = normalize((WOut.Norm*0.2f)+WorldNorm2);
+
+    
+    float Diff1 = saturate(dot(WorldNorm, L));
+    float FinalDiff = Diff1;
+    
+    Out.Diff = saturate( (FinalDiff * PLANET_LIGHTCOLOR_COMMON) +  ATMOSPHERE_AMBIENT);
+    //Out.Diff = Input.Diff;
+    Out.Diff.w = 1.0f;
+    
+    
+    //Reflect it
+    float3 ViewVec = normalize(WorldPos - EYE_POS);
+    float3 R = normalize(reflect(ViewVec,WorldNorm2));
+
+    Out.Light.xyz = R;
+    
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+	float4 Color;
+	
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+
+	if (BaseTex.a < ALPHA_TEST_VALUE)
+	{
+		clip(-0.5f);
+	}
+	
+	Color = BaseTex; 
+	float Dot = CalculateSpeneBumpPixelReflect_3_0(BaseTex.xyz,Input.Light.xyz);
+	Color *= Input.Diff;
+	Color.xyz += Color.xyz*Dot*0.4f;
+	Color = saturate(Color);
+	
+#ifdef SHADER_SHADOW_ENABLE	
+	float L;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	Color = GetShadowValue(Color,L);
+#endif	
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+	
+	Color.a = 0.0f;
+
+	Out.Color = Color;
+	Out.Effect = 0;
+#ifdef SSAO_ENABLE
+	Out.Depth = SSAO_getZVal(Input.ZPos);
+#endif
+	
+	return Out;
+}
+
+/*
+float4 AlphaTestPS(VS_OUTPUT Input) : COLOR
+{
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	Out = BaseTex;// * Input.Diff;
+	
+	float Dot = saturate(CalculateSpeneBumpPixelReflect_3_0(BaseTex.xyz,Input.Light.xyz));
+	Out *= Input.Diff;
+	Out.xyz += Out*Dot*0.4f;
+	Out = saturate(Out);
+	//Out = Input.Diff;
+
+#ifdef SHADER_SHADOW_ENABLE	
+	float L;
+#ifdef SHADER_SHADOW_CASCADED
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	//L = 1.0f;
+#else
+	L = 1.0f;
+#endif
+	Out = GetShadowValue(Out,L);
+#endif	
+	if (Input.Fog > 0.0f)
+		Out.xyz = lerp(Out.xyz,FOG_COLOR.xyz,Input.Fog);
+	
+	Out.a = getAlphaTestValHDRMin(BaseTex.a);
+	
+	return Out;
+}
+*/
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+
+        AlphaBlendEnable = false;
+        AlphaTestEnable = false;
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN; //Don't write to the alpha channel
+        
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = false;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+
+    }
+}

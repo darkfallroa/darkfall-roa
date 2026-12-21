@@ -1,0 +1,244 @@
+
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "sampler.frag"
+#include "texture.frag"
+#include "lighting.frag"
+#include "stdio.frag"
+#include "shadowmap.frag"
+#include "ssao.frag"
+#include "lighting.frag"
+
+texture Texture0 : REPTexture0 = NULL;
+texture Texture1 : REPTexture1 = NULL;
+texture Texture2 : REPTexture2 = NULL;
+texture Texture3 : REPTexture3 = NULL;
+
+sampler NormalSampler = sampler_state
+{
+	texture = (Texture0);
+	AddressU = Wrap;
+	AddressV = Wrap;
+	MipFilter = LINEAR;
+//#ifdef SET_SAMPLERSTATE
+//    MipFilter = DEFAULT_MIPFILTER;
+//    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+//    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+//#endif	
+};
+
+sampler LavaTextureSampler = sampler_state
+{
+	texture = (Texture2);
+	AddressU = Wrap;
+	AddressV = Wrap;
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+sampler LavaCoastSampler = sampler_state
+{
+	texture = (Texture3);
+	AddressU = Wrap;
+	AddressV = Wrap;
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float2 Tex  : TEXCOORD0;
+	float2 Tex2 : TEXCOORD1;
+	float2 Tex3 : TEXCOORD2;
+	//float CamDist : TEXCOORD3;
+	float3 WorldNormal : TEXCOORD3;
+	float2 Tex4 : TEXCOORD4;
+	float4 Blend : TEXCOORD5; 
+//#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   		: TEXCOORD6;
+//#endif 
+//#ifdef DEPTH_WRITE_ENABLE
+	//float ZPos 				: TEXCOORD7;
+//#endif	
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Normal : Normal;
+    float2 Tex	: TEXCOORD0;
+	float4 Diff : COLOR0;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    SFMatrix WVP = OBJECT_WVP;
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+   
+    Out.Pos  = mul(Input.Pos, WVP);             // position (projected)
+
+    float4 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+	
+	
+	float3 normal = normalize(mul(Input.Normal,(float3x3)WORLD_MATRIX));
+	// flip the normal if it doesn't point upwards
+	//normal *= sign(dot(normal, float3(0,1,0)));
+	Out.WorldNormal = normal;
+
+	float3 Dist = WorldPos - EYE_POS;
+	//float len =  abs(length(Dist));
+	//now check this against farplane
+	//len = 1.0f - saturate(len/FOG_END);
+	//Out.CamDist = len;
+	
+
+	float SpeedFactor = LAVA_LAKE_TEXTURE_SPEED_MULTIPLIER;
+
+    Out.Tex.x  = Input.Tex.x;
+    Out.Tex.y  = Input.Tex.y - TOTAL_TIME*0.0035f * SpeedFactor;
+	Out.Tex3.x = Input.Tex.x*1.5f;
+	Out.Tex3.y = Input.Tex.y*1.5f - TOTAL_TIME*0.01f * SpeedFactor;
+	Out.Tex2.x = Input.Tex.x*0.2f + TOTAL_TIME*0.0001f * SpeedFactor;
+	Out.Tex2.y = Input.Tex.y*0.2f - TOTAL_TIME*0.0001f * SpeedFactor;
+	Out.Tex3 = Input.Tex * COAST_TEXTURE_SIZE_MULTIPLIER;
+	Out.Tex3.y += TOTAL_TIME*0.0025f;
+
+	Out.Blend = Input.Diff;
+	Out.Blend.y = sin(TOTAL_TIME + Input.Pos.x + Input.Pos.z);
+	
+//#ifdef SHADER_SHADOW_ENABLE
+	Out.WorldPos = WorldPos;
+//#endif
+//#ifdef DEPTH_WRITE_ENABLE
+	//Out.ZPos = Out.Pos.z;
+//#endif
+	
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+
+	float4 Color;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	float4 NormalMap = tex2D(NormalSampler,Input.Tex2);
+	float4 LavaTex = tex2D(LavaTextureSampler,Input.Tex3);
+	float4 CoastTex = tex2D(LavaCoastSampler,Input.Tex3);
+
+	float3 Normal_1 = 2.0f*(NormalMap-0.5f);
+	float3 Normal_2 = 2.0f*(BaseTex - 0.5f);
+	float3 Normal_3 = LavaTex.xyz;
+	
+	float Len = length(LavaTex.xyz);
+	
+	float Hn = normalize(Normal_1 + Normal_2);
+	float Hdn = pow(max(0,dot(Hn,Normal_3)),8);
+	
+	Hdn = Hdn * (LavaTex.g+smoothstep(LavaTex.b,LavaTex.r,Hdn)*(1.0-LavaTex.g));
+		
+	float3 SpecularContrib = Hdn;
+	
+	float ldn = dot(Hn ,Normal_3);
+	float mixer = 0.5 * (ldn + 1.0);
+	
+	float3 SurfColor = lerp(LAVASOFT_BASE_COLOR,LAVASOFT_BRIGHT_COLOR,mixer);
+	
+	Color.xyz = SurfColor*LavaTex + SpecularContrib * LAVASOFT_MEDIUM_COLOR * LAVASOFT_SPECULAR_FACTOR;
+	Color.w = 0.0f;
+	
+	// do not cast shadows on emmisive surfaces
+//#ifdef SHADER_SHADOW_ENABLE
+	//float L;
+	//L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	//Color = GetShadowValue(Color,L);
+//#endif
+	
+	float3 Glow = CoastTex.xyz + Input.Blend.g * CoastTex.w;
+	
+	Color.xyz = lerp(Glow,Color,Input.Blend.r);
+	
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+	//Color.xyz = Input.Blend.r;
+	
+	//float2 ToyseNormal = normalize(Normal_1.xz + Normal_2.xy + Normal_3.xz);
+	//float2 RealEffect = ToyseNormal;
+	//RealEffect *= 0.02f * Input.CamDist;
+	//RealEffect = 0;
+	//Color.xyz = Input.CamDist;
+	
+	Color.a = 0;
+	Out.Color = Color;
+	//Out.Color = 1;
+	
+	//Out.Effect = RealEffect.xyxy;
+	//Out.Effect.xy = 0.5+ToyseNormal.xy*0.5;
+	
+	// point the normal upwards
+	float3 viewNormal = normalize(mul(Input.WorldNormal, (float3x3)VIEW_MATRIX));
+	Out.Effect.xy = 0.5+viewNormal.xy*0.5;
+#ifdef DEPTH_WRITE_ENABLE
+	//Out.Depth = 0;
+	//SSAO_getZVal(Input.ZPos);
+	Out.Depth = length(EYE_POS.xyz-Input.WorldPos.xyz);
+	//Out.Depth = 0;
+#endif
+
+	return Out;
+}
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+   
+    
+		ColorWriteEnable =RED|BLUE|GREEN|ALPHA;
+        
+        AlphaBlendEnable = false;
+        AlphaTestEnable = false;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = false;
+        CullMode = NONE;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+
+    }
+}

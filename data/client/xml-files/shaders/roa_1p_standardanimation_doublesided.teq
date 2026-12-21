@@ -1,0 +1,23 @@
+// Two-sided variant of roa_1p_standardanimation.teq (#310, cape cloth).
+// A cape is an open surface: with the default CullMode=CCW the inner face is
+// culled and the cape reads as one-sided when it swings or the camera orbits
+// behind it. DOUBLESIDED is an existing hook in roa_1pshader.teq (~line 1290)
+// that switches the pass to CullMode=NONE.
+//
+// Kept as a SEPARATE .teq rather than editing roa_1p_standardanimation.teq --
+// that one is shared by many other garments which must stay single-sided.
+
+// no normal map
+#define NO_NMMAP
+#define ANIMATE_BONE
+// render both faces (see roa_1pshader.teq: #ifdef DOUBLESIDED -> CullMode = NONE)
+#define DOUBLESIDED
+// Four-influence skinning (see roa_1pshader.teq: #ifdef SKIN_4WEIGHT). The shared path is
+// 2-bone -- it reads one weight and dumps the remainder on the second bone. That suits a
+// garment skinned to two body bones, but the cape is skinned to a 5x5 bone SHEET where
+// every vertex sits inside a grid cell and needs all four corners. On this mesh the 2-bone
+// path was discarding a mean 0.19 (max 0.50) of each vertex's weight. Scoped to this .teq
+// so no other garment's skinning changes.
+#define SKIN_4WEIGHT
+// include the common version
+#include "roa_1pshader.teq"

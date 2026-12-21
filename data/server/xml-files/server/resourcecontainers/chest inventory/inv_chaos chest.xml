@@ -1,0 +1,29 @@
+<XML>
+	<VersionInformation Major="0" Minor="1" Incremental="0" />
+	<SFChestInventory MaxSpawnTime="10" MinSpawnTime="7" >
+		<SFItem ResourceName="r_gold" Quantity="200" Probability="1.0" />
+		<SFItem ResourceName="r_runestone" Quantity="1" Probability="0.15" />
+
+		<SFRandomItem>
+			<SFItem ResourceName="r_gold" Quantity="1000" Probability="0.15">
+			  </SFItem>
+			<SFItem ResourceName="r_gold" Quantity="5000" Probability="0.05">
+			</SFItem>
+			<SFItem ResourceName="r_gold" Quantity="10000" Probability="0.01">
+			  </SFItem>
+			 <SFItem ResourceName="r_gold" Quantity="15000" Probability="0.0070">
+			  </SFItem>
+			<SFItem ResourceName="r_gold" Quantity="30000" Probability="0.0010">
+			</SFItem>
+			</SFRandomItem>	
+			
+		<SFRandomItem>
+			<SFItem ResourceName="r_astrolabe" Quantity="1" Probability="0.010" />
+			<SFItem ResourceName="r_orb of might" Quantity="1" Probability="0.010" />
+		</SFRandomItem>
+		<SFRandomItem>
+			<SFItem ResourceName="r_astrolabe mariners" Quantity="1" Probability="0.0075" />
+			<SFItem ResourceName="r_orb of dominion" Quantity="1" Probability="0.0075" />			
+		</SFRandomItem>	
+	</SFChestInventory>
+</XML>

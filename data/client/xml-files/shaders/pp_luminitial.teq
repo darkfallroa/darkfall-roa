@@ -1,0 +1,87 @@
+//Luminance initial 
+
+#include "shaderconfig.frag"
+
+#include "HDRLUtils.frag"
+
+
+texture SourceColor : REPTextureSceneColor;
+
+
+sampler2D SrcColorSampler =
+sampler_state
+{
+    Texture = <SourceColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Linear;
+    MagFilter = Linear;
+#endif	
+};
+
+
+static const int KernelSize = 9;
+
+//Square Kernel
+float2 PixelCoordsFilter[KernelSize] =
+{
+    { -1, -1 },
+    { -1,  0 },
+    { -1,  1 },
+    {  0, -1 },
+    {  0,  0 },
+    {  0,  1 },
+    {  1, -1 },
+    {  1,  0 },
+    {  1,  1 },
+};
+
+
+float2 TexelCoordsFilter[KernelSize];
+
+
+
+
+float4 InitialLum( in float2 Tex : TEXCOORD0 ) : COLOR0
+{
+    float3 Color = 0;
+    float LogSum = 0;
+
+    for (int i = 0; i < KernelSize; i++)
+    {    
+        Color = tex2D( SrcColorSampler, Tex + TexelCoordsFilter[i].xy );
+        LogSum += log(dot(Color,LUMINANCE_VECTOR)*20.0f + LUMINANCE_EPSILON);
+//        LogSum += log(dot(Color,LUMINANCE_VECTOR) + LUMINANCE_EPSILON);
+    }
+    
+    LogSum /= KernelSize;
+    
+    
+    //return 0.5f;
+    
+    return float4(LogSum,LogSum,LogSum,1.0f);
+}
+
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+   
+        VertexShader = null;
+        // shadercomp: ps_2_b, not ps_2_0 -- D3DCompiler_47 emits 65 arithmetic slots for this loop (ps_2_0 allows 64;
+        // d3dx9_39 squeezed it into 64). ps_2_b has 512, is on every SM3 GPU, and pairs with the null VS.
+        PixelShader = compile ps_2_b InitialLum();
+        ZEnable = false;
+    
+    }
+}

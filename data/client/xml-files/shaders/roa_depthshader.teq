@@ -1,0 +1,75 @@
+// depth-only shader, used for populating the depth-buffer with data
+// only opaque, no cutout meshes should be selected for early z pass
+// objects rendered in the z-pass should later be rendered
+// once again with color and lighting
+// but with with z-write disabled
+//
+// objblock: this pass and the main pass must produce BIT-IDENTICAL clip positions -- the pre-pass writes
+// depth with ZFunc = Less and the main pass then draws with the device default LessEqual, so any last-bit
+// difference rejects the main pass pixel by pixel (hatched walls, terrain reduced to the fog colour). The
+// main-pass shaders host the per-object constant block (objectmatrix.frag): they read WORLD_MATRIX as the
+// row-major ObjWorld registers and compute WVP per vertex with preshaders disabled. This shader therefore
+// has to host the block as well (a profile with 256 constants: the block sits at c240..c252, and the old
+// 96-register profile was excluded from the block by the engine), and it must keep the SAME expression
+// form as the main-pass vertex shaders: float4x4 WVP = OBJECT_WVP followed
+// by mul(Position, WVP). Do not 'simplify' it into mul(mul(Position, WORLD_MATRIX), VIEW_PROJECTION_MATRIX):
+// the rounding differs and the depth test fails again. vs_2_0 rather than vs_3_0 so the pass may keep its
+// NULL pixel shader (vs_3_0 may not be paired with the fixed-function pixel stage).
+
+#include "stdio.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+
+///////////////////// VS_INPUT //////////////////
+
+struct VS_INPUT {
+    float4 Position	: POSITION;
+};
+
+
+///////////////////////////////// VS0 //////////////////////////////
+
+// reduced vertex shader, vertex lit
+float4 VS_DEPTH(VS_INPUT Input) : SV_POSITION {
+	
+    float4x4 WVP = OBJECT_WVP;
+	float4 Out  = mul(Input.Position, WVP);             // position (projected)	;	
+	//float4 Out  = mul(Input.Position, WORLD_MATRIX);
+	//Out  = mul(Out, VIEW_PROJECTION_MATRIX);
+	//Out.z += 0.0010;
+
+    return Out;
+}
+
+//////////////////////////////////////////////////// PS0 ///////////
+// no pixel shader, as depth-only write
+
+technique T0 {
+    pass P0 {
+    
+		FogEnable = FALSE;
+		
+		//Disable writing to colorbuffer
+        ColorWriteEnable = 0;
+		
+        AlphaBlendEnable = false;
+        AlphaTestEnable = false;
+        
+        ZEnable = true;
+		ZFunc = Less;
+		
+		// shadercomp: NO depth bias here. The main pass draws with ZWriteEnable = false against this depth, so any
+		// bias creates a band along every intersection where both objects pass and the later-drawn one wins --
+		// and draw order flips with camera movement (distance sort), which reads as clipping/flicker at a
+		// distance. Bit identity with the main pass is guaranteed instead by the shared OBJECT_WVP matrix
+		// (World x ViewProjection computed once on the CPU, objectmatrix.frag / SFObjectBlock.h).
+		ZWriteEnable = true;
+        CullMode = CCW;
+
+        VertexShader = compile vs_2_0 VS_DEPTH();   // objblock: block host, see the header comment
+        PixelShader  = NULL;
+
+    }
+}
+
+

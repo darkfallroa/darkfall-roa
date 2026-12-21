@@ -1,0 +1,160 @@
+
+#include "shaderconfig.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "spenebump.frag"
+#include "planets.frag"
+#include "sampler.frag"
+#include "fog.frag"
+#include "mathconstants.frag"
+#include "atmosphere.frag"
+#include "object.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "texture.frag"
+
+// Matrix Pallette
+static const int MAX_MATRICES = 26;
+float4x3    mWorldMatrixArray[MAX_MATRICES] : REAnimWorldMatrixArray;
+
+texture Tex1 : REPTexture1;
+
+float4 AmbMaterial : REPMaterialAmbient = { 0.0f, 0.0f, 0.0f, 0.0f };
+float4 DiffMaterial : REPMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+float PowerMaterial : REPMaterialPower = 0.0f;
+
+sampler Tex1Sampler = sampler_state
+{
+	texture = (Tex1);
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+
+///////////////////////////////////////////////////////
+
+struct VS_INPUT
+{
+    float4  Pos             : POSITION;
+    float4  BlendWeights    : BLENDWEIGHT;
+    float4  BlendIndices    : BLENDINDICES;
+    float3  Normal          : NORMAL;
+    float3  Tex0            : TEXCOORD0;
+};
+
+
+struct VS_OUTPUT
+{
+    float4  Pos     : POSITION;
+    float4  Diffuse : COLOR0;
+    float4  Light   : COLOR1;
+    float2  Tex0    : TEXCOORD0;
+    float2  Tex1    : TEXCOORD1;
+    float   Fog	    : FOG;
+};
+
+
+
+VS_OUTPUT VShade_2Weight(VS_INPUT i)
+{
+    VS_OUTPUT   o = (VS_OUTPUT)0;
+    float3      Pos = 0.0f;
+    float3      Normal = 0.0f;    
+    float       LastWeight = 0.0f;
+    
+    // Compensate for lack of UBYTE4 on Geforce3
+    int4 IndexVector = D3DCOLORtoUBYTE4(i.BlendIndices);
+
+    // cast the vectors to arrays for use in the for loop below
+    float BlendWeightsArray[4] = (float[4])i.BlendWeights;
+    int   IndexArray[4]        = (int[4])IndexVector;
+    
+    // calculate the pos/normal using the "normal" weights 
+    //        and accumulate the weights to calculate the last weight
+
+    LastWeight = BlendWeightsArray[0];
+        
+    Pos = mul(i.Pos, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+    Normal = mul(i.Normal, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+
+    LastWeight = 1.0f - LastWeight; 
+
+    // Now that we have the calculated weight, add in the final influence
+    Pos += (mul(i.Pos, mWorldMatrixArray[IndexArray[1]]) * LastWeight);
+    Normal += (mul(i.Normal, mWorldMatrixArray[IndexArray[1]]) * LastWeight); 
+    
+    
+    // transform position from world space into view and then projection space
+    o.Pos = mul(float4(Pos.xyz, 1.0f), VIEW_PROJECTION_MATRIX);
+
+    // normalize normals
+    Normal = normalize(Normal);
+
+    float3 LDir = CalculateSpeneBumpLightQuat(Normal,-PLANET_LIGHTDIR_COMMON);
+    o.Light.xyz = LDir;
+    o.Light.w = 1.0f;
+
+    // Shade (Ambient + etc.)
+    o.Diffuse.xyz = saturate((saturate(dot(Normal,-PLANET_LIGHTDIR_COMMON)) * PLANET_LIGHTCOLOR_COMMON) +  ATMOSPHERE_AMBIENT);
+    o.Diffuse.w = 1.0f;
+
+    // copy the input texture coordinate through
+    o.Tex0  = i.Tex0.xy;
+    o.Tex1  = i.Tex0.xy + GUIDRand;
+    
+    o.Fog = CalculateFog(o.Pos.z);
+
+
+    return o;
+}
+
+float4 PShade(VS_OUTPUT Input) : COLOR
+{
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex0);
+	float4 PainTex = tex2D(Tex1Sampler,Input.Tex1);
+	
+	float4 OrigTex = BaseTex;
+	
+	Out = BaseTex * (1.0f - (PainTex*AmbMaterial.x));
+	Out *= Input.Diffuse * DiffMaterial;
+
+	Out.a = 0.0f;
+	
+	if (OrigTex.a < 0.02)
+		Out.a = 1.0f;		
+	return Out;
+	
+}
+
+
+
+//////////////////////////////////////
+// Techniques specs follow
+//////////////////////////////////////
+technique t0
+{
+    pass p0
+    {
+    	FogEnable = TRUE;
+
+        AlphaTestEnable = TRUE;
+        ALPHAREF = 255;
+        ALPHAFUNC = NOTEQUAL;
+        
+        AlphaBlendEnable = FALSE;
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+       	CullMode = CCW;
+        
+    	ColorWriteEnable = ALPHA|RED|BLUE|GREEN; //Don't write to the alpha channel
+
+    	VertexShader = compile vs_1_1 VShade_2Weight();
+        PixelShader = compile ps_1_1 PShade();
+    }
+}
+

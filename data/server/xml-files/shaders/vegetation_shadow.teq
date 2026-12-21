@@ -1,0 +1,252 @@
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "mathtypes.frag"
+#include "sampler.frag"
+#include "fog.frag"
+#include "wind.frag"
+#include "time.frag"
+#include "mathfunctions.frag"
+#include "planets.frag"
+#include "atmosphere.frag"
+#include "fadevalues.frag"
+#include "alphaHDRL.frag"
+
+#include "HDRLUtils.frag"
+#include "shadowmap.frag"
+#include "texture.frag"
+#include "stdio.frag"
+#include "motionblur.frag"
+
+#include "ssao.frag"
+#include "lighting.frag"
+
+
+static const float FadeStart = 10.0f;
+static const float FadeEnd = 29.0f;
+static const float HeightFadeStart = 30.0f;
+static const float HeightFadeEnd = 90.0f;
+
+#ifdef SSAO_ENABLE
+#define USE_SSAO_HERE
+#endif
+
+struct VS_OUTPUT
+{
+    float4 Position  	: POSITION;    // position of the vertex
+    float4 Diffuse   	: COLOR0;      // diffuse color of the vertex
+    float2 Tex  	: TEXCOORD0;   // texcoord of the vertex
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   : TEXCOORD1;
+#endif
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos : TEXCOORD2;
+#endif	
+    float Fog 		: FOG;
+};
+
+
+struct VS_INPUT
+{
+    float3 Position	: POSITION;
+    float2 Tex		: TEXCOORD0;
+    float2 BW		: TEXCOORD1;
+    float4 Rotation	: TEXCOORD2;
+    float3 Offset	: TEXCOORD3;
+};
+
+
+VS_OUTPUT VegShader(VS_INPUT In)
+{
+    VS_OUTPUT Output = (VS_OUTPUT)0;
+
+    float XFrac = frac(In.Offset.x + In.Position.x);
+    float ZFrac = frac(In.Offset.z + In.Position.z);
+
+    float ZXFrac = XFrac*ZFrac;
+
+//    float Multiplier = SIN_TIME*In.BW.x*WIND_SPEED*WIND_SPEED;
+    float Multiplier = (SIN_TIME)*WIND_SPEED*WIND_SPEED;
+    float3 Temp = (WindDir*Multiplier*In.BW.x*(ZXFrac*4)); 
+    
+    
+    
+    float3 NewPos = In.Position + Temp;
+    NewPos.y += (XFrac * ZFrac * 0.3f) * In.BW.x;
+    //NewPos.y *= 0.5f;
+    
+    
+    //float3 NormWaveTemp = normalize(NewPos);
+
+    //now rotate the newpos
+    float3x3 RotMat = SFQuaternionToMat3(In.Rotation);    
+    NewPos = mul(NewPos,RotMat);
+    NewPos += In.Offset;
+
+	float3 ViewSpacePos = NewPos - WORLD_EYE_POS;
+    //float EyeLength = abs(length(ViewPos));
+	float3 ViewPos = mul(ViewSpacePos,(float3x3)VIEW_MATRIX);
+	
+
+    float LerpVal = saturate(abs(Multiplier) );
+
+    float3 TempNormal = lerp(float3(0,1,0),WindDir,LerpVal);
+
+
+    TempNormal = normalize(TempNormal);
+
+    float3 NewNormal = normalize(mul(float3(0,1,0),RotMat));
+    
+    
+    float Col = saturate(dot(NewNormal,-PLANET_LIGHTDIR_COMMON));
+    
+    //Generate a wavefix based on position
+    
+
+    //Output.Position = mul(float4(NewPos,1),VIEW_PROJECTION_MATRIX);
+    Output.Position = mul(float4(ViewPos,1),PROJECTION_MATRIX);
+#ifdef SHADER_SHADOW_ENABLE
+	//Assume that when shadowing is enabled, transfer to viewspace is enabled
+	Output.WorldPos = float4(ViewSpacePos,1);
+#endif
+
+#ifdef DEPTH_WRITE_ENABLE
+	Output.ZPos = Output.Position.z;
+#endif
+
+    Output.Fog = CalculateFog_3_0(Output.Position.z);
+    
+    //float SHPRT = saturate(1.0f - In.BW.y);
+    //float SHPRT = saturate(In.BW.y);
+    Output.Tex = In.Tex;
+
+//    Output.Diffuse = saturate( (Col * PLANET_LIGHTCOLOR_COMMON ) + ATMOSPHERE_AMBIENT)*SHPRT;
+    Output.Diffuse = saturate( (Col * PLANET_LIGHTCOLOR_COMMON) + ATMOSPHERE_AMBIENT);
+
+    
+	Output.Diffuse.w = 1.0f;
+    
+    
+    return Output;
+}
+
+#ifdef USE_SSAO_HERE
+
+STD_PS_OUTPUT_3 VegShaderPS( VS_OUTPUT Input )
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+    float4 Color = (float4)0;
+    
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	
+	if (BaseTex.a < VEGETATION_ALPHA_CLIP_VALUE)
+	{
+		clip(-0.5f);
+	} 
+	
+    Color = BaseTex*Input.Diffuse;
+
+#ifdef SHADER_SHADOW_ENABLE
+	float L = 1.0f;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+    Color = GetShadowValue(Color,L);
+#endif
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+
+#ifdef NO_VEGETATION_GLOW
+	Color.a = 0.0f;//getAlphaTestValHDR_One(BaseTex.a);
+#else
+    Color.a = VEGETATION_GLOW_FACTOR;
+#endif
+
+    
+	Out.Color = Color;
+	Out.Effect = 0;
+#ifdef SSAO_ENABLE
+#ifdef NO_SSAO_ON_VEGETATION
+	Out.Depth = SSAO_NO_EFFECT;
+#else
+	Out.Depth = SSAO_getZVal(Input.ZPos);
+#endif
+#endif
+	
+	return Out;
+}
+
+#else
+
+float4 VegShaderPS( VS_OUTPUT Input ) : COLOR0
+{
+    float4 Color = (float4)0;
+    
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+
+	if (BaseTex.a < VEGETATION_ALPHA_CLIP_VALUE)
+	{
+		clip(-0.5f);
+	}
+	
+    Color = BaseTex*Input.Diffuse;
+
+	
+	
+#ifdef SHADER_SHADOW_ENABLE
+	float L = 1.0f;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+    Color = GetShadowValue(Color,L);
+#endif
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+
+#ifdef NO_VEGETATION_GLOW
+	Color.a = 0.0f;//getAlphaTestValHDR_One(BaseTex.a);
+#else
+    Color.a = VEGETATION_GLOW_FACTOR;
+#endif
+    
+    return Color;
+}
+
+#endif
+
+
+
+
+
+
+
+
+//
+// Technique 0
+//
+
+technique T0
+{
+    pass P0
+    {
+        AlphaTestEnable = false;
+        AlphaBlendEnable = false;
+/*		
+#ifdef NO_VEGETATION_GLOW
+        ALPHAREF = 255;
+        ALPHAFUNC = NOTEQUAL; 
+#else
+        ALPHAREF = 0x1f;
+		ALPHAFUNC = GREATEREQUAL;
+#endif
+*/
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = false;
+        CullMode = NONE;
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+        
+        VertexShader = compile vs_3_0 VegShader();
+        PixelShader  = compile ps_3_0 VegShaderPS();
+    }
+}

@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--<SFCity Name="Berlin" PowerLevel="23" Radius="39.0"> -->
+<SFCity Name="Berlin" PowerLevel="11023" Radius="20.0"  Type="1">
+    <VersionInformation Incremental="0" Major="0" Minor="1"/>
+    <SFPosition>
+        <!-- <SFVector3 X="7.425934" Y="1.4510345" Z="-6.5203247"/> -->
+        <SFVector3 X="0.6f" Y="0.7f" Z="-13.3f"/>
+    </SFPosition>
+    <ElementInfoList>
+        <ElementInfo Category="CATEGORY_WALLS" NPCName="" RacialReqs="false" ResourceTypeName="r_clan wall human_01">
+            <SFPosition>
+                <SFVector3 X="-19.901993" Y="0.0" Z="-24.57228"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="0.82814884" X="0.0" Y="0.56050825" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="1" Resource="r_clan smithy"/>
+                <SFPair Level="0" Resource="r_clan tower cannon human base"/>
+            </PreReqList>
+        </ElementInfo>
+        <ElementInfo Category="CATEGORY_WALLS" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Wall Entrance Human">
+            <SFPosition>
+                <SFVector3 X="-19.901993" Y="0.0" Z="-24.57228"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="0.82814884" X="0.0" Y="0.56050825" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+            </PreReqList>
+        </ElementInfo>
+        <!--<ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Guardtower Human">
+            <SFPosition>
+                <SFVector3 X="9.401367" Y="1.083786" Z="-36.156876"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+            </PreReqList>
+        </ElementInfo>
+		-->
+		<!--
+    <ElementInfo Category="CATEGORY_HOUSING" NPCName="" RacialReqs="false" ResourceTypeName="r_clan house human_02">
+      <SFPosition>
+        <SFVector3 X="-0.0798" Y="0.3792" Z="-10.0664"/>
+      </SFPosition>
+      <SFRotation>
+        <SFQuaternion W="0.70117676" X="0.0" Y="0.7129875" Z="0.0"/>
+      </SFRotation>
+      <PreReqList>
+        <SFPair Level="0" Resource="r_clanstone city"/>
+      </PreReqList>
+    </ElementInfo>
+	-->
+		
+        <ElementInfo Category="CATEGORY_NONE" NPCName="clan_human_blacksmith" RacialReqs="false" ResourceTypeName="r_clan smithy">
+            <SFPosition>
+                <SFVector3 X="-0.28778076" Y="0.0" Z="12.832123"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+                <!--<SFPair Level="0" Resource="r_clan wall human_01"/>-->
+            </PreReqList>
+        </ElementInfo>
+		
+        <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_clan bank">
+            <SFPosition>
+                <SFVector3 X="-0.28778076" Y="0.0" Z="10.832123"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+                <!--<SFPair Level="0" Resource="r_clan wall human_01"/>-->
+            </PreReqList>
+        </ElementInfo>
+		
+        <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_clanstone city">
+            <SFPosition>
+                <SFVector3 X="1.6713867" Y="0.0" Z="-13.493774"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList/>
+        </ElementInfo>
+		
+        <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Church Human">
+            <SFPosition>
+                <SFVector3 X="-14.0" Y="1.0" Z="20.0"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+            </PreReqList>
+        </ElementInfo>
+        <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Keep Human">
+            <SFPosition>
+                <SFVector3 X="-9.0" Y="1.0" Z="20.0"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+            </PreReqList>
+        </ElementInfo>
+        <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Mages Guild Human">
+            <SFPosition>
+                <SFVector3 X="-4.0" Y="1.0" Z="20.0"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+            </PreReqList>
+        </ElementInfo>
+        <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Fighters Guild Human">
+            <SFPosition>
+                <SFVector3 X="1.0" Y="1.0" Z="20.0"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+            </PreReqList>
+        </ElementInfo>
+        <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_Wonder Shining Stairs">
+            <SFPosition>
+                <SFVector3 X="1.0" Y="1.0" Z="20.0"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+            </PreReqList>
+        </ElementInfo>
+<!--
+        <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_clan tower cannon human base">
+            <SFPosition>
+                <SFVector3 X="-14.0" Y="1.0" Z="20.0"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+            </PreReqList>
+        </ElementInfo>
+        <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Tower Cannon Human Lightning Base">
+            <SFPosition>
+                <SFVector3 X="-9.0" Y="1.0" Z="20.0"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+            </PreReqList>
+        </ElementInfo>
+        <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_clan tower cannon human shrapnel base">
+            <SFPosition>
+                <SFVector3 X="-4.0" Y="1.0" Z="20.0"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+            </PreReqList>
+        </ElementInfo>
+        <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Tower Cannon Human Flamethrower Base">
+            <SFPosition>
+                <SFVector3 X="1.0" Y="1.0" Z="20.0"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+            </PreReqList>
+        </ElementInfo>
+        <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Tower Cannon Human Fireball Base">
+            <SFPosition>
+                <SFVector3 X="6.0" Y="1.0" Z="20.0"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+            </PreReqList>
+        </ElementInfo>
+        <ElementInfo Category="CATEGORY_NONE" NPCName="" RacialReqs="false" ResourceTypeName="r_Clan Tower Cannon Human Acid Base">
+            <SFPosition>
+                <SFVector3 X="11.0" Y="1.0" Z="20.0"/>
+            </SFPosition>
+            <SFRotation>
+                <SFQuaternion W="1.0" X="0.0" Y="0.0" Z="0.0"/>
+            </SFRotation>
+            <PreReqList>
+                <SFPair Level="0" Resource="r_clanstone city"/>
+            </PreReqList>
+        </ElementInfo>
+		-->
+		
+    </ElementInfoList>
+</SFCity>

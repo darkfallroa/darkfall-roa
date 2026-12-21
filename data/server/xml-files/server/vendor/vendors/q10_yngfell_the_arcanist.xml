@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Dwarf Elder Male_2"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Yngfell the Arcanist"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Mage Guild 01"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_arcanist_dwarf_basic.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList>
+      <TrainingItem>
+        <SFString Value="train_arcanist_basic.xml"/>
+      </TrainingItem>
+    </TrainingList>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="q10_mandrakes_for_yngfell.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="q10_sulfur_for_yngfell.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="q10_resin_for_yngfell.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="q10_magic_support_in_valfathers_edge.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="15"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

@@ -10,7 +10,7 @@ class BarsProof {
         try(var stream=BarsProof.class.getClassLoader().getResourceAsStream("LocalActionBars.class")){
             bytes=stream.readAllBytes();
         }
-        int start=14995;
+        int start=14983;
         if(bytes[start+78]!=4 || (bytes[start+79]&255)!=172)throw new AssertionError("Expected true return");
         // A null character preference enters the global fallback at byte 38.
         // Missing options, wrong type and false all jump to 78. True pushes 1 at 74.
@@ -22,7 +22,7 @@ class BarsProof {
             throw new AssertionError("Global true should also select legacy");
         bytes[start+78]=3;
         String hash=java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes));
-        if(!hash.equals("986cd36c7ba5ee2dfd86fe884aaaa56458252a2bb69b6908b13316b298729787"))
+        if(!hash.equals("866ae0a1511bce8eddac4d530df5e06b7354319a3c2562f0bc4ea467fdc74730"))
             throw new AssertionError("Unexpected change outside the default");
         LocalActionBarLayout first=LocalActionBarLayout.read(new Properties());
         if(first.legacy!=null)throw new AssertionError();

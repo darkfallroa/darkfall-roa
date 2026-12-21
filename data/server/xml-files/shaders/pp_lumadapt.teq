@@ -1,0 +1,67 @@
+//Luminance Adapt
+
+#include "shaderconfig.frag"
+
+texture PrevLum : REPTexturePrevBlendTex;
+texture ThisLum : REPTextureSceneColor;
+float FrameTime : REPFrameTime;
+
+
+sampler2D PrevLumSampler =
+sampler_state
+{
+    Texture = <PrevLum>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Point;
+#endif	
+};
+
+sampler2D ThisLumSampler =
+sampler_state
+{
+    Texture = <ThisLum>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Point;
+#endif	
+};
+
+
+
+
+float4 LumAdapt( in float2 Tex : TEXCOORD0 ) : COLOR0
+{
+    float PrevLumVal = tex2D(PrevLumSampler,float2(0.5f,0.5f));
+    float ThisLumVal = tex2D(ThisLumSampler,float2(0.5f,0.5f));
+    
+    float NewLumVal = PrevLumVal + (ThisLumVal - PrevLumVal) * ( FrameTime );
+//    float NewLumVal = ThisLumVal;// + (ThisLumVal - PrevLumVal) * (1.0f/100.0f);
+    
+    return float4(NewLumVal,NewLumVal,NewLumVal,1.0f);
+}
+
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+   
+        VertexShader = null;
+        PixelShader = compile ps_2_0 LumAdapt();
+        ZEnable = false;
+    
+    }
+}

@@ -1,0 +1,94 @@
+//Box Lines Impact Shader
+
+
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "camera.frag"
+#include "lights.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+
+#include "stdio.frag"
+#include "instancing.frag"
+#include "shadowmap.frag"
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float2 Tex	: TEXCOORD0;
+    float4 Color: COLOR0;
+    float  Fog  : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float4 Color: COLOR0;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+    Out.Pos = mul(Input.Pos,VIEW_PROJECTION_MATRIX);
+    
+    Out.Tex = Input.Tex;
+    Out.Color = Input.Color;
+    
+    Out.Fog = CalculateFog(Out.Pos.z);
+    
+    return Out;
+}
+
+
+STD_PS_OUTPUT PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT Out = (STD_PS_OUTPUT)0;
+
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	float4 Color = BaseTex * Input.Color;
+	
+
+	Out.Color = Color;
+	return Out;
+}
+
+
+
+technique T0
+{
+    pass P0
+    {
+    	FogEnable = true;
+
+        
+        ZEnable = true;
+		ZWriteEnable = false;
+       	CullMode = NONE;
+        
+        AlphaBlendEnable = true;
+        SrcBlend = SRCALPHA;
+        DestBlend = INVSRCALPHA;
+		ColorWriteEnable = RED|BLUE|GREEN; 
+        
+    	VertexShader = compile vs_2_0 VS();
+        PixelShader = compile ps_2_0 PS();
+    }    
+    
+}
+
+

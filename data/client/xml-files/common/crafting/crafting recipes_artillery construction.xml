@@ -1,0 +1,41 @@
+<XML>
+    <VersionInformation Incremental="0" Major="0" Minor="3"/>
+
+	<SFRecipe Difficulty="0.0" DurationMultiplier="1.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_module cannon">
+        <SFIngredient FractionLoss="0.0" Quantity="50" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="1.0" Quantity="20" ResourceName="r_iron ingot"/>
+        <SFIngredient FractionLoss="1.0" Quantity="20" ResourceName="r_stone"/>
+        <SFRequiredSkill InheritancePortion="1.0" SkillLevel="1.0"
+            SkillName="s_artillery construction" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="-0.1" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine dragon cannon">
+        <SFIngredient FractionLoss="0.0" Quantity="1000" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="0.36" Quantity="5" ResourceName="r_module cannon"/>
+        <SFIngredient FractionLoss="0.28" Quantity="10" ResourceName="r_neithal ingot"/>
+        <SFIngredient FractionLoss="0.28" Quantity="10" ResourceName="r_theyril ingot"/>        
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="50.0"
+            SkillName="s_artillery construction" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+	<SFRecipe Difficulty="-0.05" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine headshot">
+        <SFIngredient FractionLoss="0.0" Quantity="1000" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="0.4" Quantity="4" ResourceName="r_module cannon"/>
+        <SFIngredient FractionLoss="0.28" Quantity="10" ResourceName="r_veilron ingot"/>
+        <SFIngredient FractionLoss="0.5" Quantity="10" ResourceName="r_giant bone"/>
+        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="25.0"
+            SkillName="s_artillery construction" UseInCraftingCheck="true"/>
+    </SFRecipe>
+    
+    <SFRecipe Difficulty="0.0" DurationMultiplier="2.0" Quantity="1"
+	        RequiredResourceName="r_living creatures" ResourceName="r_figurine mortar">
+	        <SFIngredient FractionLoss="0.0" Quantity="1000" ResourceName="r_gold"/>
+	        <SFIngredient FractionLoss="0.46" Quantity="3" ResourceName="r_module cannon"/>
+	        <SFIngredient FractionLoss="0.28" Quantity="10" ResourceName="r_selentine ingot"/>
+	        <SFRequiredSkill InheritancePortion="2.0" SkillLevel="1.0"
+	            SkillName="s_artillery construction" UseInCraftingCheck="true"/>
+    </SFRecipe>	
+</XML>

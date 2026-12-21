@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SFObject>
+<GameInfo>
+<ResourceType Value="r_Props" />
+</GameInfo>
+<OtherInformation Preprocessed="FALSE" Result="SF_OK" />
+<PhysicsInformation>
+<PhysicsObjectType Value="Static" />
+<WaterTransition>
+<Submerged Value="2.0" />
+<Floating Value="1.5" />
+<Surface Value="1.0" />
+<Touching Value="0.1" />
+</WaterTransition>
+</PhysicsInformation>
+<MassCenter>
+<SFVector3 X="0" Y="0" Z="0" />
+</MassCenter>
+<VersionInformation Major="1" Minor="0" />
+<RenderInformation>
+<ObjectType>
+<SFString Value="MESHOBJECT" />
+</ObjectType>
+<FileName>
+<ActiveVersion>
+<MultiSet>
+<SFBool Value="FALSE" />
+</MultiSet>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<SFString Value="chaos_ramp_01.sfm" />
+<SFBool Value="FALSE" />
+</Normal>
+</FileName>
+<Shaders>
+<ActiveVersion>
+<SFString Value="Normal" />
+</ActiveVersion>
+<Normal>
+<GlobalShader>
+<SFBool Value="FALSE" />
+<SFString Value="shaderdefault.xml" />
+</GlobalShader>
+<SubsetShaders>
+<Shader0>
+<SFString Value="trading_zone_bld04_roa_1pnmms_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader0>
+<Shader1>
+<SFString Value="trading_zone_bld03_roa_1pnmms_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader1>
+<Shader2>
+<SFString Value="trading_zone_bld05_roa_1pnmms_shaderdefault.xml" />
+<SFInteger Value="1" />
+</Shader2>
+</SubsetShaders>
+</Normal>
+<TexturesFromModel>
+<SFBool Value="FALSE" />
+</TexturesFromModel>
+<NumberOfSubsets>
+<SFInteger Value="3" />
+</NumberOfSubsets>
+<DefaultTextures>
+<Subset0>
+<Texture0>
+<SFString Value="trading_zone_bld04.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="trading_zone_bld04_normal.dds" />
+</Texture1>
+<Texture2>
+<SFString Value="trading_zone_bld04_mads.dds" />
+</Texture2>
+</Subset0>
+<Subset1>
+<Texture0>
+<SFString Value="trading_zone_bld03.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="trading_zone_bld03_normal.dds" />
+</Texture1>
+<Texture2>
+<SFString Value="trading_zone_bld03_mads.dds" />
+</Texture2>
+</Subset1>
+<Subset2>
+<Texture0>
+<SFString Value="trading_zone_bld05.dds" />
+</Texture0>
+<Texture1>
+<SFString Value="trading_zone_bld05_normal.dds" />
+</Texture1>
+<Texture2>
+<SFString Value="trading_zone_bld05_mads.dds" />
+</Texture2>
+</Subset2>
+</DefaultTextures>
+</Shaders>
+<VisibilityInformation>
+<BoundingInformation>
+<BoundingBox>
+<Min>
+<SFVector3 X="-6.313914776" Y="-0.2284604609" Z="-3.595771313" />
+</Min>
+<Max>
+<SFVector3 X="6.313915253" Y="4.597162247" Z="-0.5957704186" />
+</Max>
+</BoundingBox>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-1.822412848" Y="2.598255634" Z="-2.032543659" />
+</Center>
+<Radius>
+<SFFloat Value="8.75407505" />
+</Radius>
+</BoundingSphere>
+<SubsetInformation>
+<Subset0>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-3.557665348" Y="1.876769304" Z="-1.908271432" />
+</Center>
+<Radius>
+<SFFloat Value="10.23365688" />
+</Radius>
+</BoundingSphere>
+</Subset0>
+<Subset1>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-1.552058935" Y="3.467945576" Z="-2.094800949" />
+</Center>
+<Radius>
+<SFFloat Value="8.525001526" />
+</Radius>
+</BoundingSphere>
+</Subset1>
+<Subset2>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-0.5964223742" Y="2.653630495" Z="-2.094607115" />
+</Center>
+<Radius>
+<SFFloat Value="7.636275768" />
+</Radius>
+</BoundingSphere>
+</Subset2>
+</SubsetInformation>
+</BoundingInformation>
+</VisibilityInformation>
+</RenderInformation>
+<CollisionInformation>
+<BoundingInformation>
+<BoundingSphere>
+<Center>
+<SFVector3 X="-2.093972445" Y="2.715686083" Z="-2.095124483" />
+</Center>
+<Radius>
+<SFFloat Value="9.043964386" />
+</Radius>
+</BoundingSphere>
+</BoundingInformation>
+<CollisionModelInformation>
+<StaticScheme>
+<Type Value="SFAABBTREECOLLISIONSCHEME" />
+<FileName Value="chaos_ramp_01.static.sfaabbtreecollisionscheme.sfc" />
+</StaticScheme>
+<DynamicScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</DynamicScheme>
+<AnimatedInfluenceScheme>
+<Type Value="SFDUMMYCOLLISIONSCHEME" />
+<FileName Value="dummy.sfc" />
+</AnimatedInfluenceScheme>
+</CollisionModelInformation>
+</CollisionInformation>
+</SFObject>

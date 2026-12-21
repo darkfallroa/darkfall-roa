@@ -1,0 +1,214 @@
+// The Aegis ward glow: a VIEW-ANGLE rim on the shield's own mesh.
+//
+// Four in-game attempts got here, and the last one settled it by elimination. The short version:
+// the outline cannot come from geometry on this effect, so it comes from the shader.
+//
+// WHAT DID NOT WORK, and why each is dead rather than merely untuned:
+//
+//   1. alphaglowmetal. A BUILDING shader (keeps, temple props, clan wonders). Its vertex stage
+//      overwrites diffuse with PLANET_LIGHTCOLOR_COMMON and drives alpha off Time^4, so
+//      SFMeshStartColor never reaches a pixel: the shield just glinted in the sun.
+//   2. Alpha-blending the authored colour over the shield. Alpha blending REPLACES what is behind
+//      it, and a shield texture is near-black, so the ward came out a flat teal cut-out. Additive
+//      is right: it adds light, and the art underneath keeps reading.
+//   3. An enlarged shell drawn BACK FACES ONLY (CullMode CW) - what the Unity preview did. The
+//      shell survives only where it pokes past the real shield, so the surviving band is an
+//      outline. In Darkfall this draws NOTHING on a shield mesh. Proved in game by pushing the
+//      bands to 1.5x / 2.0x / 3.0x with the face wash off: at those sizes a working shell would
+//      be an unmissable halo, and the result was nothing at all. Every "tint" in attempts 2-4 was
+//      only ever the face pass, which is CCW.
+//
+// So CullMode is NONE here and THE MASKING IS DONE IN THE PIXEL SHADER. Where the surface faces
+// the viewer the glow is transparent, so an enlarged shell shows the shield's own art through it
+// instead of laying a second shield over it - which is the job back-face culling was doing. Where
+// the surface turns away towards grazing angles the glow rises, and on an enlarged shell that
+// band sits outside the real shield's silhouette. That is the outline.
+//
+// Unlike the shell trick it degrades gracefully: it needs no closed geometry, no consistent
+// winding and no depth occlusion, and it follows the shield as it turns.
+//
+// The two numbers worth turning:
+//   RIM_POWER  - how tight the band is. Higher is tighter and more edge-only; lower bleeds
+//                further towards the middle of the face.
+//   FACE_FLOOR - a constant added everywhere, so the carrier sees the shield lit rather than
+//                merely edged. This is the ONLY term that covers the shield's own art, and at
+//                0.18 it was what read as "a tinted colour on the shield". Keep it small.
+
+/* Facing at which the glow begins. Measured, not chosen: the diagnostic build put a
+   shield face at ~0.5, so anything at or above this is left completely dark. */
+/* Facing at which the glow begins. The face measures ~0.5, so this stays under it -
+   that is the only thing keeping the shield art visible. 0.48 is as wide as the band
+   can go before the face itself starts lighting. */
+#define RIM_EDGE    0.48
+/* How far past white the rim is driven, for the bloom pass to catch. 0 = no bloom. */
+/* A HOT CORE, not a bloom. This path is not in the bloom pass - at 45 it simply clamped
+   to white and desaturated the teal. Kept low and deliberate instead: it lifts only the
+   brightest part of the band toward white, which is what the middle of a glow looks
+   like, while the falloff stays teal. */
+#define HDR_GAIN    3.0
+/* Falloff shape inside the band. 1.0 is linear - the softest, widest gradient the
+   threshold allows; higher values pinch the light into the last sliver of the edge,
+   which is what made it read as a painted line rather than a glow. */
+#define RIM_POWER   1.0
+#define FACE_FLOOR  0.0     /* rim ISOLATED: nothing is added on the face at all */
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "time.frag"
+#include "light_constants.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "sampler.frag"
+#include "texture.frag"
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+// Tell the engine this one is transparent: transparent pass, no depth pre-pass.
+bool Transparent : REInfoTransparent = true;
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+    float3 Norm : TEXCOORD1;
+    float3 View : TEXCOORD2;
+    float  Fog  : FOG;
+};
+
+/* STD_VS_INPUT from stdio.frag - Pos, Norm : NORMAL, Tex - and NOT a hand-rolled struct.
+   The first version declared its own, with `float3 Norm : Normal` and a `float4 Diff : COLOR0`
+   the shield's vertex stream does not carry. The binding then failed and Norm arrived as zero,
+   so dot(N,V) was 0 everywhere, the rim term was pow(1,2) = 1 everywhere, and the "outline" lit
+   the entire shield evenly - which is precisely what it looked like in game. Every shipping
+   shader that uses a normal takes STD_VS_INPUT; the aura ring only got away with its own struct
+   because it never reads Norm at all. */
+VS_OUTPUT VS(STD_VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+    float4 Pos = Input.Pos;
+    float3 Nrm = Input.Norm;
+
+#if defined(WARD_ROTATE_CW) || defined(WARD_ROTATE_CCW)
+    /* MOVING PARTS. The Shredder (waw_shield_animated_01) spins two of its subsets, and that spin
+       lives in the SHADER, not in the mesh: roa_1ps_prop_alphametal_cw/_ccw are the same body with
+       #define ANIMATE_CW / _CCW, which rotates the vertex about Y by TOTAL_TIME * +-0.7.
+
+       Cloning such a subset onto a STATIC glow shader left the real blades turning while their
+       glow stood still - "its got moving elements" and "it doesnt get the full effect" (Andreas
+       2026-09-16). The clone has to turn with them, so this reproduces rotateY() exactly, sign
+       and speed taken from PROP_SHADER_ROTATE_CW / _CCW rather than typed in again. */
+  #ifdef WARD_ROTATE_CW
+    float Angle = TOTAL_TIME * PROP_SHADER_ROTATE_CW;
+  #else
+    float Angle = TOTAL_TIME * PROP_SHADER_ROTATE_CCW;
+  #endif
+    float cosA = cos(Angle);
+    float sinA = sin(Angle);
+    float3x3 Spin = { cosA, 0, sinA,
+                      0,    1, 0,
+                     -sinA, 0, cosA };
+    Pos.xyz = mul(Pos.xyz, Spin);
+    Nrm     = mul(Nrm, Spin);
+#endif
+
+    Out.Pos = mul(Pos, OBJECT_WVP);
+
+    /* VIEW SPACE, where the eye is the origin by definition - so the direction from the surface to
+       the camera is just -position and no eye-position semantic is needed at all.
+
+       The first version used WORLD_EYE_POS (REPWorldEyePos). That is not resolved on this render
+       path, so it arrived as zero and the "view direction" pointed from the WORLD ORIGIN instead
+       of from the camera - a direction that barely changes across something the size of a shield.
+       dot(N,V) was therefore near-constant over the whole mesh and the rim lit it evenly, which is
+       exactly what it looked like in game with the face floor at zero.
+
+       This is the same construction alphaglowmetal uses (WorldView = WORLD_MATRIX x VIEW_MATRIX,
+       normal transformed by it), and that is a shipping shader known to work in this engine. */
+    float4x4 WorldView = mul(WORLD_MATRIX, VIEW_MATRIX);
+    Out.Norm = mul(Nrm, (float3x3)WorldView);
+    Out.View = -mul(Pos, WorldView).xyz;
+
+    // SFMeshStartColor, whole and unlit. No scene light, no time curve - the ward reads the same
+    // at noon and at midnight, and its brightness is the number the effect author wrote.
+    Out.Diff = DiffMaterial;
+    Out.Tex  = Input.Tex;
+    Out.Fog  = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+    float4 BaseTex = tex2D(DEFAULT_SAMPLER_2, Input.Tex);
+
+    float3 N = normalize(Input.Norm);
+    float3 V = normalize(Input.View);
+
+    // abs(), not saturate(): with CullMode NONE both sides of the shell are drawn, and a face
+    // pointing away yields a NEGATIVE dot that saturate() would clamp to 0 - which would light
+    // the whole far wall at full strength and put the solid teal shield straight back.
+    float Facing = abs(dot(N, V));
+
+    /* A THRESHOLD, not a power curve - and the diagnostic build is what settled it.
+       Painting Facing directly (red = faces you, green = edge-on) showed a real gradient: a red
+       patch at the centre, GREEN at the spikes and rim, and YELLOW across most of the face. Yellow
+       is Facing ~= 0.5, which is the whole problem. A shield's face never reads near 1.0 - it is
+       broad, slightly curved, and rarely seen square-on - so pow(1 - 0.5, 1.5) handed the entire
+       face about a third of full brightness. That is the "all over glow", and turning RIM_POWER up
+       could not fix it: the face was already halfway to the edge value.
+
+       So the glow starts only BELOW a facing value the face does not reach. Everything above
+       RIM_EDGE is exactly zero; inside it the term rises to 1 at the silhouette, shaped by
+       RIM_POWER. */
+    float Rim  = pow(saturate(1.0f - Facing / RIM_EDGE), RIM_POWER);
+    float Glow = saturate(Rim + FACE_FLOOR);
+
+    // Colour is emitted; the texture carries only its cut-outs. The blend is ADDITIVE, so this
+    // alpha is a brightness, not a coverage - it never hides the shield.
+    /* HDR GAIN. The rim reads as PAINTED EDGES rather than light because nothing blooms: a mesh
+       shader can only light pixels where geometry exists, so it can never bleed outward into the
+       air the way the Unity preview's halo did. This engine's glows bloom because they are HDR -
+       every alphaglow variant pulls in alphaHDRL.frag - and the bloom pass picks up whatever is
+       brighter than white. Pushing the rim past 1.0 is what hands it to that pass. The gain only
+       multiplies COLOUR, so the face (Glow = 0) stays exactly dark. */
+    return float4(Input.Diff.rgb * (1.0f + Glow * HDR_GAIN), Input.Diff.a * Glow * BaseTex.a);
+}
+
+technique T0
+{
+    pass P0
+    {
+        ColorWriteEnable = RED|BLUE|GREEN;
+
+        // ADDITIVE. Alpha blending replaces what is behind it; on a near-black shield texture
+        // that turned the ward into a flat teal cut-out (attempt 2).
+        AlphaBlendEnable = true;
+        AlphaTestEnable  = false;
+        SrcBlend  = SrcAlpha;
+        DestBlend = One;   /* DIAGNOSTIC: see PS */
+
+        ZEnable      = true;
+        ZWriteEnable = false;
+
+        FogEnable = true;
+
+        // NONE. CullMode CW renders nothing at all on a shield mesh here - proved in game at 3x
+        // scale - and CCW alone lights only the near wall. The pixel shader's rim term is what
+        // stops an enlarged shell reading as a second shield, so no culling is needed to mask it.
+        CullMode  = NONE;
+
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+    }
+}

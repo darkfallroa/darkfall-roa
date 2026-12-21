@@ -4,7 +4,7 @@ ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1),0x4000)
 base=Path(sys.argv[1])
 role=sys.argv[2]
 root=base/('Darkfall Roa '+role)
-out=base/('RC16c '+role)
+out=base/('RC17 '+role)
 out.mkdir(exist_ok=True)
 parts=[]
 class Split:
@@ -19,7 +19,7 @@ class Split:
   n=len(data)
   while data:
    if not self.f:
-    self.f=(out/f'DarkfallRoa-{role}-RC16.part{len(parts)+1:02}.bin').open('xb')
+    self.f=(out/f'DarkfallRoa-{role}-RC17.part{len(parts)+1:02}.bin').open('xb')
     self.h=hashlib.sha256();self.size=0
    b=data[:2000000000-self.size]
    self.f.write(b);self.h.update(b);self.size+=len(b);data=data[len(b):]

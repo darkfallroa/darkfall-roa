@@ -1,0 +1,369 @@
+<RootNode>
+<ObjectName>
+	<SFString Value="Active"/>
+</ObjectName>
+<df592738975 df107948948="df135454950" name="df113722428-id-">
+	<df307206822>		
+		<df135454950>
+			<df54054893>
+				<df929108305 df107948948="df930922610">
+					<df1053203872>
+						<df948661592 df3781504="id">df261696513-id-</df948661592>
+						<df948661592 df3781504="loop">Factions</df948661592>
+						<df948661592 df3781504="max">10</df948661592>
+					</df1053203872>
+					<df117031449 df3781504="FactionData" df80835235="Faction">
+						<df997723070 df541336717="Faction">								
+							<df96558173 df3781504="icon">IconFileName</df96558173>								
+							<df30630714>IconFileName</df30630714>							
+						</df997723070>
+						<df720051040 df856298222="MouseOver">
+							<df249094163 name="css">
+								<df1053203872>
+									<df948661592 df107948948="text">background</df948661592>
+									<df948661592 df107948948="replacetext">url({ImagePath}images/quests/qi_{IconFileName.data}_logo.jpg)</df948661592>				
+								</df1053203872>
+								<df601160240 df107948948="static">factionpreview</df601160240>						
+							</df249094163>
+						</df720051040>
+						<df720051040 df856298222="MouseOut">
+							<df249094163 name="css">
+								<df1053203872>
+									<df948661592 df107948948="text">background</df948661592>
+									<df948661592 df107948948="replacetext"></df948661592>				
+								</df1053203872>
+								<df601160240 df107948948="static">factionpreview</df601160240>						
+							</df249094163>
+						</df720051040>
+						<df720051040 df856298222="Click">
+							<df154491269 df107948948="df977525879">
+								<df1053203872>
+									<df948661592 df3781504="id">df534729364-id-</df948661592>				
+									<df948661592 df3781504="load">true</df948661592>				
+									<df948661592 df3781504="width">700</df948661592>				
+									<df948661592 df3781504="left">50</df948661592>				
+									<df948661592 df3781504="height">380</df948661592>				
+									<df948661592 df3781504="closeButton">false</df948661592>				
+									<df948661592 df3781504="internal">true</df948661592>				
+								</df1053203872>
+								<df145063031>
+									<df929108305 df107948948="df930922610" df890125482="node">
+										<df1053203872>
+											<df948661592 df3781504="id">df226941788-id-</df948661592>	
+											<df948661592 df3781504="loop">Quests</df948661592>		
+										</df1053203872>
+										<df117031449 df3781504="ComplexName" df80835235="ComplexName">
+											<df997723070 df541336717="Quest">	
+												<df96558173 df3781504="displayContent">ComplexName</df96558173>	
+											</df997723070>
+										</df117031449>
+										<df117031449 df3781504="SimpleName" df80835235="SimpleName">
+											<df997723070 df541336717="Quest">	
+												<df96558173 df3781504="displayContent">SimpleName</df96558173>	
+											</df997723070>
+										</df117031449>	
+										<df117031449 df3781504="SimpleDescription" df80835235="SimpleDescription">
+											<df997723070 df541336717="Quest">	
+												<df96558173 df3781504="displayContent" paragraph="true" paragraphStyle="warningStyle">SimpleDescription</df96558173>	
+											</df997723070>
+										</df117031449>
+										<df117031449 df3781504="VendorName" df80835235="VendorName">
+											<df997723070 df541336717="Quest">	
+												<df96558173 df3781504="displayContent">VendorName</df96558173>	
+											</df997723070>
+										</df117031449>	
+										<df117031449 df3781504="TileName" df80835235="TileName">
+											<df997723070 df541336717="Quest">	
+												<df96558173 df3781504="displayContent">TileName</df96558173>	
+											</df997723070>
+										</df117031449>	
+										<df117031449 df3781504="Progress" df80835235="Progress" tooltipSrc="ProgressMsg ProgressMsgNode">
+											<df997723070 df541336717="Quest">	
+												<df96558173 df3781504="displayContent">Progress</df96558173>
+												<df30630714>QuestID</df30630714>	
+											</df997723070>
+										</df117031449>
+										<df117031449 df3781504="ViewQuest" df80835235="View Details">
+											<df997723070 df541336717="Quest">	
+												<df96558173 df3781504="displayContent">ViewQuest</df96558173>
+												<df30630714>QuestID</df30630714>	
+											</df997723070>
+											<df720051040 df856298222="Click">
+												<df154491269 df107948948="df614303517">
+													<df1053203872>
+														<df948661592 df3781504="Panelsrc">df135950571-id-</df948661592>															
+														<df948661592 df3781504="scrollbars">questlist</df948661592>
+													</df1053203872>											
+													<df36087914>
+														<df810407233 df3781504="WebGateRequest" df890125482="globallist">PostView</df810407233>
+														<df810407233 df3781504="ComplexName" df890125482="node">ComplexName</df810407233>												
+													</df36087914>								
+												</df154491269>
+											</df720051040>	
+										</df117031449>			
+										<df117031449 df3781504="RemoveQuest" df80835235="Cancel Quest">
+											<df997723070 df541336717="Quest">	
+												<df96558173 df3781504="displayContent">RemoveQuest</df96558173>
+												<df30630714>QuestID</df30630714>	
+											</df997723070>						
+											<df720051040 df856298222="Click">
+												<df154491269 df107948948="df364380759">	
+													<df1053203872>
+														<df948661592 df3781504="block">true</df948661592>
+														<df948661592 df3781504="blockObject">questlist</df948661592>			
+														<df948661592 df3781504="height">320</df948661592>														
+														<df948661592 df3781504="btnCancel">Abort</df948661592>
+														<df948661592 df3781504="btnClose">Back</df948661592>
+													</df1053203872>
+													<df600288733 df107948948="text">							
+													</df600288733>				
+													<df24447081>You are about to cancel this quest </df24447081>
+													<df36087914>
+														<df810407233 df3781504="WebGateRequest" df890125482="globallist">PostRemove</df810407233>						
+														<df810407233 df3781504="Index" df890125482="node">Index</df810407233>						
+														<df810407233 df3781504="ComplexName" df890125482="node">ComplexName</df810407233>						
+													</df36087914>
+													<df736710500 df55872271="RootNode ResultNode" df541336717="Result">					
+														<df24447081>Message</df24447081>														
+													</df736710500>					
+													<df300361645>
+															<df497116577 df581360679="0">															
+																<df1053203872>
+																	<df948661592 df3781504="object">df261696513-id-</df948661592>
+																	<df948661592 df3781504="query">PluginMemoryActive.df261696513-id-.reloadHtmlTemplate(PluginMemoryActive.df261696513-id-)</df948661592>
+																</df1053203872>															
+															</df497116577>
+															<df497116577 df581360679="1">
+																<df37420978>
+																	<df356247003 df3781504="factionname">$(PluginMemoryActive.df226941788-id-.XMLData).children('FactionName').text()</df356247003>																	
+																</df37420978>															
+																<df1053203872>
+																	<df948661592 df3781504="object">df226941788-id-</df948661592>														
+																	<df948661592 df3781504="query" trigger="object_loadComplete">PluginMemoryActive.df226941788-id-.reloadInternal($(PluginMemoryActive.df261696513-id-.XMLData).find('FactionName:contains({var.factionname})').parent())</df948661592>
+																	<df948661592 df3781504="scrollbars">questlist</df948661592>
+																</df1053203872>
+															</df497116577>
+														</df300361645>								
+												</df154491269>
+											</df720051040>													
+										</df117031449>	
+										<df181884918>
+											<df1053203872>
+												<df948661592 df3781504="scrollbars">questlist</df948661592>
+											</df1053203872>											
+											<df244260765 df846041229="0">									
+												<df58334459>
+												<![CDATA[
+												<div style="border:0px solid ;position:relative;padding-left:10px;height:194px;background:url({ImagePath}images/quest_open_field.gif) no-repeat;" valign="top" >
+												<div align="center" style="color:#ffffff;padding:4px;margin-right:19px;"><b><!--{ComplexName.data}--></b></div>
+												<table width="390" height="150" cellpadding="0" cellspacing="4" border="0" align="center" valign="top" >
+															
+												<tr><td style="color:#ffffff" valign="top" height=20 colspan="3" align="left"><div style="padding-top:4px;float:right;width:180px;color:#B5CECF"><!--{TileName.data}--></div><div style="padding-top:4px;float:right;width:180px;color:#e5a62d"><!--{VendorName.data}--></div><div style="float:right;width:10px;">&nbsp;</div></td>
+												</tr>
+												<tr><td style="color:#ffffff" colspan="3" align="center" height=100><div style="width:350px;border:0px solid red;height:100%;padding-right:20px;"><i><!--{SimpleDescription.data}--></i></div></td></tr>
+												<tr><td width="130"><div class="textButtonsExtraHigh" id="{RemoveQuest.id}" ><!--{RemoveQuest.display}--></div></td><td align="center" width="84"><!--{Progress.data}--></td><td width="160" style="padding-left:10px;"><div class="textButtonsExtra" id="{ViewQuest.id}" switchIndex="1"><!--{ViewQuest.display}--></div></td></tr>
+												</table>
+																					
+											
+												</div>
+												<br>
+												]]>
+												</df58334459>	
+										</df244260765>
+										<df244260765 df846041229="1">
+									
+											<df102700541>
+											<![CDATA[
+											<div id="df135950571-id-">	</div>											
+											<div style="cursor:pointer;" id="Layer1BackFromViewFullQuest" switchIndex="0" class="textButtonsExtra">Back</div>
+											<br>
+											]]>
+											</df102700541>					
+
+										</df244260765>	
+									</df181884918>					
+									</df929108305>
+								</df145063031>
+								<df58334459>
+								<![CDATA[
+									<div align="left">						
+									<table width="100%" cellpadding="0" cellspacing="0" border="0" align="center" height="306">
+									<tr>
+									<td valign="top" style="background:url({ImagePath}images/quests/qi_qf_generic.jpg) no-repeat;" >		
+									<div style="padding-left:4px;padding-top:12px;">							
+									<div style="overflow:hidden;height:340px;position:relative;width:419px;" scrollpanel="true" id="questlist">
+									<!--{df226941788-id-}-->
+									
+									</div></div>									
+															
+									</td>
+									<td valign="top" width="245"><div>
+									<table border="0" cellpadding="0" cellspacing="0" width="245" height="306" >
+									  <tr>
+									    <td width="27" height="50" align="left" valign="top"><img src="{ImagePath}images/quest_banner/quest_banner_background_01.jpg" border="0"></td>
+									    <td width="193" height="50" align="left" valign="top"><img src="{ImagePath}images/quest_banner/quest_banner_background_02.jpg" border="0"></td>
+									    <td width="25" height="50" align="left" valign="top"><img src="{ImagePath}images/quest_banner/quest_banner_background_03.jpg" border="0"></td>
+									  </tr>
+									  <tr>
+									    <td width="18" height="256" align="left" valign="top"><img src="{ImagePath}images/quest_banner/quest_banner_background_04.jpg" border="0"></td>
+									    <td align="left" valign="top" background="{ImagePath}images/quest_banner/quest_banner_background_05.jpg" height="256">
+									     <div style="width:193px;height:256px;"><img src="{ImagePath}images/quests/qi_<!--{IconFileName.data}-->_logo.jpg" border="0"/></div>	
+									    </td>
+									    <td align="left" valign="top"><img src="{ImagePath}images/quest_banner/quest_banner_background_06.jpg" border="0"></td>
+									  </tr>
+									  <tr>
+									    <td width="27" height="58" align="left" valign="top"><img src="{ImagePath}images/quest_banner/quest_banner_background_07.jpg" border="0"></td>
+									    <td align="left" valign="top"><img src="{ImagePath}images/quest_banner/quest_banner_background_08.jpg" border="0"></td>
+									    <td align="left" valign="top"><img src="{ImagePath}images/quest_banner/quest_banner_background_09.jpg" border="0"></td>
+									  </tr>
+									  
+									</table></div>
+									</td>
+									</tr>
+									</table>
+									</div>
+									
+								]]>
+								</df58334459>
+							</df154491269>
+						</df720051040>
+					</df117031449>
+					<df58334459>
+					<![CDATA[
+					<div class="factionthumbicon" ><div id="{IconFileName.id}"><img src="{ImagePath}images/quests/qi_<!--{IconFileName.data}-->_thumb.jpg" border="0" align="absmiddle" /></div></div>
+					]]>
+					</df58334459>
+					<df453297159>
+					<![CDATA[
+					<div >&nbsp;</div>		
+					]]>
+					</df453297159>							
+					<df102700541>
+					<![CDATA[
+<table width="634" border="0" cellpadding="0" cellspacing="0">
+  <tr>
+    <td width="80" height="41" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_01.jpg" border="0"></td>
+    <td width="102" height="41" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_02.jpg" border="0"></td>
+    <td width="22" height="41" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_03.jpg" border="0"></td>
+    <td width="102" height="41" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_04.jpg" border="0"></td>
+    <td width="22" height="41" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_05.jpg" border="0"></td>
+    <td width="102" height="41" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_06.jpg" border="0"></td>
+    <td width="23" height="41" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_07.jpg" border="0"></td>
+    <td width="102" height="41" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_08.jpg" border="0"></td>
+    <td width="79" height="41" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_09.jpg" border="0"></td>
+  </tr>
+  <tr>
+    <td height="80" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_10.jpg" border="0"></td>
+    <td align="left" valign="top" background="{ImagePath}images/quest_background/quest_overview_background_11.jpg"><!--$Pattern.0]--></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_12.jpg" border="0"></td>
+    <td align="left" valign="top" background="{ImagePath}images/quest_background/quest_overview_background_13.jpg"><!--$Pattern.8]--></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_14.jpg" border="0"></td>
+    <td align="left" valign="top" background="{ImagePath}images/quest_background/quest_overview_background_15.jpg"><!--$Pattern.9]--></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_16.jpg" border="0"></td>
+    <td align="left" valign="top" background="{ImagePath}images/quest_background/quest_overview_background_17.jpg"><!--$Pattern.4]--></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_18.jpg" border="0"></td>
+  </tr>
+  <tr>
+    <td height="22" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_19.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_20.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_21.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_22.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_23.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_24.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_25.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_26.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_27.jpg" border="0"></td>
+  </tr>
+  <tr>
+    <td height="80" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_28.jpg" border="0"></td>
+    <td align="left" valign="top" background="{ImagePath}images/quest_background/quest_overview_background_29.jpg"><!--$Pattern.1]--></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_30.jpg" border="0"></td>
+    <td colspan="3" rowspan="5" align="left" valign="top">
+	    <table border="0" cellpadding="0" cellspacing="0">
+		  <tr>
+		    <td width="18" height="47" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_31.jpg" border="0"></td>
+		    <td width="193" height="47" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_32.jpg" border="0"></td>
+		    <td width="15" height="47" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_33.jpg" border="0"></td>
+		  </tr>
+		  <tr>
+		    <td width="18" height="256" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_37.jpg" border="0"></td>
+		    <td align="left" valign="top" background="{ImagePath}images/quest_background/quest_overview_background_38.jpg">
+		    <div id="factionpreview" style="width:193px;height:256px;">&nbsp;</div>
+		    </td>
+		    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_39.jpg" border="0"></td>
+		  </tr>
+		  <tr>
+		    <td width="18" height="48" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_64.jpg" border="0"></td>
+		    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_65.jpg" border="0"></td>
+		    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_66.jpg" border="0"></td>
+		  </tr>
+		</table>
+    </td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_34.jpg" border="0"></td>
+    <td align="left" valign="top" background="{ImagePath}images/quest_background/quest_overview_background_35.jpg"><!--$Pattern.5]--></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_36.jpg" border="0"></td>
+  </tr>
+  <tr>
+    <td height="21" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_40.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_41.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_42.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_43.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_44.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_45.jpg" border="0"></td>
+  </tr>
+  <tr>
+    <td height="80" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_46.jpg" border="0"></td>
+    <td align="left" valign="top" background="{ImagePath}images/quest_background/quest_overview_background_47.jpg"><!--$Pattern.2]--></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_48.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_49.jpg" border="0"></td>
+    <td align="left" valign="top" background="{ImagePath}images/quest_background/quest_overview_background_50.jpg"><!--$Pattern.6]--></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_51.jpg" border="0"></td>
+  </tr>
+  <tr>
+    <td height="21" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_52.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_53.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_54.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_55.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_56.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_57.jpg" border="0"></td>
+  </tr>
+  <tr>
+    <td height="80" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_58.jpg" border="0"></td>
+    <td align="left" valign="top" background="{ImagePath}images/quest_background/quest_overview_background_59.jpg"><!--$Pattern.3]--></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_60.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_61.jpg" border="0"></td>
+    <td align="left" valign="top" background="{ImagePath}images/quest_background/quest_overview_background_62.jpg"><!--$Pattern.7]--></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_63.jpg" border="0"></td>
+  </tr>
+  <tr>
+    <td height="41" align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_67.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_68.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_69.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_70.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_71.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_72.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_73.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_74.jpg" border="0"></td>
+    <td align="left" valign="top"><img src="{ImagePath}images/quest_background/quest_overview_background_75.jpg" border="0"></td>
+  </tr>
+</table>
+					
+					
+					]]>
+					</df102700541>
+				</df929108305>
+			</df54054893>
+		</df135454950>		
+		<df773225941>
+		<![CDATA[
+		<!--GraphicBorderStart-->
+		<div align="center" class="dark_back">
+		<!--{df261696513-id-}-->		
+</div>
+<!--GraphicBorderEnd-->
+		]]>
+		</df773225941>
+	</df307206822>
+	<ObjectData/>
+</df592738975>
+</RootNode>

@@ -1,0 +1,200 @@
+// Decompiled from the shipped class; may need hand fixes to recompile
+/*
+ * Decompiled with CFR 0.152.
+ */
+import java.util.Map;
+import java.util.Set;
+import spenefett.gamelogic.framework.clientcontrol.persist.SFPersistenceStorableCategory;
+import spenefett.gamelogic.message.SFMessageBase;
+import spenefett.util.SFGUID;
+import spenefett.util.SFGameTime;
+
+public class fmx
+extends jwi {
+    private Map ghQ = kvs.cgz();
+    private Set ghR = kvs.cgA();
+    private Map ghS = kvs.cgz();
+
+    @Override
+    public void doTick(SFGameTime sFGameTime) {
+        super.doTick(sFGameTime);
+    }
+
+    @Override
+    public void receiveMessage(SFMessageBase sFMessageBase) {
+        switch (sFMessageBase.caC()) {
+            case 24321: {
+                this.a((iwz)sFMessageBase);
+                break;
+            }
+            case 7179: {
+                this.a((asf)sFMessageBase);
+                break;
+            }
+            case 7190: {
+                this.a((esm)sFMessageBase);
+                break;
+            }
+            case 24325: {
+                this.a((fit)sFMessageBase);
+                break;
+            }
+            default: {
+                super.receiveMessage(sFMessageBase);
+            }
+        }
+    }
+
+    private void a(iwz iwz2) {
+        eym eym2 = (eym)this.MessageDelegator.a(24322, this.getGUID(), iwz2.cC());
+        eym2.KJ = iwz2.ezq;
+        this.MessageDelegator.a(iwz2, eym2);
+        assert (iwz2.ezq != null);
+        if (iwz2.ezq == null) {
+            dkh.c(5, "SFPlayerVillageManagerServer", "handlePlayerVillageCreateRequestMessage() VILLAGEFILENAME == null!");
+            eym2.fm = false;
+            this.MessageDelegator.w(eym2);
+            return;
+        }
+        gep gep2 = new gep();
+        dpt dpt2 = gep2.ko(iwz2.ezq);
+        if (dpt2 == null) {
+            dkh.c(5, "SFPlayerVillageManagerServer", "handlePlayerVillageCreateRequestMessage() Could not parse villagefile: " + iwz2.ezq);
+            assert (false);
+            eym2.fm = false;
+            this.MessageDelegator.w(eym2);
+            return;
+        }
+        if (this.ghR.contains(dpt2.Zv())) {
+            eym2.fm = false;
+            this.MessageDelegator.w(eym2);
+            return;
+        }
+        assert (dpt2.asx());
+        if (!dpt2.asx()) {
+            dkh.c(5, "SFPlayerVillageManagerServer", "handlePlayerVillageCreateRequestMessage() No control point in this village: " + iwz2.ezq);
+            eym2.fm = false;
+            this.MessageDelegator.w(eym2);
+            return;
+        }
+        assert (dpt2.asy() > 0);
+        if (dpt2.asy() <= 0) {
+            dkh.c(5, "SFPlayerVillageManagerServer", "handlePlayerVillageCreateRequestMessage() No control point in this village: " + iwz2.ezq);
+            eym2.fm = false;
+            this.MessageDelegator.w(eym2);
+            return;
+        }
+        SFGUID sFGUID = this.MessageDelegator.aKl();
+        this.ghS.put(sFGUID, new gms(dpt2, iwz2));
+        if (hip.bqA()) {
+            esm esm2 = (esm)this.MessageDelegator.a(7190, this.getGUID(), this.getGUID());
+            esm2.fzX = sFGUID;
+            esm2.aCu = new SFGUID[]{this.MessageDelegator.DT()};
+            this.MessageDelegator.w(esm2);
+            return;
+        }
+        lrr lrr2 = (lrr)this.MessageDelegator.a(7189, this.getGUID(), bvd.cEh);
+        lrr2.a(SFPersistenceStorableCategory.PLAYER_VILLAGE);
+        lrr2.cxD = 1;
+        lrr2.fzX = sFGUID;
+        this.MessageDelegator.d(lrr2);
+        this.ghR.add(dpt2.asB());
+    }
+
+    private jdr[] aQV() {
+        if (this.ghQ.isEmpty()) {
+            return null;
+        }
+        jdr[] jdrArray = new jdr[this.ghQ.size()];
+        int n2 = 0;
+        for (byk byk2 : this.ghQ.values()) {
+            if (jdrArray[n2] == null) {
+                jdrArray[n2] = new jdr();
+            }
+            byk2.a(jdrArray[n2]);
+            ++n2;
+        }
+        return jdrArray;
+    }
+
+    private final void a(fit fit2) {
+        dus dus2 = (dus)this.MessageDelegator.a(24326, this.getGUID(), fit2.cC());
+        dus2.eHk = this.ghQ.keySet().toArray(new SFGUID[this.ghQ.size()]);
+        dus2.eHl = new String[this.ghQ.size()];
+        int n2 = 0;
+        for (byk byk2 : this.ghQ.values()) {
+            dus2.eHl[n2] = byk2.Zv();
+            ++n2;
+        }
+        this.MessageDelegator.d(dus2);
+    }
+
+    private void a(asf asf2) {
+        clz clz2 = (clz)this.MessageDelegator.a(7180, this.getGUID(), asf2.cC());
+        clz2.bu = asf2.bu;
+        clz2.jR = asf2.jR;
+        lfa lfa2 = (lfa)asf2.aH;
+        clz2.bT = this.c(lfa2.kWA);
+        clz2.fm = clz2.bT != null;
+        this.MessageDelegator.w(clz2);
+    }
+
+    private void a(esm esm2) {
+        SFGUID sFGUID = esm2.fzX;
+        SFGUID sFGUID2 = esm2.aCu[0];
+        assert (sFGUID != null);
+        assert (sFGUID2 != null);
+        gms gms2 = (gms)this.ghS.remove(sFGUID);
+        assert (gms2 != null);
+        dpt dpt2 = (dpt)gms2.fGI;
+        iwz iwz2 = (iwz)gms2.fGJ;
+        eym eym2 = (eym)this.MessageDelegator.a(24322, this.getGUID(), iwz2.cC());
+        eym2.KJ = iwz2.ezq;
+        this.MessageDelegator.a(iwz2, eym2);
+        eym2.fIv = sFGUID;
+        eym2.fm = true;
+        byk byk2 = new byk();
+        byk2.a(this);
+        byk2.dV(sFGUID2);
+        byk2.setGUID(sFGUID);
+        this.ghQ.put(byk2.getGUID(), byk2);
+        this.MessageDelegator.a(byk2);
+        byk2.a(dpt2);
+        this.MessageDelegator.w(eym2);
+    }
+
+    private SFGUID c(jdr jdr2) {
+        assert (jdr2.FileName != null);
+        gep gep2 = new gep();
+        dpt dpt2 = gep2.ko(jdr2.FileName);
+        if (dpt2 == null) {
+            dkh.c(5, "SFPlayerVillageManagerServer", "handlePlayerVillageCreateRequestMessage() Could not parse villagefile: " + jdr2.FileName);
+            assert (false);
+            return null;
+        }
+        if (this.ghR.contains(dpt2.Zv())) {
+            return null;
+        }
+        assert (dpt2.asx());
+        if (!dpt2.asx()) {
+            dkh.c(5, "SFPlayerVillageManagerServer", "handlePlayerVillageCreateRequestMessage() No control point in this village: " + jdr2.FileName);
+            return null;
+        }
+        assert (dpt2.asy() > 0);
+        if (dpt2.asy() <= 0) {
+            dkh.c(5, "SFPlayerVillageManagerServer", "handlePlayerVillageCreateRequestMessage() No control point in this village: " + jdr2.FileName);
+            return null;
+        }
+        this.ghR.add(dpt2.asB());
+        byk byk2 = new byk();
+        byk2.a(this);
+        byk2.setGUID(this.MessageDelegator.DT());
+        byk2.dV(jdr2.jR);
+        this.ghQ.put(byk2.getGUID(), byk2);
+        this.MessageDelegator.a(byk2);
+        byk2.a(dpt2);
+        byk2.b(jdr2);
+        return byk2.getGUID();
+    }
+}
+

@@ -1,0 +1,52 @@
+//Final Sample
+
+#include "shaderconfig.frag"
+
+
+texture SceneColor  : REPTextureSceneColor = NULL;
+
+
+
+sampler2D SceneColorSampler = sampler_state
+{
+    Texture = <SceneColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Point;
+    MagFilter = Linear;
+    MipFilter = Linear;
+#endif	
+};
+
+
+
+
+float4 NoLight( float2 Tex : TEXCOORD0 ) : COLOR0
+{
+    return tex2D( SceneColorSampler, Tex );
+}
+
+
+
+
+
+//
+//
+
+technique FinalSample
+{
+    pass P0
+    {
+    	Texture[1] = NULL;
+    
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+   
+        VertexShader = null;
+        PixelShader = compile ps_1_1 NoLight();
+        ZEnable = false;
+    
+    }
+}

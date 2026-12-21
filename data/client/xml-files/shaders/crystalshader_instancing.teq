@@ -1,0 +1,188 @@
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "sampler.frag"
+#include "texture.frag"
+#include "environment.frag"
+
+#include "instancing.frag"
+#include "shadowmap.frag"
+
+#include "ssao.frag"
+#include "lighting.frag"
+
+//Tell that this one is transparent
+bool Transparent : REInfoTransparent = true;
+
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+
+
+struct VS_OUTPUT_TERR
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float3 Light: COLOR1;
+    float2 Tex  : TEXCOORD0;
+    float3 Normal : TEXCOORD2;
+    float3 ViewVec: TEXCOORD3;
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   : TEXCOORD4;
+#endif
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos : TEXCOORD5;
+#endif
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+	//Instancing data
+	float4 WMat1 : TEXCOORD5;
+	float4 WMat2 : TEXCOORD6;
+	float4 WMat3 : TEXCOORD7;
+	float4 WMat4 : TEXCOORD8;
+};
+
+texture Texture0 : REPTexture0 = NULL;
+texture Texture1 : REPTexture1 = NULL;
+
+sampler NormalSampler = sampler_state
+{
+	texture = (Texture1);
+    AddressU = WRAP;
+    AddressV = WRAP;
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+
+VS_OUTPUT_TERR VS(VS_INPUT Input)
+{
+    VS_OUTPUT_TERR Out = (VS_OUTPUT_TERR)0;
+
+	SFMatrix WMat;
+	WMat[0] = Input.WMat1;
+	WMat[1] = Input.WMat2;
+	WMat[2] = Input.WMat3;
+	WMat[3] = Input.WMat4;
+	
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+   
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    float4 WorldPos = mul(Input.Pos,WMat);
+
+    Out.Pos  = mul(WorldPos, VIEW_PROJECTION_MATRIX);             // position (projected)		
+#ifdef SHADER_SHADOW_ENABLE
+	Out.WorldPos = WorldPos;
+#endif
+#ifdef DEPTH_WRITE_ENABLE	
+	Out.ZPos = Out.Pos.z;
+#endif
+	
+    
+    float Diff = saturate(dot(WorldNorm, L));
+    
+    Out.Diff = saturate((Diff * PLANET_LIGHTCOLOR_COMMON)  + ATMOSPHERE_AMBIENT);
+    
+    float3 LDir = CalculateSpeneBumpLightQuat(WorldNorm,L);
+
+    float3 ViewVec = mul(WorldPos,VIEW_MATRIX);
+	ViewVec = normalize(ViewVec);
+    float3 R = normalize(reflect(ViewVec,WorldNorm));
+    
+    Out.Light.xyz = normalize(LDir);
+	Out.ViewVec = ViewVec;
+	Out.Normal = WorldNorm;
+	
+    
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT_TERR Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+	
+	float4 Color;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	float3 Normal = (tex2D(NormalSampler,Input.Tex)-0.5f)*2;
+	float3 Normal2 = (tex2D(NormalSampler,Input.Tex/8));
+	Normal = (Normal + Input.Normal)/2;
+	float3 R = reflect(Input.ViewVec,Normal);
+	
+	float4 Local_Reflection = texCUBE(Environment_Sampler,R);
+	float DiffDot = saturate(dot(Normal,Input.Light));
+	float4 Diff = DiffDot * PLANET_LIGHTCOLOR_COMMON + ATMOSPHERE_AMBIENT;
+	float f = abs(dot(R,Normal2));
+	Color = Local_Reflection + BaseTex;
+	Color *= Diff;
+	
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	L = MaskShadowBySunFacing(L, Input.Normal, -PLANET_LIGHTDIR_COMMON);   // #296 back-face bleed gate
+	Color = GetShadowValue(Color,L);
+#endif
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+	Color.w = f;
+	
+	Out.Color = Color;
+	Out.Effect = 0;
+#ifdef SSAO_ENABLE
+	Out.Depth = SSAO_getZVal(Input.ZPos);
+#endif
+	
+	return Out;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = RED|BLUE|GREEN;
+
+        AlphaBlendEnable = true;
+        SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = false;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+    }
+}

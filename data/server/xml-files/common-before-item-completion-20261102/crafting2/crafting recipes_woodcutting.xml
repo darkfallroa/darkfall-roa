@@ -1,0 +1,64 @@
+<XML>
+    <VersionInformation Incremental="0" Major="0" Minor="3"/>
+
+ 	<SFRecipe ResourceName="r_wood" Quantity="2" Difficulty="0.1" 
+ 		DurationMultiplier="0.5" RequiredResourceName="r_living creatures">
+		<SFIngredient ResourceName="r_timber" Quantity="5" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_woodcutting" SkillLevel="1.0" 
+			InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+
+	<SFRecipe ResourceName="r_shovel" Quantity="1" Difficulty="0.0" 
+		DurationMultiplier="1.0" RequiredResourceName="r_living creatures">
+		<SFIngredient ResourceName="r_wood" Quantity="3" FractionLoss="10.0" />
+		<SFIngredient ResourceName="r_iron ingot" Quantity="1" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_woodcutting" SkillLevel="1.0" 
+			InheritancePortion="0.5" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+	
+ 	<SFRecipe ResourceName="r_front door" Quantity="1" Difficulty="0.0" 
+ 		DurationMultiplier="1.0" RequiredResourceName="r_living creatures">
+		<SFIngredient ResourceName="r_wood" Quantity="10" FractionLoss="10.0" />
+		<SFIngredient ResourceName="r_iron ingot" Quantity="2" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_woodcutting" SkillLevel="1.0" 
+			InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+
+ 	<SFRecipe ResourceName="r_player house ladder item" Quantity="1" Difficulty="0.0" 
+ 		DurationMultiplier="1.0" RequiredResourceName="r_living creatures">
+ 		<SFIngredient ResourceName="r_wood" Quantity="100" FractionLoss="10.0" />
+		<SFIngredient ResourceName="r_wood" Quantity="10" FractionLoss="10.0" />
+		<SFIngredient ResourceName="r_iron ingot" Quantity="1" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_woodcutting" SkillLevel="1.0" 
+			InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+
+ 	<SFRecipe ResourceName="r_camp fire item" Quantity="1" Difficulty="0.0"
+ 		DurationMultiplier="1.0" RequiredResourceName="r_living creatures">
+		<SFIngredient ResourceName="r_wood" Quantity="8" FractionLoss="10.0" />
+		<SFIngredient ResourceName="r_iron ingot" Quantity="3" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_woodcutting" SkillLevel="25.0" 
+			InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+	
+	<SFRecipe Difficulty="0.0" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine raft_01">
+        <SFIngredient FractionLoss="0.0" Quantity="1000" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="1.0" Quantity="100" ResourceName="r_wood"/>
+        <SFIngredient FractionLoss="1.0" Quantity="20" ResourceName="r_iron ingot"/>
+        <SFIngredient FractionLoss="1.0" Quantity="10" ResourceName="r_cloth"/>
+        <SFRequiredSkill InheritancePortion="4.0" SkillLevel="50.0"
+            SkillName="s_woodcutting" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+	<SFRecipe Difficulty="0.0" DurationMultiplier="2.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_Figurine Small Ship_01">
+        <SFIngredient FractionLoss="0.0" Quantity="4500" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="1.0" Quantity="2200" ResourceName="r_wood"/>
+        <SFIngredient FractionLoss="1.0" Quantity="450" ResourceName="r_iron ingot"/>
+        <SFIngredient FractionLoss="1.0" Quantity="550" ResourceName="r_cloth"/>
+        <SFRequiredSkill InheritancePortion="4.0" SkillLevel="75.0"
+            SkillName="s_woodcutting" UseInCraftingCheck="true"/>
+    </SFRecipe>
+	
+</XML>

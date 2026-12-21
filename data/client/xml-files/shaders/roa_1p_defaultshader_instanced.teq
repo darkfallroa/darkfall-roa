@@ -1,0 +1,10 @@
+// #423 prop instancing: the shaderdefault family, instanced. Same material as roa_1p_defaultshader.teq;
+// the world matrix comes from the per-instance stream (INSTANCE_WORLDMAT, TEXCOORD5..8) instead of the
+// object block, and the engine draws every group of identical meshes with one call. The engine switch
+// DF_INSTANCING=0 aliases this name back to roa_1p_defaultshader.teq (SFRenderShaderResourceManager).
+#define NO_NMMAP
+#define INSTANCED
+#include "instancing.frag"
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+#include "roa_1pshader.teq"

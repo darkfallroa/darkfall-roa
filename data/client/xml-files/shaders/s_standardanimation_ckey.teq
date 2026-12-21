@@ -1,0 +1,123 @@
+// Shadow caster for SKINNED meshes whose main pass is an alpha cutout (colour key).
+//
+// s_standardAnimation.teq -- the shadow shader every animated/skinned material uses -- emits
+// VS_SHADOWMAP_OUTPUT_NO_TEXTURE and runs ShadowMapPSNoTexture(), i.e. it has NO texture path at
+// all. A skinned cutout therefore cast its OPAQUE silhouette: field report 2026-09-11, the spikes
+// on a shulgan drake's head shadowing as one solid block. Static meshes already had the answer --
+// roa_shadow.teq clips whenever its wrapper does `#define ALPHATEST`, which is what
+// s_standard_ckey*.teq do -- but there was no equivalent for the skinned path, so no material
+// could opt in. This file is that equivalent.
+//
+// It is s_standardAnimation.teq with three changes and nothing else:
+//   1. VS_SHADOWMAP_OUTPUT instead of VS_SHADOWMAP_OUTPUT_NO_TEXTURE (adds Tex : TEXCOORD0),
+//   2. the texcoord is forwarded -- VS_INPUT ALREADY declared `float3 Tex0 : TEXCOORD0` and simply
+//      discarded it, so no vertex declaration or mesh re-export is involved,
+//   3. ShadowMapPS() instead of ShadowMapPSNoTexture().
+// The skinning maths is untouched, so a material that switches to this casts exactly the same
+// shadow it did before, minus the texels its own alpha rejects.
+//
+// texture.frag is included for SHADOWMAPSAMPLER (= ShadowMapSampler, bound to <Tex0>, the
+// material's first texture); s_standardAnimation.teq never needed it. The clip itself lives in
+// ShadowMapPS and is gated on SHADER_SHADOW_USE_ALPHA with SHADER_SHADOW_ALPHA_THRESHOLD, both from
+// shaderconfig.frag, which is already the first include below. That threshold was 0.3f when this
+// file was written; since 2026-09-20 it is 127/255 = 0.498, the main pass's own ALPHA_TEST_VALUE, so
+// a cutout no longer casts a fatter silhouette than it draws.
+//
+// AlphaTestEnable stays FALSE on purpose: the rejection is the clip() in the pixel shader, not
+// fixed-function alpha test. roa_shadow.teq's ALPHATEST path does exactly the same.
+
+#include "shaderconfig.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "spenebump.frag"
+#include "planets.frag"
+#include "sampler.frag"
+#include "texture.frag"
+#include "fog.frag"
+#include "mathconstants.frag"
+#include "atmosphere.frag"
+#include "shadowmap.frag"
+
+
+// Matrix Pallette
+static const int MAX_MATRICES = 26;
+float4x3    mWorldMatrixArray[MAX_MATRICES] : REAnimWorldMatrixArray;
+
+
+
+///////////////////////////////////////////////////////
+
+struct VS_INPUT
+{
+    float4  Pos             : POSITION;
+    float4  BlendWeights    : BLENDWEIGHT;
+    float4  BlendIndices    : BLENDINDICES;
+    float3  Normal          : NORMAL;
+    float3  Tex0            : TEXCOORD0;
+};
+
+
+
+
+
+
+VS_SHADOWMAP_OUTPUT VShade_2Weight(VS_INPUT i)
+{
+    VS_SHADOWMAP_OUTPUT   o = (VS_SHADOWMAP_OUTPUT)0;
+    float3      Pos = 0.0f;
+    //float3      Normal = 0.0f;
+    float       LastWeight = 0.0f;
+
+    // Compensate for lack of UBYTE4 on Geforce3
+    int4 IndexVector = D3DCOLORtoUBYTE4(i.BlendIndices);
+
+    // cast the vectors to arrays for use in the for loop below
+    float BlendWeightsArray[4] = (float[4])i.BlendWeights;
+    int   IndexArray[4]        = (int[4])IndexVector;
+
+    // calculate the pos/normal using the "normal" weights
+    //        and accumulate the weights to calculate the last weight
+
+    LastWeight = BlendWeightsArray[0];
+
+    Pos = mul(i.Pos, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+
+    LastWeight = 1.0f - LastWeight;
+
+    // Now that we have the calculated weight, add in the final influence
+    Pos += (mul(i.Pos, mWorldMatrixArray[IndexArray[1]]) * LastWeight);
+
+    // transform position from world space into view and then projection space
+    o.Pos = mul(float4(Pos.xyz, 1.0f), SHADOW_VIEW_PROJECTION_MATRIX);
+	o.ScreenPos = o.Pos;
+
+	// the only addition to the vertex path: carry the UV so the pixel shader can reject
+	// the transparent texels instead of stamping the whole quad into the shadow map.
+	o.Tex = i.Tex0.xy;
+
+    return o;
+}
+
+
+
+
+//////////////////////////////////////
+//
+//////////////////////////////////////
+technique t0
+{
+    pass p0
+    {
+    	FogEnable = FALSE;
+
+        AlphaTestEnable = FALSE;
+        AlphaBlendEnable = FALSE;
+
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+       	CullMode = CW;
+
+    	VertexShader = compile vs_3_0 VShade_2Weight();
+        PixelShader  = compile ps_3_0 ShadowMapPS();
+    }
+}

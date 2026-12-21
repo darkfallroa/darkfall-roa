@@ -1,0 +1,20 @@
+// Overhead quest marker (the "!" and the turn-in "?").
+//
+// This is roa_1ps_metalrotate.teq with the metal taken out. That shader was copied onto the
+// quest icons from the GM/admin badge, and it carries ENV_MAP_REFLECT: the glyph's colour is
+// its texture multiplied by the environment cubemap, sampled along the reflection of the VIEW
+// direction. The icon is an extruded 3D "!", so the bar and the dot are separate solids with
+// their own side normals and each one's reflection rolls around it independently as the camera
+// moves - which reads in game as the bar and the dot each pivoting to face you, and as the pair
+// inverting when you look from above. A marker has to read the same from everywhere, so it gets
+// no reflection.
+//
+// Kept: ANIMATE_ROTATEY, the slow spin that is the marker's whole visual language.
+// Added: DOUBLESIDED, so the glyph is legible from behind rather than culled for half its turn.
+//        ALPHABLEND, so the texture's alpha cuts the glyph out instead of being written flat.
+
+#define ALPHABLEND
+#define DOUBLESIDED
+#define NO_NMMAP
+#define ANIMATE_ROTATEY 1.0
+#include "roa_1pshader.teq"

@@ -1,0 +1,65 @@
+//DownSample 4 to alpha
+
+#include "shaderconfig.frag"
+#include "PP_Include.frag"
+
+
+texture SourceColor : REPTextureSourceColor = NULL;
+
+
+sampler2D SrcColorSampler =
+sampler_state
+{
+    Texture = <SourceColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+#ifdef SET_SAMPLERSTATE
+    MinFilter = Linear;
+    MagFilter = Linear;
+    MipFilter = Linear;
+#endif	
+};
+
+
+
+static const float3 BandW = { 0.2125f, 0.7154f, 0.0721f };
+
+float4 DownFilter( in float2 Tex : TEXCOORD0 ) : COLOR0
+{
+	float3 Texture = tex2D( SrcColorSampler, Tex);
+	//Do an intensity check
+	//float Intensity = saturate(dot((float3)Texture,BandW) - IntensityCheck);
+	float Intensity = saturate(dot(Texture,BandW) - IntensityCheck);
+	//return (Texture  * Intensity);
+	float3 Temp = (Texture*Intensity);
+	//Temp += Intensity*IntensityCheck;
+	return float4(Temp,1.0f);
+}
+
+
+
+
+//
+//
+
+technique DownSample
+<
+  float ScaleX = 0.25f;
+  float ScaleY = 0.25f;
+>
+{
+    pass P0
+    {
+    	Texture[1] = NULL;
+        Lighting       = false;
+        AlphaBlendEnable = FALSE;
+        AlphaTestEnable = FALSE;
+        ZEnable = TRUE;
+	ZWriteEnable = TRUE;
+   
+        VertexShader = null;
+        PixelShader = compile ps_2_0 DownFilter();
+        ZEnable = false;
+    
+    }
+}

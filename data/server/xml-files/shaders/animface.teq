@@ -1,0 +1,193 @@
+
+#include "shaderconfig.frag"
+
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "spenebump.frag"
+#include "planets.frag"
+#include "sampler.frag"
+#include "fog.frag"
+#include "mathconstants.frag"
+#include "atmosphere.frag"
+#include "object.frag"
+#include "lighting.frag"
+
+#include "texture.frag"
+
+// Matrix Pallette
+static const int MAX_MATRICES = 26;
+float4x3    mWorldMatrixArray[MAX_MATRICES] : REAnimWorldMatrixArray;
+
+texture Tex1 : REPTexture1;
+texture Tex2 : REPTexture2;
+
+sampler Tex1Sampler = sampler_state
+{
+	texture = (Tex1);
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+sampler Tex2Sampler = sampler_state
+{
+	texture = (Tex2);
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+
+
+float4 AmbMaterial : REPMaterialAmbient = { 0.0f, 0.0f, 0.0f, 0.0f };
+float4 DiffMaterial : REPMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+float PowerMaterial : REPMaterialPower = 0.0f;
+
+///////////////////////////////////////////////////////
+
+struct VS_INPUT
+{
+    float4  Pos             : POSITION;
+    float4  BlendWeights    : BLENDWEIGHT;
+    float4  BlendIndices    : BLENDINDICES;
+    float3  Normal          : NORMAL;
+    float3  Tex0            : TEXCOORD0;
+};
+
+
+struct VS_OUTPUT
+{
+    float4  Pos     : POSITION;
+    float4  Diffuse : COLOR0;
+    float4  Spec 	: COLOR1;
+    float2  Tex0    : TEXCOORD0;
+    float2  Tex1    : TEXCOORD1;
+    float3  Tex2    : TEXCOORD2;
+    float   Fog	    : FOG;
+};
+
+
+
+
+
+VS_OUTPUT VShade_2Weight(VS_INPUT i)
+{
+    VS_OUTPUT   o;
+    float3      Pos = 0.0f;
+    float3      Normal = 0.0f;    
+    float       LastWeight = 0.0f;
+    
+    // Compensate for lack of UBYTE4 on Geforce3
+    int4 IndexVector = D3DCOLORtoUBYTE4(i.BlendIndices);
+
+    // cast the vectors to arrays for use in the for loop below
+    float BlendWeightsArray[4] = (float[4])i.BlendWeights;
+    int   IndexArray[4]        = (int[4])IndexVector;
+    
+    // calculate the pos/normal using the "normal" weights 
+    //        and accumulate the weights to calculate the last weight
+
+    LastWeight = BlendWeightsArray[0];
+        
+    Pos = mul(i.Pos, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+    Normal = mul(i.Normal, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+
+    LastWeight = 1.0f - LastWeight; 
+
+    // Now that we have the calculated weight, add in the final influence
+    Pos += (mul(i.Pos, mWorldMatrixArray[IndexArray[1]]) * LastWeight);
+    Normal += (mul(i.Normal, mWorldMatrixArray[IndexArray[1]]) * LastWeight); 
+
+    // normalize normals
+    Normal = normalize(Normal);
+    
+    
+    float3 ViewVec = normalize(Pos - EYE_POS);
+    float3 R = normalize(reflect(ViewVec,Normal));
+    
+    float Spec = dot(-ViewVec,Normal);
+    
+    o.Spec = pow(Spec,8)*NORMAL_FACE_OILINESS*(1.0f - (AmbMaterial.x*0.5f));
+    o.Spec.w = 0.0f;
+    
+    // transform position from world space into view and then projection space
+    o.Pos = mul(float4(Pos.xyz, 1.0f), VIEW_PROJECTION_MATRIX);
+
+
+    // Shade (Ambient + etc.)
+    o.Diffuse.xyz = saturate((max(0.0f,dot(Normal,-PLANET_LIGHTDIR_COMMON)) * PLANET_LIGHTCOLOR_COMMON * DiffMaterial) +  ATMOSPHERE_AMBIENT);
+    o.Diffuse.xyz = saturate(o.Diffuse.xyz + 0.3f);
+    o.Diffuse.w = 0.0f;
+    //o.Diffuse.w = GUIDRand;
+    o.Spec *= o.Diffuse;
+
+    // copy the input texture coordinate through
+    o.Tex0  = i.Tex0.xy;
+    o.Tex1  = i.Tex0.xy + GUIDRand;
+    o.Tex2  = R;
+    
+    o.Fog = CalculateFog(o.Pos.z);
+
+
+    return o;
+}
+
+float4 PShade(VS_OUTPUT Input) : COLOR
+{
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex0);
+	
+	float4 OrigTex = BaseTex;
+	
+	BaseTex *= DiffMaterial;
+	
+	//BaseTex = lerp(OrigTex,BaseTex,OrigTex.a);
+	
+	
+	float4 PainTex = tex2D(Tex1Sampler,Input.Tex1);
+	float4 Skin = texCUBE(Tex2Sampler,Input.Tex2);
+	
+	Out = BaseTex * (1.0f - (PainTex*AmbMaterial.x));
+	Out *= Input.Diffuse;
+	Out += Skin*Input.Spec*Out;
+	
+	Out.a = 0.0f;
+	
+	if (OrigTex.a < 0.02)
+		Out.a = 1.0f;		
+	
+	
+	
+	return Out;
+
+}
+
+
+//////////////////////////////////////
+// Techniques specs follow
+//////////////////////////////////////
+technique t0
+{
+    pass p0
+    {
+    	FogEnable = true;
+
+        AlphaTestEnable = true;
+        ALPHAREF = 255;
+        ALPHAFUNC = NOTEQUAL;
+        
+        AlphaBlendEnable = false;
+        ZEnable = true;
+		ZWriteEnable = true;
+       	CullMode = CCW;
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+    
+    	VertexShader = compile vs_1_1 VShade_2Weight();
+        PixelShader = compile ps_1_1 PShade();
+    }
+}
+

@@ -1,0 +1,173 @@
+
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "sampler.frag"
+#include "texture.frag"
+#include "lighting.frag"
+
+
+
+texture Texture0 : REPTexture0 = NULL;
+texture Texture1 : REPTexture1 = NULL;
+texture Texture2 : REPTexture2 = NULL;
+texture Texture3 : REPTexture3 = NULL;
+
+sampler NormalSampler = sampler_state
+{
+	texture = (Texture1);
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+//static const float4 LavaColor1 = {0.8f, 0.8f, 0.4f, 1.0f};
+//static const float4 LavaColor2 = {1.0f, 1.0f, 0.5f, 0.0f};
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+	float2 Tex2 : TEXCOORD1;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    SFMatrix WVP = OBJECT_WVP;
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+   
+    Out.Pos  = mul(Input.Pos, WVP);             // position (projected)
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    float3 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+
+    
+    float Diff = saturate(dot(WorldNorm, L));
+    
+    Out.Diff = Diff  + ATMOSPHERE_AMBIENT;
+	float Time = abs(sin((TOTAL_TIME+Input.Pos.y + Input.Pos.x + Input.Pos.z)*1.31f));
+	Out.Diff.w = Time*Time*Time;
+	float Angle = sin( (TOTAL_TIME+Input.Tex.x + Input.Tex.y) * 0.01f);
+	Angle *= SF_PI/10.0f;
+	float Angle2 = -Angle;
+    //Out.Diff.w = PowerMaterial;
+    float2 NewTex = SFVector2Rotate(Input.Tex,Angle);
+    Out.Tex  = Input.Tex + TOTAL_TIME*0.1f;
+	//Out.Tex2 = SFVector2Rotate(Input.Tex,Angle);
+	Out.Tex2.x = Input.Tex.x - frac(WorldPos.x + WorldPos.y + WorldPos.z + Input.Tex.x + Input.Tex.y + (TOTAL_TIME*0.1f));
+	Out.Tex2.y = Input.Tex.y - frac(WorldPos.x * WorldPos.y * WorldPos.z * Input.Tex.x * Input.Tex.y + (TOTAL_TIME*0.13f));
+	Out.Tex2 = Input.Pos.xz*0.03f;
+	//Out.Tex2.y = Input.Tex.y + frac(TOTAL_TIME * 0.1f);
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+float4 PS1_1(VS_OUTPUT Input) : COLOR
+{
+	
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	float4 BaseTex2 = tex2D(DEFAULT_SAMPLER_2,Input.Tex2);
+
+	float a = BaseTex.a + 0.3f;
+	float b = BaseTex2.a + 0.3f;
+	float ab = a*b;
+	//float dotter = CalculateSpeneBumpPixel(BaseTex,Input.Light);
+	Out = BaseTex;
+	Out.xyz *= (ab) * Input.Diff.a * 2;
+	Out *= Input.Diff;
+	//float dotter = CalculateSpeneBumpPixelReflect_2(Out,Input.Light);
+	
+	Out.a = BaseTex.a * Input.Diff.a/2;
+	return Out;
+}
+
+float4 LavaPS(VS_OUTPUT Input) : COLOR
+{
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	
+	float rnd = 0.0f;
+	float f = 1.0f;
+	float2 TexCOORD = Input.Tex2 + TOTAL_TIME*0.01f;
+	float2 TexCOORD2 = Input.Tex2 -TOTAL_TIME*0.01f;
+	for (int i=0; i < 4; i++)
+	{
+		float4 Noise = tex2D(NormalSampler,TexCOORD * f);
+		//Noise -= 0.5f;
+		//Noise *= 4;
+		rnd += ((Noise.x + Noise.y + Noise.z)/3)/f;
+		//rnd += ((Noise.x + Noise.y + Noise.z)/3)/f;
+		//rnd += frac(RANDOM_VALUE);
+		//f += frac(RANDOM_VALUE);
+		f *= 4.7f;
+	}
+	
+	TexCOORD = Input.Tex2;
+	TexCOORD += rnd * 0.5f;
+	float4 Tex = tex2D(DEFAULT_SAMPLER_2,TexCOORD);
+	float4 Noise2 = tex2D(DEFAULT_SAMPLER_2,TexCOORD2*rnd);
+	Out = BaseTex;
+	float4 Lava = Tex /* LavaColor2*/ * (rnd + 0.1f) * 1.0f * Noise2;
+	//Out += BaseTex.a * Lava;
+	Out = Lava;
+	Out += saturate(Lava.a-0.2f)*4*LAVA_COLOR;
+	Out.a = 0.0f;//Tex.a * Input.Diff.a/2;
+	return Out;
+}
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaBlendEnable = false;
+        AlphaTestEnable = false;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_1_1 VS();
+        PixelShader  = compile ps_1_1 PS1_1();
+    }
+}

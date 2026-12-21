@@ -1,0 +1,177 @@
+// Issue #294 -- Filmic Tone color-grade pass.
+// SELF-CONTAINED standalone fullscreen shader (loaded via roa_grade.xml, same mechanism as
+// roa_fxaa.xml). Runs FIRST, on the pre-bloom scene: SFPostProcessManager renders the
+// pre-bloom frame into GradeTexture and this shader draws the graded quad onward before bloom/combine/FXAA.
+//
+// The LOOK lives in the volume LUT (baked by tools/lutbake/lutbake.py -- filmic curve + grade),
+// NOT in shader math: retuning the game's look is a texture rebake, never a shader edit.
+
+#include "shaderconfig.frag"
+
+texture SceneColor : REPTextureSceneColor;   // the final-combine LDR frame (GradeTexture)
+texture GradeLUT;                            // 64^3 volume LUT, declared+loaded via roa_grade.xml TextureReqs
+
+// Blend between the original (0) and fully graded (1) frame. Plain named parameter set by
+// SFPostProcessManager via GetParameterByName("Grade_Strength") -- the FXAA_Subpix idiom.
+float Grade_Strength = 0.75f;
+
+texture GradeLUT_B;                          // incoming mood LUT during a crossfade (or same as GradeLUT)
+float Grade_Blend = 0.0f;                    // 0 = LUT A only, 1 = LUT B only; set by SFPostProcessManager
+
+// #294 time-of-day LUT layer -- second grade stage, tod(zone(c)), applied AFTER the zone/mood stage
+// above. Same idiom as GradeLUT/GradeLUT_B/Grade_Blend/Grade_Strength (plain named params + volume
+// LUTs set by SFPostProcessManager); GradeTodLUT/GradeTodLUT_B/Tod_Blend crossfade between tod
+// phases (dawn/day/dusk/night) the exact same way the mood pair crossfades between zone moods.
+texture GradeTodLUT;                         // 64^3 volume LUT for the settled/base tod phase (LUT A)
+texture GradeTodLUT_B;                       // incoming tod phase during a crossfade (or same as GradeTodLUT)
+float Tod_Blend = 0.0f;                      // 0 = tod LUT A only, 1 = tod LUT B only; set by SFPostProcessManager
+// FAIL-SAFE default 0.0 (native uploads 1.0 when it drives the stage): an UNBOUND volume texture
+// samples BLACK in DX9, so a shader-ahead-of-DLL deploy with strength 1.0 renders the whole frame
+// black except edge-fade pixels (observed 2026-07-10). Default-off makes any half-deployed or
+// native-failure state degrade to a no-op stage instead.
+float Tod_Strength = 0.0f;                   // plain named param (FXAA_Subpix/Grade_Strength idiom); not user-facing
+
+sampler2D SceneSampler =
+sampler_state
+{
+    Texture = <SceneColor>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+    MinFilter = Point;   // 1:1 texel copy, no resampling
+    MagFilter = Point;
+};
+
+sampler3D GradeLUTSampler =
+sampler_state
+{
+    Texture = <GradeLUT>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+    AddressW = Clamp;
+    MinFilter = Linear;
+    MagFilter = Linear;
+};
+
+sampler3D GradeLUTSamplerB =
+sampler_state
+{
+    Texture = <GradeLUT_B>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+    AddressW = Clamp;
+    MinFilter = Linear;
+    MagFilter = Linear;
+};
+
+// #294 time-of-day: samplers mirror the GradeLUT/GradeLUT_B states above exactly.
+sampler3D GradeTodLUTSampler =
+sampler_state
+{
+    Texture = <GradeTodLUT>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+    AddressW = Clamp;
+    MinFilter = Linear;
+    MagFilter = Linear;
+};
+
+sampler3D GradeTodLUTSamplerB =
+sampler_state
+{
+    Texture = <GradeTodLUT_B>;
+    AddressU = Clamp;
+    AddressV = Clamp;
+    AddressW = Clamp;
+    MinFilter = Linear;
+    MagFilter = Linear;
+};
+
+// 64^3 LUT: map [0,1] onto texel CENTERS so black/white land exactly on the first/last texel.
+static const float LUT_SCALE  = 63.0f / 64.0f;
+static const float LUT_OFFSET = 0.5f / 64.0f;
+
+struct VS_INPUT  { float4 Pos : POSITION; float2 Tex : TEXCOORD0; };
+struct VS_OUTPUT { float4 Pos : POSITION; float2 Tex : TEXCOORD0; };
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+    Out.Pos = Input.Pos;
+    Out.Tex = Input.Tex;
+    return Out;
+}
+
+// EDGE-AWARE GRADE (grey-rim fix experiment): the rim on silhouettes against BRIGHT backgrounds
+// (day sky, night clouds, orange sky - gated purely by background brightness; weather fog kills it)
+// is the nonlinear grade curve acting on anti-aliased EDGE-MIX pixels: grade(mix(fg,bg)) lands on a
+// desaturated band that neither endpoint has. AA amount can't fix it (mixing IS anti-aliasing) and
+// reshaping the LUT curve never fixed it (16-bit, luminance-domain both failed). Fix: fade the grade
+// toward passthrough on high-contrast edge ramps only - a 1-2px seam where graded vs ungraded is
+// visually indistinguishable, but the band never forms. 4 extra taps at backbuffer res (cheap).
+// EDGE_FADE_START/END tune the luminance-gradient window (start: below = full grade; end: above =
+// no grade on that pixel).
+static const float EDGE_FADE_START = 0.08f;
+static const float EDGE_FADE_END   = 0.30f;
+
+float4 PS(VS_OUTPUT Input) : COLOR0
+{
+    float4 c = tex2D(SceneSampler, Input.Tex);
+    float3 uvw = c.rgb * LUT_SCALE + LUT_OFFSET;
+    float3 gradedA = tex3D(GradeLUTSampler,  uvw).rgb;
+    float3 gradedB = tex3D(GradeLUTSamplerB, uvw).rgb;
+    float3 graded  = lerp(gradedA, gradedB, Grade_Blend);   // mood crossfade
+
+    // Per-channel max gradient over the 8-neighborhood. Fixed ~1-texel offset (exact texel size not
+    // critical; productize with a real TexelSize uniform if this ships). Per-channel (not luma):
+    // luma under-weights orange/blue contrast (night clouds, orange sky patches). 8 taps (not 4):
+    // axis-only taps miss diagonal edges and small bright patches behind foliage gaps. No absolute-
+    // brightness gate: contrast IS the signal - a night cloud is dim in absolute terms but the
+    // gradient against dark foliage is large, and that is exactly where the band forms.
+    static const float2 T = float2(0.00052f, 0.00093f);   // ~1px @ 1920x1080
+    float3 n0 = tex2D(SceneSampler, Input.Tex + float2( T.x, 0)).rgb;
+    float3 n1 = tex2D(SceneSampler, Input.Tex + float2(-T.x, 0)).rgb;
+    float3 n2 = tex2D(SceneSampler, Input.Tex + float2(0,  T.y)).rgb;
+    float3 n3 = tex2D(SceneSampler, Input.Tex + float2(0, -T.y)).rgb;
+    float3 n4 = tex2D(SceneSampler, Input.Tex + float2( T.x,  T.y)).rgb;
+    float3 n5 = tex2D(SceneSampler, Input.Tex + float2(-T.x,  T.y)).rgb;
+    float3 n6 = tex2D(SceneSampler, Input.Tex + float2( T.x, -T.y)).rgb;
+    float3 n7 = tex2D(SceneSampler, Input.Tex + float2(-T.x, -T.y)).rgb;
+    float3 dmax = max(max(max(abs(n0 - c.rgb), abs(n1 - c.rgb)), max(abs(n2 - c.rgb), abs(n3 - c.rgb))),
+                      max(max(abs(n4 - c.rgb), abs(n5 - c.rgb)), max(abs(n6 - c.rgb), abs(n7 - c.rgb))));
+    float grad = max(dmax.r, max(dmax.g, dmax.b));
+    float edge = saturate((grad - EDGE_FADE_START) / (EDGE_FADE_END - EDGE_FADE_START));
+    float s = Grade_Strength * (1.0f - edge);
+
+    float3 stage1 = lerp(c.rgb, graded, s);      // filmic strength, edge-faded (zone/mood stage)
+
+    // #294 time-of-day LUT layer -- second stage, tod(zone(c)), chained AFTER the zone/mood stage
+    // above. Re-maps stage1 (not the raw scene) through the tod volume LUT, so time-of-day grading
+    // composes ON TOP of whatever zone mood is active. Uses the SAME edge factor computed above
+    // (not a second edge pass) so edge pixels stay full passthrough at both stages -- the grey-rim
+    // fix (see the EDGE-AWARE GRADE comment) holds for the tod stage too, e.g. dawn silhouettes
+    // against a bright sky.
+    float3 uvw2 = stage1 * LUT_SCALE + LUT_OFFSET;
+    float3 todA = tex3D(GradeTodLUTSampler,  uvw2).rgb;
+    float3 todB = tex3D(GradeTodLUTSamplerB, uvw2).rgb;
+    float3 tod  = lerp(todA, todB, Tod_Blend);   // tod phase crossfade
+    float sTod  = Tod_Strength * (1.0f - edge);  // tod strength, same edge fade as the zone stage
+
+    return float4(lerp(stage1, tod, sTod), c.a);
+}
+
+technique T0
+{
+    pass P0
+    {
+        ZEnable          = false;
+        ZWriteEnable     = false;
+        CullMode         = CCW;
+        Lighting         = false;
+        FogEnable        = false;
+        AlphaTestEnable  = false;
+        AlphaBlendEnable = false;
+        ColorWriteEnable = ALPHA | RED | GREEN | BLUE;
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+    }
+}

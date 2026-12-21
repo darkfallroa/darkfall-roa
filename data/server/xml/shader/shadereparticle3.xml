@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<SFShader>
+    <Version_Info Minor="2" Major="0" />
+    <Description>
+        <SFString Value="Explosion Particle Shader" />
+    </Description>
+    <Shader>
+        <RenderEffect>
+            <xSFString Value="EParticle_depth.teq" />
+            <SFString Value="EParticle_depth_instancing.teq" />
+        </RenderEffect>
+        <Restrictions>
+            <AllowSoftware>
+                <SFBool Value="FALSE" />
+            </AllowSoftware>
+            <AllowDynamicQuality>
+                <SFBool Value="TRUE" />
+            </AllowDynamicQuality>
+        </Restrictions>
+        <TechniqueMapping>
+            <MaxTechnique>
+                <SFInteger Value="0" />
+            </MaxTechnique>
+            <MinTechnique>
+                <SFInteger Value="0" />
+            </MinTechnique>
+            <DefaultTechnique>
+                <SFInteger Value="0" />
+            </DefaultTechnique>
+        </TechniqueMapping>
+        <Requirements>
+            <ReqTexture>
+                <SFBool Value="TRUE" />
+            </ReqTexture>
+            <ReqMesh>
+                <SFBool Value="FALSE" />
+            </ReqMesh>
+        </Requirements>
+        <TextureReqs>
+            <NumberOfTextures>
+                <SFInteger Value="2" />
+            </NumberOfTextures>
+            <Texture0>
+                <SFString Value="SF_DEFAULT" />
+                <TextureType>
+                    <SFString Value="SF2DTEXTURE" />
+                </TextureType>
+            </Texture0>
+			<Texture1>
+				<xSFString Value="gradi.dds"/>
+				<SFString Value="depth.dds"/>
+				<TextureType>
+					<SFString Value="SF2DTEXTURE"/>
+				</TextureType>
+			</Texture1>
+        </TextureReqs>
+        <MeshReqs>
+            <NumberOfMeshes>
+                <SFInteger Value="0" />
+            </NumberOfMeshes>
+            <GlobalMeshReq>
+                <SFBool Value="TRUE" />
+            </GlobalMeshReq>
+        </MeshReqs>
+        <ShaderPool>
+            <SFString Value="SF_PARTICLE_POOL" />
+            <SFInteger Value="5" />
+        </ShaderPool>
+    </Shader>
+</SFShader>

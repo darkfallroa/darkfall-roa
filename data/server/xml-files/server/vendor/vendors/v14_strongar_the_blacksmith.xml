@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Ork Normal Male"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Strongar the Blacksmith"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Shopkeeper 02"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_blacksmith_basic.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList>
+      <TrainingItem>
+        <SFString Value="train_blacksmith_basic.xml"/>
+      </TrainingItem>
+    </TrainingList>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="v14_fuel_for_the_pyres.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="v14_stairway_to_sacrifice.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="v14_the_rise_of_the_small_stair.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="15"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

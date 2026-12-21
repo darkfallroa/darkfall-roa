@@ -1,0 +1,14 @@
+// #423 prop instancing: family 6 (cloth), the wave-banner material (shaderbanner.xml), instanced.
+// Plain twin: roa_1p_wavebanner.teq -- the same defines, in the same order; the world matrix comes from
+// the per-instance stream (INSTANCE_WORLDMAT, TEXCOORD5..8) instead of the object block, so
+// roa_1pshader.teq takes its ANIMATE_WORLD_INSTANCED arm (animateWaveBannerInstanced). DF_INSTANCING=0
+// aliases this name back to roa_1p_wavebanner.teq (SFRenderShaderResourceManager).
+// Caster already instanced: shader_s_banner.xml -> s_wavebanner_instance.teq.
+#define NO_NMMAP
+#define ALPHATEST
+#define ANIMATE_WAVEBANNER
+#define INSTANCED
+#include "instancing.frag"
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+#include "roa_1pshader.teq"

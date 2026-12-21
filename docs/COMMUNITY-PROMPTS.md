@@ -1,8 +1,8 @@
 # Prompts for contributors
 
-Starting points for working on Darkfall Roa, alone or with an AI coding assistant. Copy a prompt, fill in the parts in `<angle brackets>`, and give the assistant this repository plus your installed client and server folders.
+Copy a prompt and fill in the fields in angle brackets. Work on disposable client and server copies.
 
-Every prompt assumes the facts in **Shared context** below. Paste that block first if your assistant does not read the repo docs on its own.
+Read **Shared context** before using any of the examples.
 
 ---
 

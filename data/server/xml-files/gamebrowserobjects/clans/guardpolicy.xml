@@ -1,0 +1,77 @@
+<RootNode>
+<ObjectName>
+	<SFString Value="Guard Policy"/>
+</ObjectName>
+<df592738975 df107948948="df135454950" name="df692618374-id-">
+	<df307206822>
+		<df135454950>
+			<df54054893>
+				<df929108305 df107948948="df310967631" >
+					<df1053203872>
+						<df948661592 df3781504="id">df1026383272-id-</df948661592>	
+						<df948661592 df3781504="label">false</df948661592>						
+					</df1053203872>
+					<df806658010 df3781504="df6048252-id-" df80835235="" df38104749="plugin">
+						<df342897814 df107948948="df637450141"  df890125482="list" returnvalue="valueIndex">
+							<df1047648828 df541336717="CurrentGuardPolicy">	
+								<df96558173 df3781504="id">GuardPolicyIndex</df96558173>	
+								<df96558173 df3781504="displayContent">GuardPolicyName</df96558173>	
+								<df96558173 df3781504="label">GuardPolicyLabel</df96558173>	
+							</df1047648828>
+							<df525669465 df55872271="GuardPolicies" df541336717="GuardPolicy">
+								<df789865966 df3781504="id">GuardPolicyIndex</df789865966>
+								<df789865966 df3781504="displayContent">GuardPolicyName</df789865966>						
+								<df789865966 df3781504="label">GuardPolicyLabel</df789865966>						
+							</df525669465>
+							<df1053203872>
+								<df948661592 df3781504="id">RadioGuardPolicy</df948661592>				
+								<df948661592 df3781504="alignment">column</df948661592>				
+								<df948661592 df3781504="label">true</df948661592>			
+							</df1053203872>							
+						</df342897814>	
+					</df806658010>
+					<df108060181>
+						<df497723659 df530363304="df984238832-id-">
+							<df1053203872>
+								<df948661592 df3781504="display">Save</df948661592>			
+							</df1053203872>
+							<df720051040 df856298222="Click">
+								<df629855832 name="getElementsValues">					
+								</df629855832>
+								<df154491269 df107948948="df977525879">
+									<df1053203872>
+										<df948661592 df3781504="load">true</df948661592>				
+									</df1053203872>													
+									<df36087914>
+										<df810407233 df3781504="GuardPolicy" df890125482="object" df199566293="valueIndex">df6048252-id-</df810407233>
+										<df810407233 df3781504="OperationType" df890125482="list">PostOperation</df810407233>
+										<df810407233 df3781504="WebGateRequest" df890125482="list">PostSave</df810407233>
+									</df36087914>
+									<df736710500 df55872271="RootNode ResultNode" df541336717="Result" reload="reloadForm">
+										<df24447081>Message</df24447081>
+									</df736710500>
+								</df154491269>
+							</df720051040>	
+						</df497723659>
+					</df108060181>	
+										
+				</df929108305>
+			</df54054893>
+		</df135454950>		
+		<df773225941>
+		<![CDATA[
+		<!--GraphicBorderStart-->
+		<div class="dark_back" align="left" style="padding-left:100px;padding-top:10px;">
+		<div style="background:url({ImagePath}images/guard_policy.gif) no-repeat;position:relative;height:200px;">
+		<div style="position:absolute;left:120px;width:300px;padding-top:10px;"><b>Select the Guard Policy of your empire.</b></div>
+		<div style="position:absolute;left:200px;top:50px;width:300px;height:150px;"><!--{df1026383272-id-}--></div>	
+		</div>
+		<br>
+		</div>
+		<!--GraphicBorderEnd-->	
+		]]>
+		</df773225941>
+	</df307206822>
+	<ObjectData/>
+</df592738975>
+</RootNode>

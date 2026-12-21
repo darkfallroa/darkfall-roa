@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Human Robe Female"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Caradwen the Mage"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Mage Guild 01"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_mage_human_basic.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList>
+      <TrainingItem>
+        <SFString Value="train_mage_basic.xml"/>
+      </TrainingItem>
+    </TrainingList>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="v19_mandrakes_for_magic_shields.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="v19_in_need_of_sulfur.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="v19_resin_for_spellcasting.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="v19_spellcasters_ready_for_battle.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="15"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

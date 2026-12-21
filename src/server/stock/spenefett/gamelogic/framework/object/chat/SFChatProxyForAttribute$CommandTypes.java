@@ -1,0 +1,27 @@
+// Decompiled from the shipped class; may need hand fixes to recompile
+/*
+ * Decompiled with CFR 0.152.
+ */
+package spenefett.gamelogic.framework.object.chat;
+
+public enum SFChatProxyForAttribute$CommandTypes {
+    ATTRIBUTE_ADD,
+    ATTRIBUTE_ADD_FULL_BLOCKING,
+    ATTRIBUTE_PRINT_EFFECTIVE_VALUE,
+    ATTRIBUTE_PRINT_VALUE,
+    ATTRIBUTE_REMOVE_FULL_BLOCKING,
+    ATTRIBUTE_SET,
+    ATTRIBUTE_SET_MAX,
+    ATTRIBUTE_SET_MIN,
+    ATTRIBUTE_SET_VITALSTATS,
+    ATTRIBUTE_SET_VITALSTATS_MAX,
+    ATTRIBUTE_SET_FOR_PLAYER,
+    ITEM_ATTRIBUTE_PRINT_VALUE,
+    ITEM_ATTRIBUTE_SET,
+    MODIFIER_ADD_FIXED,
+    MODIFIER_ADD_FIXED_AND_PERMANENT,
+    MODIFIER_ADD_TICKABLE,
+    MODIFIER_ADD_TICKABLE_AND_PERMANENT;
+
+}
+

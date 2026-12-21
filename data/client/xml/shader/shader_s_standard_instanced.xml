@@ -1,0 +1,64 @@
+<SFShader>
+	<Version_Info Minor="2" Major="0"/>
+	<Description>
+		<SFString Value="Standard Shader (instanced, #423)"/>
+	</Description>
+	<Shader>
+		<RenderEffect>
+			<!-- #423: instanced caster (wrapper over roa_shadow.teq), used by the instanced prop families (shaderdefault, roa_1p_shaderdefault, shaderprop_alphametal, roa_1p_shaderprop_alphametal, roa_1ps_shaderprop_alphametal, shaderarmoursharp, roa_1p_shaderarmoursharp, roa_1p_shaderarmoursharp_o); DF_INSTANCING=0 loads S_Standard.teq instead -->
+			<SFString Value="s_standard_instanced.teq"/>
+		</RenderEffect>
+		<Restrictions>
+			<AllowSoftware>
+				<SFBool Value="FALSE"/>
+			</AllowSoftware>
+			<AllowDynamicQuality>
+				<SFBool Value="TRUE"/>
+			</AllowDynamicQuality>
+		</Restrictions>
+		<TechniqueMapping>
+			<MaxTechnique>
+				<SFInteger Value="0"/>
+			</MaxTechnique>
+			<MinTechnique>
+				<SFInteger Value="0"/>
+			</MinTechnique>
+			<DefaultTechnique>
+				<SFInteger Value="0"/>
+			</DefaultTechnique>
+		</TechniqueMapping>
+		<Requirements>
+			<ReqTexture>
+				<SFBool Value="TRUE"/>
+			</ReqTexture>
+			<ReqMesh>
+				<SFBool Value="FALSE"/>
+			</ReqMesh>
+		</Requirements>
+		<TextureReqs>
+			<NumberOfTextures>
+				<SFInteger Value="1"/>
+			</NumberOfTextures>
+			<Texture0>
+				<SFString Value="SF_DEFAULT"/>
+				<TextureType>
+					<SFString>
+						<Value>SF2DTEXTURE</Value>
+					</SFString>
+				</TextureType>
+			</Texture0>
+		</TextureReqs>
+		<MeshReqs>
+			<NumberOfMeshes>
+				<SFInteger Value="0"/>
+			</NumberOfMeshes>
+			<GlobalMeshReq>
+				<SFBool Value="TRUE"/>
+			</GlobalMeshReq>
+		</MeshReqs>
+		<ShaderPool>
+			<SFString Value="SF_SHADOW_POOL"/>
+			<SFInteger Value="3"/>
+		</ShaderPool>
+	</Shader>
+</SFShader>

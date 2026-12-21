@@ -1,0 +1,134 @@
+
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+#include "environment.frag"
+#include "lighting.frag"
+
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  			: POSITION;
+    float2 Tex  			: TEXCOORD0;
+    float3 Light  			: TEXCOORD1;
+    float3 WorldNormal  	: TEXCOORD2;
+    float3 WorldEyeVec  	: TEXCOORD3;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    SFMatrix WVP = OBJECT_WVP;
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+   
+    Out.Pos  = mul(Input.Pos, WVP);             // position (projected)
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    float3 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+
+	Out.Light = L;
+	Out.WorldNormal = WorldNorm;
+	Out.WorldEyeVec = normalize(WorldPos - EYE_POS);
+    
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+
+void Velvet_Calculator(VS_OUTPUT IN,
+			out half3 DiffuseContrib,
+			out half3 SpecularContrib)
+{
+	float3 DiffColor = PLANET_LIGHTCOLOR_COMMON;
+	float3 SpecColor = SKY_COLOR*0.5f;
+	float3 SubColor = 0.1f;
+
+
+    half3 Ln = normalize(IN.Light);
+    half3 Nn = normalize(IN.WorldNormal);
+    half3 Vn = normalize(IN.WorldEyeVec);
+    half3 Hn = normalize(Vn + Ln);
+    float ldn = dot(Ln,Nn);
+    float diffComp = max(0,ldn);
+    float3 diffContrib = diffComp * DiffColor;
+    float subLamb = smoothstep(-VELVET_ROLLOFF,1.0,ldn) - smoothstep(0.0,1.0,ldn);
+    subLamb = max(0.0,subLamb);
+    float3 subContrib = subLamb * SubColor;
+    float vdn = 1.0-dot(Vn,Nn);
+    float3 vecColor = float4(vdn.xxx,1.0);
+    DiffuseContrib = float4((subContrib+diffContrib).xyz,1);
+    SpecularContrib = float4((vecColor*SpecColor).xyz,1);
+}
+
+
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+	
+	float4 Out = (float4)0;
+	float4 SurfaceColor = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+    float3 diffContrib;
+    float3 specContrib;
+	Velvet_Calculator(Input,diffContrib,specContrib);
+	Out.xyz = specContrib + (SurfaceColor * diffContrib);
+	
+	Out.w = 0.0f;
+	
+	return Out;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaBlendEnable = false;
+        AlphaTestEnable = false;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+
+    }
+}

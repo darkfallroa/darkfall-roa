@@ -1,0 +1,206 @@
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "sampler.frag"
+#include "texture.frag"
+#include "wind.frag"
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+
+#include "instancing.frag"
+#include "shadowmap.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "ssao.frag"
+#include "lighting.frag"
+
+
+//Tell that this one is an instancing shader
+bool InstancingShader : REInfoInstanceShader = true;
+int InstanceVersion : REInfoInstanceType  = INSTANCE_WORLDMAT;
+
+bool Transparent : REInfoTransparent = true;
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float2 Tex  : TEXCOORD0;
+    float3 ViewNormal 		: TEXCOORD1;
+    float3 ViewEyeVec 		: TEXCOORD2;
+	float3 ViewLight		: TEXCOORD3;
+	float TransparancyFactor : TEXCOORD4;
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos   : TEXCOORD5;
+#endif
+#ifdef DEPTH_WRITE_ENABLE
+	float ZPos : TEXCOORD6;
+#endif
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+	float4 Diff : COLOR0;
+    float2 Tex	: TEXCOORD0;
+	//Instancing data
+	float4 WMat1 : TEXCOORD5;
+	float4 WMat2 : TEXCOORD6;
+	float4 WMat3 : TEXCOORD7;
+	float4 WMat4 : TEXCOORD8;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+	SFMatrix WMat;
+	WMat[0] = Input.WMat1;
+	WMat[1] = Input.WMat2;
+	WMat[2] = Input.WMat3;
+	WMat[3] = Input.WMat4;
+	
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+   
+   
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WMat));
+    float3 WorldPos = mul(Input.Pos,WMat);
+	
+	float Transparancy = Input.Diff.g;
+	float MoveFactor = 1.0f - Input.Diff.r;
+	
+	float WaveFactor = MoveFactor;
+	float VertexOffset = Input.Pos.x + Input.Pos.y + Input.Pos.z;
+	float3 WP = SFMatrixNonTranslationSummary(WMat);
+	float OtherOffset = (frac(WP.x) + frac(WP.y) + frac(WP.z))*1.0f;
+
+	float Dot = abs(dot(WIND_DIR,WorldNorm));
+	
+	float SinFactor = sin((TOTAL_TIME * VertexOffset * 1.5f) + OtherOffset );
+	WorldPos += WorldNorm * SinFactor * WaveFactor * 1.0f * Dot * WIND_SPEED;
+
+	WorldNorm = normalize(WorldNorm + (frac(VertexOffset)*0.1f*WaveFactor));
+
+    float3 P = mul(WorldPos, (float4x3)VIEW_MATRIX);  // position (view space)
+    float3 N = normalize(mul(WorldNorm, (float3x3)VIEW_MATRIX)); // normal (view space)
+
+    float3 PView = P;
+    float3 LView = normalize(mul(L, (float3x3)VIEW_MATRIX));
+    float3 NView = N;
+	
+
+    Out.Pos  = mul(float4(WorldPos,1), VIEW_PROJECTION_MATRIX); 
+
+#ifdef SHADER_SHADOW_ENABLE	
+	Out.WorldPos = float4(WorldPos,1);
+#endif
+#ifdef DEPTH_WRITE_ENABLE	
+	Out.ZPos = Out.Pos.z;
+#endif
+    
+	Out.ViewLight = LView;
+	Out.ViewNormal = NView;
+	Out.ViewEyeVec = normalize(PView);
+	
+    
+	Out.TransparancyFactor = Transparancy;
+    
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+
+    return Out;
+}
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+	float4 Color;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+
+	float3 Nn = normalize(Input.ViewNormal);
+	float3 Vn = normalize(Input.ViewEyeVec);
+	float3 Ln = normalize(Input.ViewLight);
+
+	float ldn = saturate(abs(dot(Ln,Nn)));
+
+	float3 Reflect = reflect(Vn,Nn);
+	
+	float tempdot = saturate(abs(dot(Ln,Reflect)));
+	
+	float Specular = pow(tempdot , TPM_SPECULAR_EXPONENT);
+
+	float3 DiffuseFactor = BaseTex.xyz * saturate( (ldn * PLANET_LIGHTCOLOR_COMMON) + ATMOSPHERE_AMBIENT);
+	float3 SpecularFactor = Specular * TPM_SPECULAR_CONTRIBUTION * BaseTex.w;
+	
+	Color.xyz = DiffuseFactor + SpecularFactor;
+	Color.w = BaseTex.w;
+	
+	
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos);
+	Color = GetShadowValue(Color,L);
+#endif
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+		
+	Out.Color = Color;
+	Out.Effect = 0;
+#ifdef SSAO_ENABLE
+	if (Color.w > SSAO_ALPHABLEND_MIN_ALPHA)
+		Out.Depth = SSAO_getZVal(Input.ZPos);
+	else
+		Out.Depth = SSAO_NO_EFFECT;		
+#endif
+	
+	return Out;
+
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+   
+    
+		ColorWriteEnable = RED|BLUE|GREEN;
+
+        AlphaBlendEnable = true;
+        SrcBlend = SRCALPHA;
+        DestBlend = INVSRCALPHA;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = false;
+        CullMode = NONE;
+	
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 PS();
+
+    }
+}

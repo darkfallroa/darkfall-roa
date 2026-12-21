@@ -1,0 +1,1841 @@
+// PBR shader supporting 1 directional light
+// supports: albedo (colormap), normal map, MADS (metallic, AO, detailmap, smoothness), detail map (albedo (R), normal (GA), smoothness (B))
+
+//#include "roa_1vshader.teq"
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "light_constants.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "object.frag"
+#include "objectbounding.frag"
+//#include "cloudground.frag"
+//#include "spenebump.frag"
+#ifndef PS1
+#include "alphaHDRL.frag"
+#endif
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+#if defined(PET_MAGMA) || defined(PET_FROST) || defined(PET_JUNGLE) || defined(PET_STORM) || defined(PET_DESERT)
+#ifdef PET_STORM
+#include "pet_storm.frag"
+#define SFPetElementalEmission SFPetStormEmission
+#elif defined(PET_DESERT)
+#include "pet_desert.frag"
+#define SFPetElementalEmission SFPetDesertEmission
+#elif defined(PET_JUNGLE)
+#include "pet_jungle.frag"
+#define SFPetElementalEmission SFPetJungleEmission
+#elif defined(PET_FROST)
+#include "pet_frost.frag"
+#define SFPetElementalEmission SFPetFrostEmission
+#else
+#include "pet_magma.frag"
+#define SFPetElementalEmission SFPetMagmaEmission
+#endif
+#endif
+#include "snowocclusion.frag"
+#include "snowcoverage.frag"
+#include "shadowmap.frag"
+#include "ssao.frag"
+#include "camera.frag"
+#ifdef ANIMATE_BONE
+#include "anim.frag"
+#endif
+
+//#define GAMMA
+
+// reverse the normal map defines
+// the #define NORMALMAP should be included in normal mapping shaders, the NO_NMMAP should be removed
+
+#ifdef NORMALMAP
+#undef NO_NMMAP
+#endif
+
+#ifndef NO_NMMAP
+#define NORMALMAP
+#endif
+
+#undef OCCLUDER
+//
+// if normal map enabled, but no animation is enabled or alpha blend/test enabled, then enable depth-only pass for this material
+// #423: an INSTANCED material never enters the depth pre-pass (the sorter routes instance shaders past
+// the occluder queue), so it keeps ZWriteEnable = true below and declares no REInfoDepthPrePass.
+#if (!defined(NORMALMAP)) || defined(ANIMATE_BONE) || defined(ALPHABLEND) || defined(ANIMATE_TREE) || defined(ANIMATE_SAIL) || defined(ANIMATE_TENT) || defined(ALPHATEST) || defined(DOUBLESIDED) || defined(ANIMATE_CW) || defined(ANIMATE_CCW) || defined(ANIMATE_SAIL_VERT) || defined(NO_OCCLUDER) || defined(ANIMATE_WAVEBANNER) || defined(ANIMATE_HANGBANNER) || defined(ANIMATE_TREE_VERTICAL) || defined(INSTANCED)
+#else
+// enable depth-only pre-pass on static objects
+#define OCCLUDER
+#endif
+
+#if defined(OCCLUDER)
+bool DepthOnly : REInfoDepthPrePass = true;
+#endif
+
+// #423: INSTANCED covers only VS1's own body (see the VS_WORLD note in VS1). The animate* helpers in
+// roa_graphics.frag / windswing.frag read the object block's WORLD_MATRIX directly, which under
+// instancing is the group's FIRST object -- every instance would animate, and draw, at that one
+// transform. Fail loudly here instead of shipping that.
+// The seven cloth/tree families now have instance-aware *Instanced variants (roa_graphics.frag) and
+// are dispatched through the ANIMATE_WORLD_INSTANCED selector below, so they are off this list.
+#ifdef INSTANCED
+#if defined(ANIMATE_CW) || defined(ANIMATE_CCW) || defined(ANIMATE_ROTATEY) || defined(ANIMATE_WATERFALL) || defined(ANIMATE_BONE)
+#error INSTANCED is not supported together with this ANIMATE_* macro yet (no instance-aware helper; see roa_graphics.frag *Instanced variants)
+#endif
+#endif
+
+#ifdef ENV_MAP_REFLECT
+#define NEED_ENV_MAP
+#endif
+
+#ifdef NEED_ENV_MAP
+#include "environment.frag"
+// Finding 5 (visual overhaul): every material compiled from this master has Environment_Sampler
+// in scope (the include above), so roa_graphics.frag gives ALL objects an ambient specular term
+// from the mip-blurred env cubemap -- not only ENV_MAP_REFLECT materials. Dielectrics at the
+// 0.8 default roughness get a ~4% deeply-blurred sheen (F0 + the squared grazing clamp keep it
+// subtle); smooth dielectrics (lacquer, leather) gain a real one. Terrain does not include
+// environment.frag and is deliberately NOT covered by this.
+#define AMBIENT_SPEC_ENV
+#endif
+
+#if defined(ANIMATE_TENT) || defined(ANIMATE_SAIL) || defined(ANIMATE_TREE)
+#define NEED_COLOR0
+#endif
+
+#if defined(ANIMATE_SAIL_VERT) || defined(ANIMATE_SAIL) || defined(ANIMATE_TENT) || defined(ANIMATE_WAVEBANNER)
+#define ANIMATE_WORLD
+#endif
+
+// #423: instance-aware animate helpers return WORLD-space output, the shape of the ANIMATE_WORLD arm, so INSTANCED
+// plus one of these macros takes that arm with the helper handed VS_WORLD (the instance matrix). The plain path is
+// untouched: without INSTANCED the selector below is inert. ANIMATE_HANGBANNER stays object-space and uses the
+// INSTANCED arm directly.
+#if defined(INSTANCED) && (defined(ANIMATE_TREE) || defined(ANIMATE_TREE_VERTICAL) || defined(ANIMATE_SAIL) || defined(ANIMATE_SAIL_VERT) || defined(ANIMATE_TENT) || defined(ANIMATE_WAVEBANNER))
+#define ANIMATE_WORLD
+#define ANIMATE_WORLD_INSTANCED
+#endif
+
+// bone aniamted
+#ifdef ANIMATE_BONE
+float4x3    mWorldMatrixArray[ANIM_MAX_MATRICES] : REAnimWorldMatrixArray;
+#endif
+
+#ifdef SKIN_REFLECT
+#define SKIN_DAMAGE
+#endif
+
+// blood effect, durability, hair color...
+#ifdef SKIN_DAMAGE
+float4 AmbMaterial : REPMaterialAmbient = { 0.0f, 0.0f, 0.0f, 0.0f };
+#endif
+#ifdef SKIN_DAMAGE
+float4 DiffMaterial : REPMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+#endif
+float PowerMaterial : REPGlobalMaterialPower = 0.0f;
+
+#ifdef ALPHABLEND
+bool Transparent : REInfoTransparent = true;
+#endif
+
+#ifdef SNOW_FOLIAGE
+// FOLIAGE (tree canopies, bushes, grass, flowers) must NOT block the top-down snow-occlusion /
+// sky-visibility map: canopies punched dappled snow-free holes under every tree.
+// Solid props default to occluder = true engine-side (SFRenderEffect ctor), so market stalls, tents
+// and rocks shelter whatever stands beneath them. Read by renderInstanceMeshObjectsShadow(true).
+//
+// Gated on SNOW_FOLIAGE, NOT on ALPHATEST (2026-09-17). Keying this on ALPHATEST opted EVERY
+// colour-keyed material out of the occluder map -- roofs, awnings, planking, tents, ropes -- so those
+// structures were never drawn into the zenith map and snow fell straight through them, which no
+// clearance threshold on the sampling side can compensate for. Worse, a multi-material prop drawn as
+// one combined unit is judged by allMaterialsAreSnowOccluders() (SFMeshRenderManager.cpp), which
+// requires EVERY subset to be an occluder -- so a single cutout rope or cloth subset removed the
+// ENTIRE building, roof included. Caves kept working because terrain enters the map unfiltered,
+// which is exactly why this looked fixed. Real foliage declares SNOW_FOLIAGE and still opts out.
+bool SnowOccluder : REInfoSnowOccluder = false;
+#endif
+
+#if defined(TINTCOLOR_V4)
+// dragon armor
+	#define SMOOTH_RANGE float2(0.4, 0.6)
+	//#define SMOOTH_RANGE float2(0.2, 0.6)
+	#ifndef METAL
+		#define METAL_RANGE float2(0.4, 0.6)
+		//#define METAL_RANGE float2(0.0, 0.5)
+	#else
+		#undef METAL_RANGE
+	#endif
+	
+#elif defined(TINTCOLOR_V3)
+// infernal, same as full plate
+	#undef TINTCOLOR_V3
+	#define TINTCOLOR_V2
+	#define SMOOTH_RANGE float2(0.6, 1)
+	#ifndef METAL
+		#define METAL_RANGE float2(0.8, 1)
+	#else
+		#undef METAL_RANGE
+	#endif
+		
+#elif defined(TINTCOLOR_V5)
+// bone, non-metal
+	#define SMOOTH_RANGE float2(0.1, 1)
+	// take metal as pow4 of alpha
+	// that will only leave the high-end as metallic, the rest will become non-metal
+	#if !defined(ALPHATEST)
+		#define METAL_POW_ALPHA
+		#define SPEC_ALPHA
+		#undef METAL
+		#define METAL_RANGE float2(0, 1)
+	#endif
+	
+
+#elif defined(TINTCOLOR_V2) || defined(TINTCOLOR)
+// default tint, full plate
+	#define SMOOTH_RANGE float2(0.6, 1)
+	#ifndef METAL
+		#define METAL_RANGE float2(0.8, 1)
+	#else
+		#undef METAL_RANGE
+	#endif
+#endif
+
+#if defined(TINTCOLOR_V1) || defined(TINTCOLOR_V2) || defined(TINTCOLOR_V3) || defined(TINTCOLOR_V4) || defined(TINTCOLOR_V5)
+#define TINTCOLOR
+#endif
+
+// armour coloring
+#ifdef TINTCOLOR
+float4 TintColor1 : REPTint1 = { 1.0f, 1.0f, 1.0f, 1.0f };
+float4 TintColor2 : REPTint2 = { 1.0f, 1.0f, 1.0f, 1.0f };
+//float4 TintColor3 : REPTint3 = { 0.0f, 0.0f, 0.0f, 0.0f };
+// default is 0, so no coloring is visible
+float4 TintOpacity : REPTintIntensity = { 0.0f, 0.0f, 0.0f, 0.0f };
+#endif
+
+
+///////////////////// VS_INPUT //////////////////
+
+struct VS_INPUT
+{
+    float4 Position	: POSITION;
+#ifdef ANIMATE_BONE
+#ifdef SKIN_4WEIGHT
+    // The vertex stream has ALWAYS carried BLENDWEIGHT as FLOAT3 (verified on both
+    // capetest.sfam and the stock hum_f_legs.sfam), but the scalar declaration below
+    // throws two of the three away before they ever reach the shader. Widen it only
+    // where 4-influence skinning is wanted -- see the SKIN_4WEIGHT block further down.
+    float3 BlendWeights    : BLENDWEIGHT;
+#else
+    float  BlendWeights    : BLENDWEIGHT;
+#endif
+    float4  BlendIndices    : BLENDINDICES;
+#endif
+
+// TODO: make common define NEED_COLOR0
+//#ifdef NEED_COLOR0
+float4 Diff : COLOR0;
+//#endif
+
+    float3 Normal : Normal;
+    float2 Tex	: TEXCOORD0;
+#ifdef NEED_UV1
+	float2 Tex1	: TEXCOORD1;
+#endif
+#ifdef NORMALMAP
+	float4 Tangent : TANGENT;
+#endif
+#ifdef INSTANCED
+	// #423: per-instance world matrix rows, stream 1, the engine's INSTANCE_WORLDMAT layout
+	// (SFMeshRenderManager::buildVB). TEXCOORD5..8 are free in every prop vertex format.
+	float4 InstW0 : TEXCOORD5;
+	float4 InstW1 : TEXCOORD6;
+	float4 InstW2 : TEXCOORD7;
+	float4 InstW3 : TEXCOORD8;
+#endif
+};
+	
+
+//////////////////////// VS_OUTPUT1 ///////////////////
+struct VS_OUTPUT1
+{
+    float4 Position  : POSITION;
+
+#if defined(ANIMATE_WATERFALL)	
+	float4 Diff : COLOR0;
+#endif
+	// color and normal map sampler
+    float2 Tex  : TEXCOORD0;	
+#if defined(NEED_UV1) || defined(SKIN_DAMAGE)
+	// lightmap sampler, pain skin sampler
+	float2 Tex1  : TEXCOORD1;	
+#endif
+
+// always pass the world normal
+	float3 WorldNormal : TEXCOORD2;
+
+#ifdef ANIMATE_TENT
+	// UNDEFORMED world normal. animateTent now bends WorldNormal to follow the billow (so lighting
+	// tracks the surface), but snow must NOT follow it: coverage driven by the live normal would slide
+	// across the canvas as it ripples, which is exactly the "snow doesn't stick to the cloth" report.
+	// Snow is decided once, in the cloth's rest pose, and then travels with the cloth.
+	float3 RestWorldNormal : TEXCOORD4;
+#endif
+
+#ifdef NORMALMAP
+	float4 Tangent : TEXCOORD3;
+#endif
+
+    float4 WorldPos   		: TEXCOORD5;
+#ifdef DEPTH_WRITE_ENABLE
+	float1 ZPos 				: TEXCOORD6;
+#endif
+// TODO: make a variation in shine
+#if defined(ALPHA_GLOW) || defined(EMMISIVE_GLOW) ||defined(SPEC_GLOW) || defined(MAGMA_GLOW) || defined(POWER_GLOW) || defined(ARCANE_PULSE)
+	float	ReflectBlink   : TEXCOORD7;
+//#endif
+#endif
+    float Fog : FOG;
+};
+
+
+texture Texture0 : REPTexture0 = NULL;
+texture Texture1 : REPTexture1 = NULL;
+texture Texture2 : REPTexture2 = NULL;
+texture Texture3 : REPTexture3 = NULL;
+texture Texture4 : REPTexture4 = NULL;
+
+#define CURRENT_TEX 1
+
+#ifdef NORMALMAP
+sampler NormalMapSampler = sampler_state
+{
+	texture = (Texture1);
+    AddressU = WRAP;
+    AddressV = WRAP;
+    //BorderColor = 0;
+
+    
+	MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // sharpen object surface/normal detail at distance + grazing angles (was device-default LINEAR)
+    MagFilter = LINEAR;
+};
+#define CURRENT_TEX 2
+#endif
+
+#ifdef MADS
+
+#if CURRENT_TEX == 1
+#define MADS_TEXT (Texture1)
+#define CURRENT_TEX 2
+#else
+#define MADS_TEXT (Texture2)
+#define CURRENT_TEX 3
+#endif
+
+sampler MADSMapSampler = sampler_state
+{
+	texture = MADS_TEXT;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    //BorderColor = 0;
+
+    MipFilter = LINEAR;
+    MinFilter = ANISOTROPIC;   // consistency with diffuse/normal: aniso the MADS (metallic/spec/AO) map too (was device-default LINEAR)
+    MagFilter = LINEAR;
+};
+#endif
+
+#ifdef TINTCOLOR
+
+#if CURRENT_TEX == 1
+#define TINTCOLOR_TEXT (Texture1)
+#define CURRENT_TEX 2
+#elif CURRENT_TEX == 2
+#define TINTCOLOR_TEXT (Texture2)
+#define CURRENT_TEX 3
+#elif CURRENT_TEX == 3
+#define TINTCOLOR_TEXT (Texture3)
+#define CURRENT_TEX 4
+#else //if CURRENT_TEX == 4
+#define TINTCOLOR_TEXT (Texture4)
+#define CURRENT_TEX 5
+#endif
+
+sampler TintMaskSampler = sampler_state
+{
+	texture = TINTCOLOR_TEXT;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    MipFilter = LINEAR;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+	
+	//MinFilter = Anisotropic;
+	//MagFilter = LINEAR;
+	//MipFilter = LINEAR;
+	//MaxAnisotropy = 2;
+};
+#endif
+
+#ifdef SKIN_DAMAGE
+
+#if CURRENT_TEX == 1
+#define SKINDAMAGE_TEXT (Texture1)
+#define SKIN_TEXT (Texture2)
+#define CURRENT_TEX 3
+#elif CURRENT_TEX == 2
+#define SKINDAMAGE_TEXT (Texture2)
+#define SKIN_TEXT (Texture3)
+#define CURRENT_TEX 4
+#elif CURRENT_TEX == 3
+#define SKINDAMAGE_TEXT (Texture3)
+#define SKIN_TEXT (Texture4)
+#define CURRENT_TEX 5
+#else //if CURRENT_TEX == 4
+#define SKINDAMAGE_TEXT (Texture4)
+#define SKIN_TEXT (Texture5)
+#define CURRENT_TEX 6
+#endif
+
+sampler PainSkinSampler = sampler_state
+{
+    texture = SKINDAMAGE_TEXT;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    AddressW = WRAP;
+    BorderColor = 0;
+    //MAXANISOTROPY = 1;
+    MaxMipLevel = 0;
+    
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+sampler OilSampler = sampler_state
+{
+    texture = SKIN_TEXT;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    AddressW = WRAP;
+    BorderColor = 0;
+    MaxMipLevel = 0;
+    
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+#endif
+
+
+
+
+// include after every other
+#define DYNAMIC_LIGHTS     // Objects take the REAL dynamic-light path (accumulateDynamicLights in
+                           // roa_graphics.frag) -- the same one terrain uses, with albedo, roughness and specular.
+                           //
+                           // HISTORY -- why this was off, and why that reason has expired:
+                           // #283 disabled it because the PBR loop fanned out across the ~79 effects that #include
+                           // this master shader and blew up shader-compile time (preload+3 reloads = ~20min =>
+                           // client timeout). That cause was fixed AFTERWARDS by the [loop] attribute on the light
+                           // loop in roa_graphics.frag, which forces real ps_3_0 dynamic flow control so fxc stops
+                           // unrolling the body MAX_DYNAMIC_LIGHTS times into every effect. The #define was simply
+                           // never turned back on.
+                           //
+                           // The cost of leaving it off: objects were lit ONLY by the deferred stand-in
+                           // (roa_objlight.teq), a screen-space veil that samples depth and normal but NO albedo
+                           // and NO specular, then tone-maps twice and scales by 0.35 -- hard-capped near 0.14 of
+                           // white no matter how bright the fire. With no albedo term it adds the same light to
+                           // black leather and white cloth, so it films the silhouette instead of lighting the
+                           // material. Field report: lava and braziers lit the GROUND correctly while characters
+                           // and buildings beside them stayed a flat dark orange wash.
+                           //
+                           // WATCH: this adds DynamicLightPos[48] + DynamicLightColor[48] = 96 float4 PS constant
+                           // registers to every object effect (the ps_3_0 float constant file is 224 -- the same
+                           // limit that stops MAX_DYNAMIC_LIGHTS going to 64). If a heavy effect now fails to
+                           // compile, THAT is the budget: lower MAX_DYNAMIC_LIGHTS rather than reverting this.
+#include "roa_graphics.frag"
+
+// snow weather (remmold): up-facing snow accumulation on objects + characters, fed from the engine.
+// REEnvObjectSnowAmount = the snow amount but forced to 0 when the camera is under cover, so building INTERIORS
+// and indoor characters do not accumulate snow (terrain keeps its own REEnvSnowAmount). Set in SFRenderEffectStateApplier.
+const shared float REEnvObjectSnowAmount : REEnvObjectSnowAmount;
+
+// "Is this draw FOLIAGE?" -- ALPHATEST on its own is NOT that test, and using it as one caused two
+// separate bugs reported 2026-09-17.
+//
+// (1) The standard skinned CHARACTER shader roa_1p_standardanimationckey.teq defines ALPHATEST *and*
+// ANIMATE_BONE (colour-keyed gear: cuffs, sleeve and hem trim, tabards, hair), as do the anim*face and
+// pet variants. Those took the vertical-billboard snow floor below -- a flat 0.6 of the snow amount
+// regardless of which way the surface faces -- while the opaque robe right next to them used the
+// up-facing gate and got ~0 on a vertical torso: brilliant white cuffs on an otherwise bare character.
+//
+// (2) Ordinary colour-keyed STRUCTURE (roof planking, awnings, tents, ropes) is not foliage either. On
+// the ALPHATEST test it took the same flat snow floor, so a cutout roof frosted on every face
+// INCLUDING its underside -- snow on the inside of the roof, seen from under it.
+//
+// Foliage is now declared explicitly by the shaders that actually are foliage (SNOW_FOLIAGE, set by
+// the TreePine family -- grass, flowers and trees all route through ShaderTreePine.xml), so this is a
+// positive test rather than a guess. Keep the !ANIMATE_BONE guard: nothing skinned is foliage.
+#if defined(SNOW_FOLIAGE) && !defined(ANIMATE_BONE)
+#define SNOW_CUTOUT_FOLIAGE 1
+#endif
+
+// Vertex-animated CLOTH (market awnings, tents, sails, hanging banners) must not test the occlusion
+// map against ITSELF. It is animated in the vertex shader every frame, but the zenith occluder map is
+// rebuilt only every SkyOccInterval-th frame (3) -- so the depth recorded for the cloth lags where the
+// cloth is actually being shaded. While cutout materials were excluded from the map this never showed;
+// now that awnings are occluders (so they can shelter the stall beneath them) the surface crosses its
+// own recorded depth as it billows and the snow blinks on and off in hard-edged patches across the
+// canvas -- reported 2026-09-17 as the snow "cutting in and out" as the cloth moves.
+// The cloth still WRITES into the map, so it keeps sheltering whatever is underneath; it just does not
+// READ its own entry. The cost is that an awning directly beneath another roof still collects snow,
+// which is rare and far less objectionable than the flicker.
+// Covers every NON-skinned vertex animation on this master, not just the cloth ones: rotating props
+// (ANIMATE_CW/CCW/ROTATEY) and waterfalls move in world space each frame too, and are static/instanced
+// meshes, so they are in the occluder map and can flicker against their own stale entry exactly the
+// same way. Skinned meshes (ANIMATE_BONE) are deliberately absent -- the zenith pass never draws
+// animated geometry, so a character has no entry of its own to flicker against.
+#if defined(ANIMATE_TENT) || defined(ANIMATE_SAIL) || defined(ANIMATE_SAIL_VERT) || defined(ANIMATE_WAVEBANNER) \
+ || defined(ANIMATE_HANGBANNER) || defined(ANIMATE_CW) || defined(ANIMATE_CCW) || defined(ANIMATE_ROTATEY) \
+ || defined(ANIMATE_WATERFALL)
+#define SNOW_ANIMATED_CLOTH 1
+#endif
+
+// CLOTH: every thin fabric surface -- market awnings, tents, sails, hanging and waving banners, cloaks --
+// plus anything else flagged DOUBLESIDED, which in practice is the same family. The waterfall is
+// DOUBLESIDED but is water, not fabric, so it keeps the ordinary path.
+// Fabric is lit differently from solid geometry below: see the CLOTH_SURFACE block in the pixel shader.
+#if (defined(ANIMATE_TENT) || defined(ANIMATE_SAIL) || defined(ANIMATE_SAIL_VERT) || defined(ANIMATE_WAVEBANNER) \
+  || defined(ANIMATE_HANGBANNER) || defined(DOUBLESIDED)) && !defined(ANIMATE_WATERFALL)
+#define CLOTH_SURFACE 1
+#endif
+
+// rain weather (remmold): surface wetness on objects + characters (darker + glossier), fed from the engine.
+// REEnvObjectRainAmount = wetness 0..1; occlusion-gated per-pixel in the PS so interiors stay dry.
+const shared float REEnvObjectRainAmount : REEnvObjectRainAmount;
+
+//////////////////////////////////////// VS1 //////////////
+// full vertex shader
+
+VS_OUTPUT1 VS1(VS_INPUT Input)
+{
+    VS_OUTPUT1 Out; 
+
+	// #423: the world matrix for every use in VS1's OWN body -- the static path, the ANIMATE_TENT rest
+	// normal, the WorldView product and the tangent. Instanced materials read it from the instance
+	// stream; everything else from the object block (WORLD_MATRIX). Keep every world-matrix use in this
+	// function going through VS_WORLD: a future per-instance World x ViewProjection layout swaps only
+	// this block.
+	// SCOPE LIMIT -- VS_WORLD covers every world-matrix use in VS1's own body. Under INSTANCED the
+	// cloth and tree helpers (animateWind, animateTreeVertical, animateSail, animateSailVertical,
+	// animateTent, animateWaveBanner, animateHangBanner) are forked below to their *Instanced variants
+	// in roa_graphics.frag and handed VS_WORLD, so they read the instance matrix too; their bounds and
+	// the bounding block still come from the group's first object, which is valid because a draw group
+	// shares one mesh. The helpers with no *Instanced variant (animateCW, animateCCW, rotateY, the
+	// waterfall and bone paths) are refused with INSTANCED by the guard next to the pre-pass gate
+	// above.
+	// Bounds and phase still come from the object block, which the engine fills from the group's FIRST
+	// object: valid because a group shares a mesh.
+	// Any new per-object input added to this shader must ride the instance stream or exclude INSTANCED.
+#ifdef INSTANCED
+	float4x4 InstWorld;
+	InstWorld[0] = Input.InstW0;
+	InstWorld[1] = Input.InstW1;
+	InstWorld[2] = Input.InstW2;
+	InstWorld[3] = Input.InstW3;
+#define VS_WORLD InstWorld
+#else
+#define VS_WORLD WORLD_MATRIX
+#endif
+
+	AnimVertex vert;
+	vert.Normal = Input.Normal;
+    vert.Position = Input.Position;
+#ifdef NORMALMAP
+	vert.Tangent = Input.Tangent;
+#endif
+	
+	// animate in model space if needed
+#ifdef ANIMATE_SAIL
+#ifdef ANIMATE_WORLD_INSTANCED
+	vert = animateSailInstanced(vert, Input.Diff, VS_WORLD);
+#else
+	vert = animateSail(vert, Input.Diff);
+#endif
+#endif
+
+#ifdef ANIMATE_TREE
+#ifdef ANIMATE_WORLD_INSTANCED
+	vert = animateWindInstanced(vert, Input.Diff, VS_WORLD);
+#else
+	vert = animateWind(vert, Input.Diff);
+#endif
+#endif
+#ifdef ANIMATE_TREE_VERTICAL
+#ifdef ANIMATE_WORLD_INSTANCED
+	vert = animateTreeVerticalInstanced(vert, VS_WORLD);
+#else
+	vert = animateTreeVertical(vert);
+#endif
+#endif
+// clockwise animation
+#ifdef ANIMATE_CW
+	vert = animateCW(vert);
+#endif
+
+#ifdef ANIMATE_CCW
+	vert = animateCCW(vert);
+#endif
+#ifdef ANIMATE_ROTATEY
+	vert = rotateY(vert, ANIMATE_ROTATEY);
+#endif
+#ifdef FACE_CAMERA_Y
+	// The turn-in "?" (2026-09-26, Andreas: "questionmark must be correctly facing"): turned about Y
+	// to face the camera, so the glyph always reads the right way round - no spin, never mirrored.
+	// The eye direction is taken into the object's own frame through the world matrix's rotation
+	// (markers are never scaled), so it holds whichever way the NPC stands. FACE_CAMERA_Y is an extra
+	// yaw in radians for a glyph modelled facing -Z (3.14159) rather than +Z (0.0).
+	{
+		// EYE-RELATIVE on both sides: this engine renders eye-relative (VS_WORLD[3] is the object minus the eye),
+		// as every other shader here does with EYE_POS. The first version subtracted it from the ABSOLUTE
+		// WORLD_EYE_POS, so the glyph faced a fixed world direction set by where the camp stands - which is why
+		// each tuned offset (90, 180, 10 degrees) was right only from where Andreas stood (MR audit 2026-09-26).
+		float3 toEye = EYE_POS.xyz - VS_WORLD[3].xyz;
+		float3 localEye = mul((float3x3)VS_WORLD, toEye);
+		float faceAngle = atan2(-localEye.x, localEye.z) + FACE_CAMERA_Y;
+		float faceCos = cos(faceAngle);
+		float faceSin = sin(faceAngle);
+		float3x3 faceMat = { faceCos, 0, faceSin,
+		                     0, 1, 0,
+		                     -faceSin, 0, faceCos };
+		vert.Position = float4(mul(vert.Position.xyz, faceMat), 1);
+#if !defined(DEPTHONLY)
+		vert.Normal = mul(vert.Normal, faceMat);
+#endif
+	}
+#endif
+
+#ifdef ANIMATE_TENT
+#ifdef ANIMATE_WORLD_INSTANCED
+	vert = animateTentInstanced(vert, Input.Diff, VS_WORLD);
+#else
+	vert = animateTent(vert, Input.Diff);
+#endif
+#endif
+
+#ifdef ANIMATE_SAIL_VERT
+#ifdef ANIMATE_WORLD_INSTANCED
+	vert = animateSailVerticalInstanced(vert, VS_WORLD);
+#else
+	vert = animateSailVertical(vert);
+#endif
+#endif
+
+#ifdef ANIMATE_HANGBANNER
+#ifdef INSTANCED
+	vert = animateHangBannerInstanced(vert, VS_WORLD);
+#else
+	vert = animateHangBanner(vert);
+#endif
+#endif
+#ifdef ANIMATE_WAVEBANNER
+#ifdef ANIMATE_WORLD_INSTANCED
+	vert = animateWaveBannerInstanced(vert, VS_WORLD);
+#else
+	vert = animateWaveBanner(vert);
+#endif
+#endif
+#if defined(ANIMATE_WATERFALL)
+// pass vertex color to pixel shader for transparency
+	Out.Diff = Input.Diff;
+#endif
+	
+#ifdef ANIMATE_BONE
+    
+    // legacy compatibility
+    int4 IndexVector = D3DCOLORtoUBYTE4(Input.BlendIndices);
+        
+	float3 animPos = 0;
+	float3 animNormal = 0;
+		
+#ifdef SKIN_4WEIGHT
+	// FOUR-INFLUENCE SKINNING (#310, cape cloth).
+	//
+	// The default path below is 2-bone: it reads BlendWeights.x and IndexVector.x, then
+	// gives ALL remaining weight to IndexVector.y -- .z/.w are never referenced. That is
+	// fine for a garment skinned to two body bones (the engine's own convention: stock
+	// meshes are authored as weights (0.5, 0.5, 0, 0)), but the cape is skinned to a 2D
+	// bone SHEET where each vertex sits inside a grid cell and needs all four corners.
+	// Measured on the cape, the 2-bone path silently discarded a mean 0.19 (max 0.50) of
+	// every vertex's weight and displaced the effective bind pose by up to 6.5 units.
+	//
+	// The 4th weight is implied, not stored: the vertex declaration carries BLENDWEIGHT as
+	// FLOAT3, so w3 = 1 - w0 - w1 - w2. This mirrors how the 2-bone path derives its
+	// LastWeight, and it means NO mesh format change is needed.
+	//
+	// BLENDINDICES is D3DCOLOR here (UBYTE4 on body meshes). D3DCOLORtoUBYTE4 undoes the
+	// BGRA byte order, so IndexVector.xyzw maps to the bytes in the order they were
+	// written, i.e. .x=index0 ... .w=index3.
+	float4 SkinW;
+	SkinW.x = Input.BlendWeights.x;
+	SkinW.y = Input.BlendWeights.y;
+	SkinW.z = Input.BlendWeights.z;
+	SkinW.w = 1.0f - SkinW.x - SkinW.y - SkinW.z;
+
+	animPos    = mul(Input.Position, mWorldMatrixArray[IndexVector.x]) * SkinW.x;
+	animNormal = mul(Input.Normal, (float3x3)mWorldMatrixArray[IndexVector.x]) * SkinW.x;
+	animPos    += mul(Input.Position, mWorldMatrixArray[IndexVector.y]) * SkinW.y;
+	animNormal += mul(Input.Normal, (float3x3)mWorldMatrixArray[IndexVector.y]) * SkinW.y;
+	animPos    += mul(Input.Position, mWorldMatrixArray[IndexVector.z]) * SkinW.z;
+	animNormal += mul(Input.Normal, (float3x3)mWorldMatrixArray[IndexVector.z]) * SkinW.z;
+	animPos    += mul(Input.Position, mWorldMatrixArray[IndexVector.w]) * SkinW.w;
+	animNormal += mul(Input.Normal, (float3x3)mWorldMatrixArray[IndexVector.w]) * SkinW.w;
+	#ifdef NORMALMAP
+		float3 animTangent = 0;
+		animTangent  = mul(Input.Tangent.xyz, (float3x3)mWorldMatrixArray[IndexVector.x]) * SkinW.x;
+		animTangent += mul(Input.Tangent.xyz, (float3x3)mWorldMatrixArray[IndexVector.y]) * SkinW.y;
+		animTangent += mul(Input.Tangent.xyz, (float3x3)mWorldMatrixArray[IndexVector.z]) * SkinW.z;
+		animTangent += mul(Input.Tangent.xyz, (float3x3)mWorldMatrixArray[IndexVector.w]) * SkinW.w;
+	#endif
+#else
+    animPos = mul(Input.Position, mWorldMatrixArray[IndexVector.x]) * Input.BlendWeights.x;
+    animNormal = mul(Input.Normal, (float3x3)mWorldMatrixArray[IndexVector.x]) * Input.BlendWeights.x;
+	#ifdef NORMALMAP
+		float3 animTangent = 0;
+		// keep the sign of tangent
+		animTangent = mul(Input.Tangent.xyz, (float3x3)mWorldMatrixArray[IndexVector.x]) * Input.BlendWeights.x;
+	#endif
+    float LastWeight = 1.0f - Input.BlendWeights.x;
+
+    // Now that we have the calculated weight, add in the final influence
+    animPos += (mul(Input.Position, mWorldMatrixArray[IndexVector.y]) * LastWeight);
+    animNormal += (mul(Input.Normal, (float3x3)mWorldMatrixArray[IndexVector.y]) * LastWeight);
+	#ifdef NORMALMAP
+		animTangent += (mul(Input.Tangent.xyz, (float3x3)mWorldMatrixArray[IndexVector.y]) * LastWeight);
+	#endif
+#endif
+
+	Out.WorldPos = float4(animPos.xyz,1.0f);
+
+    // transform position from world space into view and then projection space
+    Out.Position = mul(Out.WorldPos, VIEW_PROJECTION_MATRIX);
+	
+	vert.Position.xyz = animPos;
+	vert.Normal = normalize( animNormal );
+	#ifdef NORMALMAP
+		vert.Tangent.xyz = normalize( animTangent );
+		vert.Tangent.w = Input.Tangent.w;
+	#endif
+	// normalize surface normal for proper interpolation
+	//#ifdef NO_NMMAP
+		Out.WorldNormal = vert.Normal;
+	//#endif
+	
+	// end ANIMATE_BONE
+#else
+#ifdef ANIMATE_WORLD
+// animation was done in world-space
+	Out.Position  = mul(vert.WorldPosition, VIEW_PROJECTION_MATRIX);
+	Out.WorldPos = vert.WorldPosition;
+	Out.WorldNormal = vert.WorldNormal;
+#ifdef ANIMATE_TENT
+	// vert.Normal is untouched by animateTent (it only writes WorldNormal/WorldPosition), so this is
+	// the rest-pose normal -- the same expression animateTent starts from. See VS_OUTPUT1.
+	Out.RestWorldNormal = normalize(mul(vert.Normal, (float3x3)VS_WORLD));
+#endif
+#else
+#ifdef INSTANCED
+	// #423: no object block product exists per instance; form the clip position from the instance
+	// matrix and the packet's view-projection. Instanced materials do not pre-pass (gate above), so no
+	// other effect has to reproduce this rounding.
+	Out.WorldPos = mul(vert.Position, VS_WORLD);
+	Out.Position = mul(Out.WorldPos, VIEW_PROJECTION_MATRIX);
+#else
+	// calculate Position exatly the same, so that numerical errors remain the same
+	// no mater which shader is in use and the output position is consistent
+    float4x4 WVP = OBJECT_WVP;
+	Out.Position  = mul(vert.Position, WVP);             // position (projected)	;	
+	Out.WorldPos = mul(vert.Position,WORLD_MATRIX);
+#endif
+	Out.WorldNormal = normalize( mul(vert.Normal, (float3x3)VS_WORLD) );
+#endif
+#endif
+
+#ifdef DEPTH_WRITE_ENABLE
+	Out.ZPos.x = Out.Position.z;
+	//Out.ZPos.y = length(mul(Out.WorldPos.xyz,(float3x3)VIEW_MATRIX));//length
+	//Out.ZPos.y = length(EYE_POS.xyz-Out.WorldPos.xyz);
+#endif
+    Out.Tex  = Input.Tex;
+#ifdef TEXANIM_CYCLE
+// texture cycling
+	Out.Tex.y  = Input.Tex.y + frac(TOTAL_TIME * PROP_CKEY_TEXTURE_CYCLE_SPEED);
+#endif
+#ifdef NEED_UV1
+	Out.Tex1  = Input.Tex1;
+#endif
+#if defined(SKIN_DAMAGE)
+	// random blood spatter UV
+	Out.Tex1  = Input.Tex + GUIDRand;
+#endif
+
+//#ifdef SHADER_PS1
+//    Out.Fog = CalculateFog(Out.Position.z);
+//#else
+    Out.Fog = CalculateFog_3_0(Out.Position.z);
+//#endif
+
+#if defined(ALPHA_GLOW) || defined(EMMISIVE_GLOW) || defined(SPEC_GLOW) || defined(MAGMA_GLOW) || defined(POWER_GLOW) || defined(ARCANE_PULSE)
+#ifdef ANIMATE_BONE
+	float4x4 WorldView = VIEW_MATRIX;
+#else
+	float4x4 WorldView = mul(VS_WORLD, VIEW_MATRIX);
+#endif
+	//float3 P = mul(vert.Position, (float4x3)WorldView);
+	//float3 N = normalize(mul(vert.Normal, (float3x3)WorldView));
+#if defined(NONMETAL) || defined(ALPHA_GLOW_NOMETAL)
+	float Time = abs(sin((TOTAL_TIME+vert.Position.y + vert.Position.x + vert.Position.z)*1.31f));
+    Out.ReflectBlink = Time*Time*Time*Time;
+#elif defined(TINTCOLOR_V4)
+	// Dragon: UNIFORM STATIC glow. The default branch below pulses ReflectBlink 0.6-1.0 as a
+	// function of vertex position+time, so different dragon pieces (arms vs legs, gloves vs boots)
+	// glowed at different phases instead of together. Fix to a constant so all dragon pieces bloom
+	// the same, with no flicker.
+	Out.ReflectBlink = 1.0;
+#elif defined(JUSTICE_SOLAR_TRIBUNAL) || defined(JUSTICE_CINDER_JUDGMENT) || defined(JUSTICE_RIME_COVENANT)
+	Out.ReflectBlink = 1.0;
+#elif defined(ARCANE_PULSE)
+	// RUNEBREAKER STAFF: ReflectBlink carries the HEAD WEIGHT, not a blink -- 1 inside an
+	// object-space ball around the staff head, fading to 0 past its surface. The PS ARCANE_PULSE
+	// block and the alpha-out (bloom) both multiply by this, so the glow localizes to the head and
+	// the haft stays dark.
+	// RE-AIMED 2026-09-15 for the rune-carved obelisk head that replaced the claw-and-orb design.
+	// The old ball (centre z 0.53, fade 0.17) was tuned for an orb near the +Z tip; the obelisk
+	// spans engine Z +0.20..+0.62 (measured with probe_axis_profile.py), so that ball covered only
+	// its top half and left the lower glyphs unlit. Centre is now the head's midpoint and the ball
+	// is wide enough to hold the whole monolith: at the tip and base, dist = 0.21 < 0.24, so both
+	// stay fully lit, while the haft at dist >= 0.34 is fully suppressed.
+	// Tunables: ball centre, 0.34 (fade end), 0.10 (band).
+	float orbDist = distance(vert.Position.xyz, float3(0.0f, 0.0f, 0.41f));
+	Out.ReflectBlink = saturate((0.34f - orbDist) / 0.10f);
+#else
+	Out.ReflectBlink = lerp(0.6f,1.0f,abs(sin((TOTAL_TIME+vert.Position.y + vert.Position.x + vert.Position.z)*1.31f)));
+#endif
+#endif
+	
+#ifdef NORMALMAP
+	// calculate tangent space for normal mapping
+	#ifdef ANIMATE_BONE
+		//float3x3 worldToTangent = transpose(CreateTBNMatrix(vert.Normal, vert.Tangent));
+		//Out.ToEyeTangentSpace = mul(normalize(mul(Out.WorldPos.xyz,(float3x3)VIEW_MATRIX)), worldToTangent);
+		Out.Tangent = vert.Tangent;
+	#else
+		Out.Tangent.xyz = normalize( mul(vert.Tangent.xyz, (float3x3)VS_WORLD) );
+		Out.Tangent.w = vert.Tangent.w;
+// WORLD_MATRIX_INVERSE is new, engine needs to be recompiled
+		//float3x3 worldInverse = ((float3x3)WORLD_MATRIX_INVERSE);
+		//float3x3 worldToTangent = mul(worldInverse, transpose(CreateTBNMatrix(vert.Normal, vert.Tangent)));
+			////Out.ToEyeTangentSpace = mul(normalize(mul(Out.WorldPos.xyz,(float3x3)VIEW_MATRIX)), worldToTangent);
+		//Out.ToEyeTangentSpace = mul(normalize(EYE_POS.xyz-Out.WorldPos.xyz), worldToTangent);
+	#endif
+	
+	// do not normalize camera vector in VS
+	//Out.ToLightTangentSpace = mul(-PLANET_LIGHTDIR_COMMON, worldToTangent);
+#endif
+
+    return Out;
+}
+// #423: VS_WORLD is scoped to VS1 -- under INSTANCED it names a VS1 local, so it must not leak past
+// the function that declares it.
+#undef VS_WORLD
+
+
+//////////////////////////////////////////////////// PS1 ///////////////////////////////////
+// full version pixel shader
+STD_PS_OUTPUT_3 PS1(VS_OUTPUT1 Input) {
+	STD_PS_OUTPUT_3 ReturnVal = (STD_PS_OUTPUT_3)0;
+
+#if defined(PET_MAGMA) || defined(PET_FROST) || defined(PET_JUNGLE) || defined(PET_STORM) || defined(PET_DESERT)
+    // Offset-limited bump parallax: inward depth in MADS red; no silhouette change.
+    // All material reads and moving heat share the displaced UV. Cutout stays geometric.
+#ifdef PET_STORM
+    if (Input.Tex.x > 0.97) clip(SFPetStormPulse() - 0.18);
+#endif
+    float petCutoutAlpha = tex2D(DEFAULT_SAMPLER_2, Input.Tex).a;
+    float3 petEye = EYE_POS.xyz - Input.WorldPos.xyz;
+    float petDistance = length(petEye);
+    float3 petViewTS = mul(CreateTBNMatrix(normalize(Input.WorldNormal), Input.Tangent), petEye / max(petDistance, 0.001));
+    float petFade = saturate((12.0 - petDistance) / 9.0) * saturate(petViewTS.z * 4.0);
+    // Bound the full offset to sixteen texels on this 2K atlas; fade at grazing angles.
+#if defined(PET_STORM) || defined(PET_DESERT)
+    float2 petRay = petViewTS.xy * float2(0.003, 0.006) * petFade * (1.0 - step(0.5, Input.Tex.x));
+#elif defined(PET_JUNGLE)
+    float2 petRay = petViewTS.xy * (0.003 * petFade);
+#else
+    float2 petRay = petViewTS.xy * (0.008 * petFade);
+#endif
+    float petDepth = tex2D(MADSMapSampler, Input.Tex).r;
+    float petRefinedDepth = tex2D(MADSMapSampler, Input.Tex - petRay * petDepth).r;
+    Input.Tex -= petRay * (0.5 * (petDepth + petRefinedDepth));
+#endif
+
+#ifdef EQUIPMENT_RELIEF
+    // Dedicated equipment packing: R metalness, G AO, B inward depth, A smoothness.
+    float3 equipmentEye = EYE_POS.xyz - Input.WorldPos.xyz;
+    float equipmentDistance = length(equipmentEye);
+    float3 equipmentViewTS = mul(CreateTBNMatrix(normalize(Input.WorldNormal), Input.Tangent), equipmentEye / max(equipmentDistance, 0.001));
+    float equipmentFade = saturate((10.0 - equipmentDistance) / 7.0) * saturate(equipmentViewTS.z * 4.0);
+    float2 equipmentRay = equipmentViewTS.xy * (0.002 * equipmentFade);
+    float equipmentDepth = tex2D(MADSMapSampler, Input.Tex).b;
+    float equipmentRefinedDepth = tex2D(MADSMapSampler, Input.Tex - equipmentRay * equipmentDepth).b;
+    Input.Tex -= equipmentRay * (0.5 * (equipmentDepth + equipmentRefinedDepth));
+#endif
+
+// various texture animations
+#if defined(ANIMATE_WATERFALL)
+// calculate UV for waterfall
+	float2 tex1;
+	tex1.x  = Input.Tex.x;
+    tex1.y  = Input.Tex.y - frac(TOTAL_TIME*WATERFALL_TEXTURE_ONE_SPEED);
+	float4 diffuseColor = tex2D(DEFAULT_SAMPLER_2,tex1);
+
+	float2 tex2;
+    tex2.x  = Input.Tex.x;
+    tex2.y  = Input.Tex.y - frac(TOTAL_TIME*WATERFALL_TEXTURE_TWO_SPEED);
+	float4 diffuseColor2 = tex2D(DEFAULT_SAMPLER_2,tex2);
+	
+	diffuseColor = (diffuseColor + diffuseColor2)*0.5f;
+	
+#else
+	// default sampling
+	float4 diffuseColor = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+#endif
+
+#ifdef ALPHATEST
+	#ifndef ALPHATEST_VALUE
+		#define ALPHATEST_VALUE ALPHA_TEST_VALUE
+	#endif
+	// in PS3 the alpha test is done explicitly with clip
+#if defined(PET_MAGMA) || defined(PET_FROST) || defined(PET_JUNGLE) || defined(PET_STORM) || defined(PET_DESERT)
+		diffuseColor.a = petCutoutAlpha;
+#endif
+		clip(diffuseColor.a - ALPHATEST_VALUE);
+		//clip(diffuseColor.a < ALPHATEST_VALUE?-1:1);
+#endif
+
+
+#ifdef SKIN_DAMAGE
+	// apply custom skin color
+	diffuseColor = lerp(diffuseColor,diffuseColor*DiffMaterial,diffuseColor.a);
+	float4 OrigTex = diffuseColor;
+	DiffMaterial = pow(DiffMaterial, 0.1);
+	diffuseColor *= DiffMaterial;
+	diffuseColor = lerp(OrigTex,diffuseColor,OrigTex.a);	
+	// apply pain skin
+	float4 PainTex = tex2D(PainSkinSampler,Input.Tex1);
+	diffuseColor = diffuseColor * (1.0f - (PainTex*AmbMaterial.x));
+#endif
+
+#ifdef GAMMA
+	// to linear space
+	diffuseColor.rgb *= diffuseColor.rgb;
+#endif
+
+
+	
+#if ( defined(METAL) || defined(SPEC_ALPHA) || defined(TINTCOLOR) ) && !defined(NOMETAL)
+//|| defined(MADS)
+#define USEMETAL
+float metallic = 0;
+#endif
+
+float roughness = 0.8;
+float ao = 1;
+
+// MADS map
+#ifdef MADS
+// M-metallic, A-ambient occlusion, D-detail map, S-smoothness
+	float4 mads = tex2D(MADSMapSampler,Input.Tex);
+	#ifdef USEMETAL
+#if defined(PET_MAGMA) || defined(PET_FROST) || defined(PET_JUNGLE) || defined(PET_STORM) || defined(PET_DESERT)
+#ifdef PET_STORM
+        metallic = step(0.5, Input.Tex.x) * (1.0 - step(0.97, Input.Tex.x)) * 0.88;
+#else
+		metallic = 0.0; // MADS red is inward depth for this dielectric pet.
+#endif
+#else
+		metallic = mads.r;
+#endif
+	#endif
+	ao = mads.g;
+	roughness = (1-mads.a);
+	
+#else
+	#ifdef SPEC_ALPHA
+// there is metallic in alpha channel of diffuse, use that
+		#ifdef USEMETAL
+			metallic = diffuseColor.a;
+		#endif
+// TODO: use as smoothness too?
+		roughness = (1-diffuseColor.a);
+	#endif
+	
+	#ifdef SMOOTH_ALPHA
+// alpha contains smoothnees, but not metallic
+		roughness = (1-diffuseColor.a);
+	#endif
+
+	// set metallic to defined, if nothing defined, then 0
+	#if defined(METAL) && defined(USEMETAL)
+		metallic = METAL;
+	#endif
+	
+	// TODO: remap roughness to ranges based on weather, for example for applying water, rain
+	#ifdef ROUGH
+		// set roughness to defined, if nothing defined then 0.8
+		roughness = ROUGH;
+	#endif
+	
+#ifdef ANIMATE_WATERFALL
+	// set high roughness for foam (white, not blue)
+	roughness = lerp(roughness, 0.9, diffuseColor.r);
+#endif
+
+	
+	// AO term is 1 by default, no occlusion
+#endif
+
+#if defined(ALPHA_GLOW)  || defined(SPEC_GLOW) || defined(EMMISIVE_GLOW) || defined(ICE_GLOW) || defined(MAGMA_GLOW) || defined(POWER_GLOW) || defined(ARCANE_PULSE)
+// set glow before adjusting smoothness and metallic
+	float glow;
+	#ifdef USEMETAL
+		glow = metallic;
+	#elif defined(ICE_GLOW)
+
+	#else
+		glow = (1-roughness);
+	#endif
+#endif
+
+	#ifdef SKIN_DAMAGE
+		// apply blood smoothness
+		//roughness = lerp(roughness, 0.2, AmbMaterial.x);
+	#endif
+
+	#ifdef SMOOTH_RANGE
+		roughness = 1-(SMOOTH_RANGE.x + (SMOOTH_RANGE.y-SMOOTH_RANGE.x)*(1-roughness));
+	#endif
+	
+	#ifdef METAL_POW_ALPHA
+		// sharpen, remove low metallic values
+		metallic = pow(metallic,4);
+	#endif
+	
+	#ifdef METAL_RANGE
+		metallic = METAL_RANGE.x + (METAL_RANGE.y-METAL_RANGE.x)*metallic;
+	#endif
+	
+	#ifdef SKIN_REFLECT
+		//roughness = 0.8;
+	#endif
+
+#if defined(TINTCOLOR) && !defined(TINTCOLOR_V1) && !defined(TINTCOLOR_V11)&& !defined(TINTCOLOR_V2) && !defined(TINTCOLOR_V3) && !defined(TINTCOLOR_V4) && !defined(TINTCOLOR_V5)
+// default to full plate variant?
+	#define TINTCOLOR_V2
+#endif
+
+#define Luminance(base) dot( base.rgb, float3(0.29, 0.58, 0.11 ))
+
+// tint coloring (original)
+#ifdef TINTCOLOR_V1
+	float gray = dot( diffuseColor.rgb, float3(0.29, 0.58, 0.11 ));
+	
+	float4 colorMask = tex2D(TintMaskSampler,Input.Tex);
+	float2 tint = colorMask.rg * sign( saturate( TintOpacity.rg ) );
+	float mt = saturate(tint.r + tint.g );
+	float tintOccupancy = sign(mt);
+
+	// smoothness is in alpha channel of dyes
+	float2 tintSmoothness = saturate(float2(TintColor1.a,TintColor2.a));
+	roughness = (1-mt) * roughness + saturate(1-dot(tint, tintSmoothness));
+	
+	//#ifdef USEMETAL
+	//	metallic = lerp( metallic, dyeSmoothness, mt);		
+	//#endif
+
+	float3 mask1 = saturate(TintColor1.rgb) * tint.r * gray;
+	float3 mask2 = saturate(TintColor2.rgb) * tint.g * gray;
+	float3 remain = gray * (1-mt) * tintOccupancy;
+	float3 notint = diffuseColor.rgb  * saturate( 1 - tintOccupancy );
+	diffuseColor.rgb = saturate( notint + remain + mask1 + mask2);
+#elif defined(TINTCOLOR_V2) || defined(TINTCOLOR_V3) || defined(TINTCOLOR_V5) || defined(TINTCOLOR_V4)
+// full plate, bone, infernal and dragon variant
+// (dragon V4 routed here so dark dyes darken via multiply-blend instead of the
+//  old screen-blend, which could only lighten and made dark dyes invisible)
+	float gray = saturate(max(max(diffuseColor.r,diffuseColor.g),diffuseColor.b));
+	
+	diffuseColor.rgb *= diffuseColor.rgb;
+	//float gray = dot( diffuseColor.rgb, float3(0.29, 0.58, 0.11 ));
+
+	float4 colorMask = tex2D(TintMaskSampler,Input.Tex);
+	//colorMask.rg = sturate(pow(colorMask.rg,0.1));
+	
+	float2 tint = saturate(colorMask.rg) * saturate( TintOpacity.rg );
+	float mt = saturate(tint.r + tint.g );
+	float both = 1-sign(saturate(TintOpacity.r*TintOpacity.g))*0.5;
+	mt = saturate(pow(mt, 0.2*both));
+
+// FULLPLATE_DYE (set by full-plate wrapper teqs) gets the same dark-dye treatment as the
+// dragon V4 path: the default V2 branch uses a lighten-only screen blend that can't darken,
+// so dark dyes wash grey on metallic full plate exactly as they did on dragon.
+#if defined(TINTCOLOR_V4) || defined(FULLPLATE_DYE)
+	// An in-game greyscale probe showed mt only reaches ~0.3-0.4 in
+	// dyed regions on the low-coverage / no-normalmap pieces (gauntlets, boots, legs), so
+	// the env-reflection damp and the dye darkening below were only partially applied and
+	// a dark dye still read grey. Push mt to full where the piece is dyed so the damp and
+	// darkening complete. DRAGON_DYE_HARDEN (3.0) is the single tunable: higher = harder
+	// dye / blacker dark dyes (saturate clamps already-strong pieces like the chest).
+	mt = saturate(mt * 3.0);
+
+	// BLEED FIX (full plate AND dragon): with only a primary dye, faint primary-channel mask
+	// residue inside the secondary region gets amplified by the 3x harden above into a near-black
+	// "bleed"; applying a secondary dye refills that region and hides the symptom. Where the
+	// secondary mask dominates the primary mask (secondary region) AND no secondary dye is
+	// applied, zero the coverage so those pixels stay base metal instead of taking the primary
+	// dye. The with-secondary case (TintOpacity.g>0) and the primary region (colorMask.r>=g) are
+	// untouched. Uses mask DOMINANCE (g-r) so it is robust to overall low mask magnitudes.
+	float noSecondaryDye  = 1.0 - sign(saturate(TintOpacity.g));
+	// Reach full gating as soon as the secondary mask DOMINATES the primary mask (g>r), with a
+	// soft 0..0.2 boundary, so the whole secondary region drops to bare base metal - not just a
+	// partial cut. (saturate(g-r) only fully zeroed when g>>r, leaving residual bleed.) Widen
+	// the 0.2 to soften the seam / narrow it to make the cutoff sharper.
+	float secondaryRegion = smoothstep(0.0, 0.2, colorMask.g - colorMask.r);
+	mt *= 1.0 - secondaryRegion * noSecondaryDye;
+
+	// SYMMETRIC BLEED FIX (mirror of the above): with only a SECONDARY dye applied, the primary
+	// mask region picks up a near-black bleed the same way. Where the primary mask dominates the
+	// secondary (primary region) AND no primary dye is applied, zero the coverage so those pixels
+	// stay base metal. The with-primary case (TintOpacity.r>0) and the secondary region are
+	// untouched.
+	float noPrimaryDye  = 1.0 - sign(saturate(TintOpacity.r));
+	float primaryRegion = smoothstep(0.0, 0.2, colorMask.r - colorMask.g);
+	mt *= 1.0 - primaryRegion * noPrimaryDye;
+
+	// NOTE (visual overhaul): the env-reflection damp + sun-glint boost that lived here
+	// (dragonEnvReflectScale / dragonSpecBoost / LightingPBRMetalEnvScaled) were compensations
+	// for the kda ambient bug in roa_graphics.frag -- metals wrongly received full dielectric
+	// ambient diffuse, washing dark dyes grey, and the hack fought that symptom. kda is fixed,
+	// so the hack layer is retired and dragon lights through the standard LightingPBRMetal path.
+
+	// Even out shininess across pieces by raising metalness to a common floor in dyed
+	// regions (max() only raises, so already-metallic pieces are untouched). Higher floor
+	// = shinier/more reflective.
+	// NOTE: this is the DOMINANT detail lever. Very high metalness (0.95) makes black-dyed
+	// plate a near-pure mirror - diffuse is suppressed (kd ~ 1-metalness) so the albedo +
+	// gray-floor detail barely contributes and the surface reads as a flat black mirror
+	// dominated by env reflection. Full plate lowered to 0.7 so albedo/normal detail shows
+	// through black dye (lower=more matte detail, higher=shinier/more mirror).
+	// Tuned separately: dragon 0.8 (its original tuning); full plate lowered to 0.7.
+#ifdef FULLPLATE_DYE
+	metallic = lerp(metallic, max(metallic, 0.7), mt);
+#else
+	// Dragon: equalise METALNESS in dyed regions so dye reads evenly across pieces whose
+	// authored METAL_RANGE differs (gloves 0.8-1, helmet 0.5-0.8, chest raw alpha). This is a
+	// dye-APPEARANCE equaliser and stays; the shine-forcing that used to sit alongside it
+	// (undyed metallic floor 0.6 + roughness cap 0.4, dyed roughness polish 0.4) was tuned
+	// against the old broken ambient model and is retired -- under the corrected PBR (kda +
+	// roughness-aware grazing Fresnel) a forced-low roughness turned into a bright Fresnel
+	// edge glow on every dragon piece. Authored roughness now stands.
+	metallic = lerp(metallic, 0.7, mt);
+#endif
+
+#if !defined(FULLPLATE_DYE) && defined(ALPHA_GLOW)
+	// UNIFORM DRAGON GLOW: drive the glow/bloom (finalColor.a = glow * ReflectBlink) from a single
+	// CONSTANT instead of the per-texture metalness-alpha (which made high-alpha pieces bloom and
+	// low-alpha ones not). Now every ALPHA_GLOW dragon piece blooms at the same strength regardless
+	// of its texture. DRAGON_GLOW (0.1) = strength in dyed regions; 0 = off (no bloom).
+	// Note: ReflectBlink adds a gentle 0.6-1.0 time pulse (inherent to the ALPHA_GLOW path).
+	// The helmet is on SPEC_GLOW (specular-based, different output branch) so it is NOT covered
+	// here - it needs separate handling to match.
+	// UNDYED keeps a metallic-driven glow/shine; DYED converges to the uniform DRAGON_GLOW (0.1).
+	// glow = metallic here is the RAW texture alpha, which is LOW on some pieces (e.g. the chest
+	// n1_u_armour) so they barely glowed while high-alpha pieces (shoulders/helmet/girdle) did.
+	// clamp(glow, FLOOR, CEIL) floors the undyed glow so low-alpha pieces (chest) still shine, and
+	// CAPS it so high-alpha pieces (helmet/shoulders, whose metallic-alpha reads ~1) are toned down.
+	// UNDYED_GLOW floor 0.15, ceiling 0.225 (both tunable). mt=1 -> 0.1 (dyed).
+	// Lowered 0.6/0.75 -> 0.3/0.45 -> 0.15/0.225 (still too glowy in-game) - raise for more.
+	glow = lerp(clamp(glow, 0.15, 0.225), 0.1, saturate(mt));
+#endif
+
+	// gray (base-diffuse max channel) scales the dye; in dyed regions raise/converge it.
+#ifdef FULLPLATE_DYE
+	// Full plate: simple floor so dark recesses keep detail under black dye.
+	gray = lerp(gray, max(gray, 0.45), mt);
+#else
+	// DRAGON SET-MATCH EQUALIZER: each dragon piece otherwise tracks its OWN base-diffuse
+	// brightness, so the set looks uneven. Converge every piece's dye brightness toward a common
+	// target so the whole set matches the chest reference (n1_u_armour). Tunables:
+	//   DYE_GRAY_TARGET (0.55) - level all pieces converge to; dial this to the chest's brightness.
+	//   DYE_GRAY_EQ (0.5) - convergence strength 0..1: LOWER preserves within-piece DETAIL (panel
+	//     lines / AO / scratches) - gray is the ONLY detail carrier for the dyed colour (dye*gray),
+	//     so a high value flattens it and the colour overpowers the detail; higher = more uniform
+	//     set but flatter. (was 0.95 = near-flat / colour washed out the detail.)
+	//   floor 0.3 - lower keeps dark recesses / AO so detail survives under the dye (was 0.45).
+	// NOTE: equalises BRIGHTNESS only. Glow (ALPHA_GLOW: chest/gloves/boots/girdle) and normal-map
+	// detail (chest/helmet) are per-teq and NOT matched here - address separately if needed.
+	float grayEq = lerp(gray, 0.55, 0.5);
+	grayEq = max(grayEq, 0.3);
+	gray = lerp(gray, grayEq, mt);
+#endif
+#endif
+
+	// apply masks as sceeen masks
+	float3 mask = saturate(TintColor1.rgb) * tint.r;
+	float3 mask2 = saturate(TintColor2.rgb) * tint.g;
+	
+	float3 blend1 = mask*gray;
+	
+	float blend2Gray = Luminance(TintColor2.rgb);
+	float3 blend2;
+	if(blend2Gray<0.5) {
+#ifdef TINTCOLOR_V4
+		// Dragon: multiply the dark secondary like the primary so it renders DARK too. The default
+		// branch below screen-blends + 2x, which lifts a dark secondary to grey (so the same dark
+		// dye came out black on primary but grey on secondary). Other armor keeps the screen blend.
+		blend2 = lerp(blend1, TintColor2.rgb*gray, tint.g);
+#else
+		float3 colorBlend2 = 1.0 - ((1.0 - blend1) * (1.0 - TintColor2.rgb));
+		blend2 = lerp(blend1, 2*colorBlend2*gray, tint.g);
+#endif
+	} else {
+		blend2 = lerp(blend1, TintColor2.rgb*gray, tint.g);
+	}
+	
+#if defined(TINTCOLOR_V4) || defined(FULLPLATE_DYE)
+	// Dragon: lerp base metal -> dye colour by coverage so the dye reads faithfully
+	// (the old screen-blend could only lighten, hiding dark dyes). The dyed result is
+	// then darkened (blend*blend) because dragon's full metalness lifts the surface via
+	// ambient/reflection; squaring drops dark dyes toward true black (0.11 -> ~0.012)
+	// while bright dyes stay saturated (green 0.35 -> 0.12, still clearly green).
+	// Full plate (FULLPLATE_DYE) shares this for the same reason (metallic + screen blend
+	// washed dark dyes grey).
+	float3 dyed = lerp(diffuseColor.rgb, blend2, saturate(mt));
+#ifdef FULLPLATE_DYE
+	// Soften the darkening so black dye lands as a dark CHARCOAL, not crushed near-black.
+	// Detail (rivets, recesses, sculpted shading) is only perceptible if the albedo sits in
+	// a visible luminance range. DYE_DARKEN: 1.0 = full square (true black, flat); lower =
+	// lighter charcoal / more visible detail. Full plate 0.7; Alfar 0.2 (Alfar base textures are
+	// already dark, so 0.7 made dark dyes too black). ALFAR_DYE is set by the _alfdye wrapper teqs
+	// and the Alfar-only fullplate teqs, so this only affects Alfar - other races stay at 0.7.
+#ifdef ALFAR_DYE
+	float3 dyedDark = dyed * lerp(1.0, dyed, 0.2);   // Alfar full plate
+#else
+	float3 dyedDark = dyed * lerp(1.0, dyed, 0.7);   // all other full plate
+#endif
+#else
+	float3 dyedDark = dyed * lerp(1.0, dyed, 0.0);   // dragon: 0.0 = NO extra darkening (dyedDark == dyed); raise toward 1.0 to darken back toward black
+#endif
+	diffuseColor.rgb = lerp(diffuseColor.rgb, dyedDark, saturate(mt));
+#else
+	float3 colorBlend3 = 1.0 - ((1.0 - blend2) * (1.0 - diffuseColor.rgb*saturate(1-mt)));
+	diffuseColor.rgb = colorBlend3;
+#endif
+
+	diffuseColor.rgb = sqrt(diffuseColor.rgb);
+#endif
+
+// TODO: detail map
+
+	float4 finalColor = 0;
+	float3 viewNormal = normalize(mul(normalize(Input.WorldNormal),(float3x3)VIEW_MATRIX));
+	
+// process lighting
+// TODO: move both paths to view space, do lighting in view space
+#if !defined(NORMALMAP) //|| defined(ANIMATE_TREE)
+	//float3 normal = normalize(Input.WorldNormal);
+	float3 normal = viewNormal;
+	//float3 toLight = -PLANET_LIGHTDIR_COMMON;
+	//float3 toEye = normalize(EYE_POS.xyz-Input.WorldPos.xyz);
+#else		
+	// tangent-space normal
+	// sample normal from normal map
+	//float3 normal = DXT5NMDecode(tex2D(NormalMapSampler, Input.Tex));
+	//float3 toLight = normalize(Input.ToLightTangentSpace);
+	//float3 toEye = normalize(Input.ToEyeTangentSpace);
+	
+	float3x3 tangentToView = mul(CreateTBNMatrix(Input.WorldNormal, Input.Tangent),(float3x3)VIEW_MATRIX);
+	float3 normal = mul(DXT5NMDecode(tex2D(NormalMapSampler, Input.Tex)),tangentToView);
+#endif
+	// view-space lighting for both normal map and without
+	float3 toLight = normalize(mul(-PLANET_LIGHTDIR_COMMON,(float3x3)VIEW_MATRIX));
+	float3 toEye = normalize(mul(EYE_POS.xyz-Input.WorldPos.xyz,(float3x3)VIEW_MATRIX));
+#ifdef CLOTH_SURFACE
+// THIN CLOTH (awnings, tents, sails, banners, cloaks) -- light it from whichever side the sun is on.
+//
+// Diagnosed by measurement 2026-09-17, after four wrong fixes. A debug pass writing the lighting terms to
+// separate channels showed the travelling dark patch tracking `saturate(dot(normal, toLight))` exactly,
+// with the sky-visibility term flat zero across the whole awning.
+//
+// The cause was flipping the normal on FACING -- first on the view (`sign(dot(normal, toEye))`), then on
+// the triangle (VFACE). Both make the LIT RESULT depend on which side of the sheet you happen to be
+// looking at: the flipped face gets max(0, -N.L) = 0 and renders black, so a hard lit/black seam sits in
+// the middle of a continuous surface and sweeps across it as the cloth billows, erasing whatever is
+// painted there -- snow included. Facing is the wrong question for a thin sheet, because canvas has no
+// meaningful "back": light reaches it from one side and you can be on either.
+//
+// So orient toward the LIGHT instead. Diffuse becomes |N.L|, which is continuous through the crossing
+// (it is 0 on both sides there), so no seam can exist, and the result no longer depends on the viewer at
+// all. The sheet is then dimmed by how far it has turned away from the sun, which is transmission
+// through the canvas rather than reflection off it -- backlit cloth is dimmer, never black. The ramp is
+// smooth and is keyed on the PRE-flip N.L so the albedo scale reaches 1 exactly at the crossing and
+// cannot introduce a seam of its own through the ambient term.
+// Same treatment roa_1vshader.teq:184 already gives leaves ("wrap lighting so card normals don't
+// hard-flip, + backlight translucency") -- cloth is the same thin two-sided surface.
+	normal *= (dot(normal, toLight) >= 0.0f) ? 1.0f : -1.0f;  // light from the sun side, either way
+
+	// ...then WRAP toward the light so N.L can never approach zero.
+	//
+	// Orienting to the light alone gives diffuse |N.L|, which removes the black BACKFACE but leaves a
+	// dark band wherever the sheet turns edge-on to the sun (N.L -> 0) -- and on a billowing awning that
+	// band sweeps across the canvas exactly like the one it replaced. A previous attempt also dimmed the
+	// albedo by how far the cloth had turned away, to read as transmission; that made the same band
+	// DARKER, and it is why the brightness floor further down did nothing (the floor is proportional to
+	// an albedo the dimming had already cut to 0.45).
+	//
+	// normal is in the light hemisphere by the line above, so lerping it toward toLight is well behaved --
+	// no opposed-vector degeneracy -- and raises the worst case monotonically. At CLOTH_WRAP 0.35 a
+	// surface perpendicular to the sun lands at N.L ~= 0.47 instead of 0, so there is no value the
+	// geometry can take that produces a dark patch. Continuous everywhere, so it cannot introduce a seam.
+	// This is the per-pixel equivalent of the FOLIAGE_WRAP treatment roa_1vshader.teq:184 gives leaves.
+	// 0.35 -> 0.50 -> 0.70 (2026-09-17). The canopy meshes are correct -- verified 0 inverted normals,
+	// consistent winding, single layer -- so what remains is simply that different parts of a curved
+	// canopy face the sun differently, which reads as a light and a dark side that swap as the sun moves.
+	// Wrapping is the only lever short of remodelling the canopies with a real second layer.
+	// Worst-case N.L by value: 0.35 -> ~0.47,  0.50 -> ~0.71,  0.70 -> ~0.87,  1.00 -> 1.0 (no shading
+	// variation left on cloth at all -- uniform, and the point where canvas starts reading as flat paper).
+	// 0.70 -> 0.40: the wrap was pushed high while chasing patches that turned out to be the RAIN
+	// WETNESS coverage (see the abs() note in the wetness block). With the real cause fixed, 0.70 only
+	// flattened the canopies; 0.40 gives back the sense of a curved surface while still keeping the
+	// worst case well clear of the dark band (N.L ~= 0.53 at its lowest).
+	const float CLOTH_WRAP = 0.40f;   // 0 = unwrapped (dark band returns), higher = flatter, more uniform
+	normal = normalize(lerp(normal, toLight, CLOTH_WRAP));
+#endif
+
+	// --- snow accumulation on objects/characters (up-facing surfaces; mirrors roa_1d_terrain.teq snow) ---
+	[branch] if (REEnvObjectSnowAmount > 0.0)
+	{
+#ifdef ANIMATE_TENT
+		float3 wN   = normalize(Input.RestWorldNormal);        // REST normal: the snow layer stays put on the cloth
+#else
+		float3 wN   = normalize(Input.WorldNormal);            // geometric world normal
+#endif
+#ifdef CLOTH_SURFACE
+		// CLOTH: snow settles on the UPPER SIDE of a sheet regardless of which way its normal was authored.
+		// A thin fabric has no meaningful inside or outside, and these meshes do not have consistently
+		// up-facing normals -- parts of an awning carry normals pointing DOWN. With the plain wN.y test
+		// those parts scored zero coverage, so bare canvas showed through in patches that travelled with
+		// the cloth as it billowed (reported 2026-09-17: "the same patch effect, except it's just the
+		// actual texture of the cloth"). They are the very same regions that rendered dark before the
+		// lighting wrap below -- one cause, surfacing in whichever term is currently visible.
+		// abs() makes coverage depend on how near HORIZONTAL the sheet lies, not on normal handedness:
+		// an awning frosts evenly, while a vertical banner still scores ~0 and stays bare, as it should.
+		float  snow = REEnvObjectSnowAmount * saturate(abs(wN.y) * 1.2);
+#else
+		float  snow = REEnvObjectSnowAmount * saturate(wN.y * 1.2);  // settles on up-facing surfaces only (0 when indoors)
+#endif
+#if defined(SNOW_CUTOUT_FOLIAGE)
+		// alpha-cutout foliage (grass/flowers/leaves render as vertical billboard cards whose normals point
+		// sideways, so the up-facing test above ~zeroes them). Give cutout cards a snow floor so they frost.
+		// Skinned cutout gear is deliberately NOT in here -- see SNOW_CUTOUT_FOLIAGE at the top of this file.
+		snow = max(snow, REEnvObjectSnowAmount * 0.6);
+#endif
+		snow = snow * snow * (3.0 - 2.0 * snow);
+#if !defined(SNOW_CUTOUT_FOLIAGE) && !defined(SNOW_ANIMATED_CLOTH)
+		// Solid objects AND skinned characters: suppress snow under roofs/overhangs via the top-down occlusion
+		// map (Input.WorldPos is camera-relative). Alpha-cutout FOLIAGE (grass/flowers/leaves) deliberately
+		// SKIPS this: outdoor vegetation frosts even under tree canopies (snow filters through), and the canopy
+		// occlusion was what kept the meadow grass green. Foliage indoors is rare enough to ignore.
+		// Characters are NOT rare indoors, so colour-keyed gear takes this path with everything else -- it was
+		// the other half of the frosted-cuffs report: cuffs stayed snowy inside a building.
+		// Vertex-animated cloth also skips it, to stop it flickering against its own stale map entry --
+		// see SNOW_ANIMATED_CLOTH at the top of this file.
+		snow *= 1.0 - snowOcclusion(Input.WorldPos.xyz);
+#endif
+#ifdef ANIMATE_BONE
+		snow *= 0.35;                                          // characters/mounts shed snow as they move -- a light dusting, not a blanket (0.6 read as whitewash)
+#endif
+		// From snowcoverage.frag so terrain, per-pixel objects and vertex-lit objects cannot drift apart
+		// again (they had). This shader blends in LINEAR space, hence the linear form.
+		const float3 SNOW_ALBEDO = SNOW_ALBEDO_LINEAR;
+		float objSnowBaseLuma = dot(diffuseColor.rgb, SNOW_LUMA_WEIGHTS);
+#if !defined(SNOW_CUTOUT_FOLIAGE)
+		// Detail-through-snow reads as TONAL shading, never colour (mirrors the terrain snow rule;
+		// the partial blend let pavement/roof albedo hues bleed through -- red at dusk, blue at
+		// night). Foliage deliberately keeps its plant colour under frost; skinned gear does not --
+		// it should frost like the armour and cloth beside it, not like a leaf.
+		diffuseColor.rgb = lerp(diffuseColor.rgb, float3(objSnowBaseLuma, objSnowBaseLuma, objSnowBaseLuma), 0.65 * saturate(snow * 2.0));
+#endif
+		// Luma-modulated for EVERYTHING now, foliage included (2026-09-17). Foliage used to blend to a
+		// flat constant albedo, so a frosted leaf card became a white chip with no plant left in it --
+		// "some foliage is completely washed out with the snow". It keeps its colour (no desaturation
+		// above) AND now keeps its tonal detail through the frost, matching terrain and solid objects.
+		float3 objSnowCol = snowTint(SNOW_ALBEDO, objSnowBaseLuma);
+		diffuseColor.rgb = lerp(diffuseColor.rgb, objSnowCol, snow);
+		roughness        = lerp(roughness, 0.95, snow);
+#ifdef USEMETAL
+		metallic         = lerp(metallic, 0.0, snow);          // snow is dielectric
+#endif
+		float3 viewUp = normalize(mul(float3(0.0, 1.0, 0.0), (float3x3)VIEW_MATRIX));
+		normal = normalize(lerp(normal, viewUp, snow * 0.4));  // flatten lighting normal toward world-up
+	}
+
+	// --- rain wetness on objects/characters (darker + glossier; mirrors the terrain wet look) ---
+	[branch] if (REEnvObjectRainAmount > 0.0)
+	{
+		float3 wNr = normalize(Input.WorldNormal);
+		float  wet = REEnvObjectRainAmount;
+#if !defined(ALPHATEST)
+		// solids dry indoors via the top-down occlusion map (Input.WorldPos is camera-relative); alpha-cutout
+		// foliage SKIPS it (outdoor leaves stay wet under canopies, same call as the snow above).
+		wet *= 1.0 - snowOcclusion(Input.WorldPos.xyz);
+#endif
+		// rain lands mostly on up-facing surfaces; sides/underside get a lighter sheen (runoff/splash).
+#ifdef CLOTH_SURFACE
+		// CLOTH: abs(), for the same reason as the snow coverage above -- a thin sheet has no meaningful
+		// inside or outside, and these canopies carry normals pointing both ways. On the signed test the
+		// up-facing parts were darkened up to 40% by wetness while the rest were untouched, which drew
+		// light and dark patches across the canvas that slid as it billowed. Independent of sun, shadows
+		// and SSAO, and visible ONLY while raining -- which is why it survived every fix aimed at the snow
+		// and lighting paths (2026-09-17, found from a rain recording).
+		wet = saturate(wet) * saturate(0.35 + 0.65 * abs(wNr.y));
+#else
+		wet = saturate(wet) * saturate(0.35 + 0.65 * wNr.y);
+#endif
+		diffuseColor.rgb = lerp(diffuseColor.rgb, diffuseColor.rgb * 0.6, wet);   // wet darkens the surface
+		roughness        = lerp(roughness, 0.18, wet);                            // glossy wet sheen
+	}
+
+	// Sky visibility, computed ONCE and shared. Both lighting helpers below already needed it (each used
+	// to compute its own internally), and the dynamic-light loop now needs it too for the time-of-day
+	// gate on static lights. Hoisting keeps this at ONE 3x3 PCF occlusion lookup per pixel -- computing
+	// it in two places would cost 18 dependent tex2Dlod taps instead of 9.
+#ifdef JUSTICE_ALBEDO_GAIN
+	diffuseColor.rgb = saturate(diffuseColor.rgb * JUSTICE_ALBEDO_GAIN);
+#endif
+	float objSkyVis = computeSkyVis(Input.WorldPos.xyz);
+
+	#ifdef USEMETAL
+		// Dragon (TINTCOLOR_V4) included: the EnvScaled damp/boost special-case was retired when
+		// the kda ambient bug it compensated for was fixed in roa_graphics.frag.
+		finalColor = LightingPBRMetal( diffuseColor.rgb, roughness, metallic, normal, toLight, toEye, ao, Input.WorldPos.xyz, objSkyVis);
+	#else
+		// #296 playtest: objects pass CAVE_AMBIENT_FLOOR_OBJECT (readable in caves), not terrain's darker floor.
+		finalColor = LightingPBR( diffuseColor.rgb, roughness, normal, toLight, toEye, ao, Input.WorldPos.xyz, CAVE_AMBIENT_FLOOR_OBJECT, objSkyVis);
+	#endif
+
+#ifdef DYNAMIC_LIGHTS
+	// Issue #283: layer the nearby dynamic point lights (torches, fire spells) on top of the base lighting,
+	// matching the terrain. normal/toEye are view-space and Input.WorldPos is world-space, as the helper expects.
+	// objSkyVis gates the time-of-day falloff so indoor torches keep full strength at midday.
+	finalColor.rgb += accumulateDynamicLights(diffuseColor.rgb, roughness, normal, toEye, Input.WorldPos.xyz, objSkyVis);
+#endif
+
+
+
+
+#ifdef MAGMA_GLOW
+	// BURNING WEAPON: animated flames crawling over the surface. Fast-flickering turbulent noise is
+	// scrolled upward and shaped into rising flame tongues, colored with a fire ramp (deep red ->
+	// orange -> yellow -> white-hot) and added as emissive so it blooms. Unlike slow lava this
+	// flickers rapidly and licks upward, reading as the weapon being on fire. The metal underneath
+	// stays visible (hot blade engulfed in flame). The diffuse ALPHA softly localizes the fire.
+	// Tunables: fScale (flame size), the 2.2 in fw.y (rise speed), the 23/17 flicker rates, the
+	// pow(...,2.5) flame sharpness, the emissive 3.0 (brightness/bloom), the gradient colors.
+	float  fTime = TOTAL_TIME;
+	float2 fScale = float2(13.0, 16.0);                            // flames taller than wide
+	float2 fuv = Input.Tex * fScale;
+
+	// scroll upward (flames rise) + domain-warp/lick sideways -> turbulent wispy tongues
+	float2 fw = fuv;
+	fw.y -= fTime * 0.5;                                         // upward flow speed
+	fw.x += 0.5 * sin(fuv.y * 3.0 + fTime * 0.7);               // sideways lick
+	float flame = sin(fw.x * 1.3) * sin(fw.y);
+	flame += 0.5  * sin(fw.x * 2.7 + fTime * 0.5) * sin(fw.y * 2.3 - fTime * 0.4);
+	flame += 0.25 * sin(fw.x * 5.1 - fTime * 0.9) * sin(fw.y * 4.7);
+	flame = saturate(flame * 0.5 + 0.5);
+
+	// fast global flicker (combustion) so the fire never sits still
+	float flick = 0.80 + 0.20 * sin(fTime * 4.5 + Input.Tex.x * 13.0)
+	                          * sin(fTime * 3.3 + Input.Tex.y * 11.0);
+	flame *= flick;
+
+	// sharpen into flame tongues with a hot core, softly localized by the alpha mask
+	float fire = pow(saturate(flame), 4.0);
+	fire *= lerp(0.70, 1.0, saturate(diffuseColor.a));
+
+	// fire ramp: deep red -> orange -> yellow -> white-hot
+	float3 col = lerp(float3(0.40, 0.0, 0.0), float3(1.0, 0.25, 0.0), saturate(fire * 2.0));
+	col = lerp(col, float3(1.0, 0.70, 0.10), saturate(fire * 2.0 - 0.8));
+	col = lerp(col, float3(1.0, 0.95, 0.70), saturate(fire * 2.0 - 1.5));
+
+	// add the flames over the (still visible) hot metal and feed the HDR bloom
+	finalColor.rgb += col * fire * 1.4 * Input.ReflectBlink;
+	glow = fire;
+#endif
+
+#ifdef POWER_GLOW
+#if defined(JUSTICE_SOLAR_TRIBUNAL) || defined(JUSTICE_CINDER_JUDGMENT) || defined(JUSTICE_RIME_COVENANT)
+    float jMask = saturate(diffuseColor.a);
+#ifdef JUSTICE_SOLAR_TRIBUNAL
+    float jEnergy = jMask * (0.75 + 0.22 * sin(TOTAL_TIME * 1.25));
+    float3 jColor = float3(1.0, 0.65, 0.16);
+#elif defined(JUSTICE_CINDER_JUDGMENT)
+    float jFlare = 0.5 + 0.5 * sin(TOTAL_TIME * 1.04719755);
+    float jEnergy = jMask * (0.55 + 0.30 * jFlare);
+    float3 jColor = float3(1.0, 0.20, 0.025);
+#else
+    float jEnergy = jMask * (0.60 + 0.25 * sin(TOTAL_TIME * 0.85));
+    float3 jColor = float3(0.08, 0.5, 1.0);
+#endif
+    finalColor.rgb += jColor * jEnergy * 2.2;
+    glow = jEnergy;
+#else
+	// RUNEBREAKER: arcane power coursing UP the blade. The diffuse ALPHA marks the rune veins; they
+	// hold a steady ember while bright energy surges travel up the blade (Tex.y) over time, running
+	// through the runes like a charge climbing the steel. Rune-orange core -> gold -> white-hot at the
+	// surge peaks, added emissive so it blooms. Tunables: 1.5/0.9 (surge speed), 6.0/3.0 (band counts),
+	// the pow exponents (band sharpness), 0.30 (base ember), 2.2 (brightness/bloom), the gradient.
+	float  pTime = TOTAL_TIME;
+	float  mask  = saturate(diffuseColor.a);                       // rune-vein mask (white = vein)
+	float  v     = Input.Tex.y;
+
+	// bright surges travelling up the blade (sharp scrolling bands along V), two speeds layered
+	float  surge  = pow(saturate(sin((v * 6.0 - pTime * 1.5) * 6.2832) * 0.5 + 0.5), 6.0);
+	surge += 0.6 * pow(saturate(sin((v * 3.0 - pTime * 0.9) * 6.2832) * 0.5 + 0.5), 9.0);
+
+	// live shimmer so the runes never sit perfectly still
+	float  flick = 0.85 + 0.15 * sin(pTime * 6.0 + Input.Tex.x * 9.0);
+
+	// steady ember in the runes + the travelling surge, gated by the rune mask
+	float  energy = mask * (0.30 + 1.20 * surge) * flick;
+
+	// rune-orange core -> gold -> white-hot at the surge peaks
+	float3 pcol = lerp(float3(1.0, 0.32, 0.04), float3(1.0, 0.68, 0.18), saturate(energy * 1.5));
+	pcol = lerp(pcol, float3(1.0, 0.95, 0.78), saturate(energy * 1.8 - 1.0));
+
+	finalColor.rgb += pcol * energy * 2.2 * Input.ReflectBlink;
+	glow = energy;
+#endif
+#endif
+
+#ifdef ARCANE_PULSE
+	// RUNEBREAKER STAFF: the carved runes hold a steady warm HUE -- no animation at all. (An earlier
+	// heartbeat version proved jarring in first person: the staff sits centre-screen and pulsed
+	// constantly.) Two gates multiply together: the texture ALPHA says which pixels are carved rune,
+	// and Input.ReflectBlink carries the VS head weight (1 inside the ball around the obelisk,
+	// fading to 0 past it) which keeps stray ember glints further down the haft dark. The stone
+	// between the glyphs keeps its painted look. This is a hue, not a light source, so energy and
+	// bloom stay modest. Tunables: 0.55 (strength), 1.3 (brightness), 0.45 (ember->gold mix),
+	// 0.6 (bloom share).
+	float  mask  = saturate(diffuseColor.a);                       // rune-vein mask (white = vein)
+	float  orbW  = Input.ReflectBlink;                             // orb weight from the VS
+
+	// Steady glow, gated ENTIRELY by the rune mask.
+	// WAS: 0.55 * (0.55 + 0.45 * mask) * orbW -- note that with mask = 0 this still returns
+	// 0.3025 * orbW, a MASK-INDEPENDENT floor that lights every pixel inside the ball. That was
+	// correct for the old claw-and-orb head, where the whole orb was meant to glow and the painted
+	// veins just ran warmer. It is wrong for the rune-carved obelisk: once the ball was widened to
+	// cover the whole head (see the VS block), that floor lit the ENTIRE monolith, so in game the
+	// head read as one blown-out orange block instead of dark stone with glowing glyphs.
+	// Dropping the floor changes nothing at mask = 1 (still 0.55), it only stops unmasked stone
+	// from glowing.
+	float  energy = 0.55 * mask * orbW;
+
+	// fixed warm ember-gold hue
+	float3 acol = lerp(float3(1.0, 0.30, 0.05), float3(1.0, 0.72, 0.22), 0.45);
+
+	finalColor.rgb += acol * energy * 1.3;
+	glow = energy * 0.6;
+#endif
+
+#if defined(ICE_GLOW) || defined(SPEC_GLOW)
+	glow = finalColor.a;
+#endif
+
+#ifndef SHADER_PS1
+#ifdef SHADER_SHADOW_ENABLE
+	// for lightmap calculate the max of shadowed directional light and lightmap?
+	// for shadowmap calculate the min of shadow and AO map
+	float L;
+#ifdef ANIMATE_BONE
+	L = CalculateCascadedShadowDirLightAnimated(Input.WorldPos,Input.ZPos.x);
+#else
+	L = CalculateCascadedShadowDirLight(Input.WorldPos,Input.ZPos.x);
+#endif
+	//float RealShadowVal = saturate(L + SHADOW_AMBIENT);
+	
+	//finalColor.rgb *= RealShadowVal;
+	// Snow on objects/characters stays bright in sun-shadow: lift the directional shadow factor toward lit by
+	// snow coverage (fades the blocky cascaded-shadow staircase on snow). Foliage uses the same 0.6 floor as its
+	// snow albedo so its frost-in-shadow stays bright too (sideways card normals zero the up test).
+	const float SNOW_SHADOW_FLOOR = 0.65;   // 0.7 -> 0.55 -> 0.65 together with the terrain shader (0.55 re-exposed the blocky CSM staircase on snow)
+#if defined(SNOW_CUTOUT_FOLIAGE)
+	float snowCover = saturate(max(REEnvObjectSnowAmount * saturate(normalize(Input.WorldNormal).y * 1.2), REEnvObjectSnowAmount * 0.6));
+#else
+	// Skinned gear moved off the foliage floor above, and this must track it. On the old ALPHATEST test
+	// colour-keyed gear was LIT as if 0.6 covered while the blend it actually rendered carried the
+	// ANIMATE_BONE 0.35 damping -- roughly 3x too bright a shadow lift, which is what made the cuffs read
+	// as glowing rather than merely frosted.
+#if defined(ANIMATE_TENT)
+	// rest normal, matching the snow blend above -- otherwise the shadow lift would swim across billowing
+	// cloth even though the snow itself no longer does. abs() for the same reason as the blend: these
+	// meshes carry normals pointing both ways and the lift must not go patchy where the blend does not.
+	float snowCover = saturate(REEnvObjectSnowAmount * saturate(abs(normalize(Input.RestWorldNormal).y) * 1.2));
+#elif defined(CLOTH_SURFACE)
+	float snowCover = saturate(REEnvObjectSnowAmount * saturate(abs(normalize(Input.WorldNormal).y) * 1.2));
+#else
+	float snowCover = saturate(REEnvObjectSnowAmount * saturate(normalize(Input.WorldNormal).y * 1.2));
+#endif
+#endif
+	L = lerp(L, max(L, SNOW_SHADOW_FLOOR), snowCover);
+
+	// #296 back-face bleed fix: the cascaded shadow factor L is depth-only (it darkens the WHOLE lit
+	// colour, ambient included, in GetShadowValue). A cast shadow may only remove DIRECT sunlight, and a
+	// surface angled away from the sun (N.L <= 0) receives none to remove -- so a shadow there is purely
+	// wrongly-darkened ambient, which is what made a tree's shadow show through onto the shaded/interior
+	// side of a wall. Fade L toward fully-lit as the shading normal turns away from the sun. Soft ramp
+	// (reaches full strength by N.L ~0.25) so there is no hard terminator seam. normal and toLight are
+	// both view-space here, matching the N.L that LightingPBR itself used for the direct term.
+	const float SHADOW_FACING_SLOPE = 8.0f;
+	float sunFacing = saturate(dot(normal, toLight) * SHADOW_FACING_SLOPE);
+	L = lerp(1.0f, L, sunFacing);
+
+	finalColor = GetShadowValue(finalColor, L);
+#endif
+#endif
+
+	// Snow neutralizes the LIGHT's tint on objects (mirrors the terrain rule -- reference look:
+	// snow stays near-white at every hour; sunset dyed it orange, night blue). Computed OUTSIDE
+	// the shadow #ifdefs so shadow-off builds neutralize too; brightness still follows the day
+	// cycle, only the hue is pulled toward neutral, scaled by snow coverage. Applies to ALPHATEST
+	// too: cutout cards (flags, tarps, clutter, foliage) take the STRONGEST snow albedo (the 0.6
+	// coverage floor above), so excluding them lit their white snow with the raw sky tint --
+	// playtest: saturated-blue tarps/flags at night in an otherwise neutral scene. Plant colour
+	// is preserved by the ALBEDO desat exclusion above, not here; bare (snowless) surfaces have
+	// zero coverage and are untouched.
+	[branch] if (REEnvObjectSnowAmount > 0.0)
+	{
+#if defined(CLOTH_SURFACE)
+		// abs(): same coverage rule as the snow blend and the shadow lift, so the hue neutralization does
+		// not go patchy on cloth whose normals point both ways.
+	#ifdef ANIMATE_TENT
+		float snowNeut = saturate(REEnvObjectSnowAmount * saturate(abs(normalize(Input.RestWorldNormal).y) * 1.2));
+	#else
+		float snowNeut = saturate(REEnvObjectSnowAmount * saturate(abs(normalize(Input.WorldNormal).y) * 1.2));
+	#endif
+#else
+		float snowNeut = saturate(REEnvObjectSnowAmount * saturate(normalize(Input.WorldNormal).y * 1.2));
+#endif
+#if defined(ALPHATEST)
+		snowNeut = saturate(max(snowNeut, REEnvObjectSnowAmount * 0.6));   // same coverage floor as the snow albedo
+#endif
+#ifdef ANIMATE_BONE
+		// characters/mounts: the neutralization ignored the reduced character snow amount and desaturated
+		// the WHOLE creature toward grey ("colour washed out" playtest) -- scale it to match the dusting.
+		snowNeut *= 0.35;
+#endif
+		float snowNeutLuma = dot(finalColor.rgb, float3(0.299, 0.587, 0.114));
+		// 0.85 + steep coverage curve = same constants as the terrain path (sim-tuned: 0.5 left
+		// sunset snow clearly orange and night snow clearly blue).
+		finalColor.rgb = lerp(finalColor.rgb, float3(snowNeutLuma, snowNeutLuma, snowNeutLuma), 0.90 * saturate(snowNeut * 1.3));   // 0.85 -> 0.90 with the terrain path (residual hue cast)
+		// time-of-day normalization -- SAME gain as the terrain path so both snow surfaces track together
+		finalColor.rgb *= lerp(1.0, snowDayGain(), SNOW_NORM_STRENGTH * saturate(snowNeut * 1.3));
+		// peak-sun soft ceiling (mirrors LightingPBRTerrain -- see roa_graphics.frag SNOW_CEIL comment)
+		float snowCeilLuma = dot(finalColor.rgb, float3(0.299, 0.587, 0.114));
+		if (snowCeilLuma > SNOW_CEIL) {
+			float snowCeilComp = SNOW_CEIL + (snowCeilLuma - SNOW_CEIL) / (1.0 + 4.0 * (snowCeilLuma - SNOW_CEIL));
+			finalColor.rgb *= lerp(1.0, snowCeilComp / snowCeilLuma, saturate(snowNeut * 1.3));
+		}
+	}
+
+	//finalColor += emissive;
+	
+#if defined(EMMISIVE_GLOW) 
+		finalColor = saturate(finalColor + glow*(1-Input.ReflectBlink)*0.5);
+		finalColor = saturate(finalColor+pow(finalColor, 10)*Input.ReflectBlink);
+#endif
+	
+#if defined(PET_MAGMA) || defined(PET_FROST) || defined(PET_JUNGLE) || defined(PET_STORM) || defined(PET_DESERT)
+	float petMagmaBloom;
+	finalColor.rgb = finalColor.rgb * (1.0 - saturate(mads.b) * 0.95) + SFPetElementalEmission(mads.b, Input.Tex, petMagmaBloom);
+#endif
+
+#ifdef EQUIPMENT_EMISSION
+    // Opaque equipment only: base-colour alpha is the authored seam emission mask.
+    // Colour, strength and bloom default to the founder ember; a .teq may override them.
+    #ifndef EQUIPMENT_EMISSION_COLOR
+        #define EQUIPMENT_EMISSION_COLOR float3(1.0, 0.36, 0.045)
+    #endif
+    #ifndef EQUIPMENT_EMISSION_STRENGTH
+        #define EQUIPMENT_EMISSION_STRENGTH 0.35
+    #endif
+    #ifndef EQUIPMENT_EMISSION_BLOOM
+        #define EQUIPMENT_EMISSION_BLOOM 0.18
+    #endif
+    float equipmentEmission = saturate(diffuseColor.a) * (0.90 + 0.10 * sin(TOTAL_TIME * 0.65));
+    finalColor.rgb += EQUIPMENT_EMISSION_COLOR * equipmentEmission * EQUIPMENT_EMISSION_STRENGTH;
+#endif
+
+#ifdef GAMMA
+	// to gamma space
+	finalColor.rgb = sqrt(finalColor.rgb);
+#endif
+	
+//#ifndef SHADER_PS1
+// need to calculate fog on our own
+	// Finding 6: height-thinned, sun-inscattered fog (shared helper -- must match terrain+veg).
+	finalColor.rgb = ApplyDistanceFog(finalColor.rgb, Input.Fog, Input.WorldPos.xyz);
+//#endif
+	
+	//finalColor.rgb = diffuseColor.rgb;
+
+#if defined(ICE_GLOW) ||defined(SPEC_GLOW)
+// just the specular as glow
+#elif defined(ALPHA_GLOW) || defined(MAGMA_GLOW) || defined(POWER_GLOW) || defined(ARCANE_PULSE)
+	finalColor.a = glow * Input.ReflectBlink;
+#elif defined(ALPHABLEND)
+		finalColor.a = diffuseColor.a;
+		#if defined(ANIMATE_WATERFALL)
+			// apply vertex transparency
+			finalColor.a *= Input.Diff.r;
+		#endif
+#else
+	finalColor.a = PowerMaterial;
+#endif
+
+//#ifdef SHADER_PS1
+//	ReturnVal = finalColor;
+//#else
+#if defined(PET_MAGMA) || defined(PET_FROST) || defined(PET_JUNGLE) || defined(PET_STORM) || defined(PET_DESERT)
+	// Fade bloom with distance as well as the emissive color.
+	finalColor.a = petMagmaBloom * (1.0 - saturate(Input.Fog));
+#endif
+#ifdef EQUIPMENT_EMISSION
+    finalColor.a = saturate(equipmentEmission * EQUIPMENT_EMISSION_BLOOM) * (1.0 - saturate(Input.Fog));
+#endif
+#ifdef CLOTH_SURFACE
+	// CLOTH BRIGHTNESS FLOOR -- backstop only; the wrap above is what actually removes the dark patches.
+	//
+	// This is deliberately a FLOOR, not a root-cause fix. Five attempts failed to find what drives the
+	// travelling dark patch on animated cloth: the incoherent wave phase, the normal not following the
+	// deformation, the wave amplitude, the view-based facing flip and the light-oriented flip were each a
+	// real defect and each was fixed, and none of them was this. A debug pass proved the patch tracks the
+	// direct-sun term and that the sky-visibility term is flat zero there, and SSAO-off and shadows-off
+	// both leave it untouched -- so something else in the lit result still collapses. Rather than keep
+	// guessing, clamp the outcome: whatever drives it, canvas does not go black.
+	//
+	// Scaled by the SUN COLOUR, not a constant, so it tracks the day cycle -- an absolute floor would make
+	// awnings glow at night. Placed last so nothing downstream can re-darken it; fixed-function fog still
+	// applies afterwards (FogEnable in the technique), so distance fade is unaffected.
+	// CLOTH_MIN_LIGHT is the knob: raise it if patches still read dark, lower it if cloth looks flat.
+	const float CLOTH_MIN_LIGHT = 0.25f;
+	float3 clothSun = PLANET_LIGHTCOLOR_COMMON.rgb * PLANET_LIGHTCOLOR_COMMON.rgb;   // linear, matches roa_1vshader's fSun
+	finalColor.rgb = max(finalColor.rgb, diffuseColor.rgb * clothSun * CLOTH_MIN_LIGHT);
+#endif
+
+	ReturnVal.Color = finalColor;
+
+	// ROA
+	// pass the view-space normal in the effect for SSAO and lighting
+	float3 screenNormal;
+	screenNormal = normal;
+	//screenNormal = viewNormal;
+#if defined(ANIMATE_TENT) || defined(DOUBLESIDED) || defined(ANIMATE_SAIL) || defined(ANIMATE_SAIL_VERT) || defined(ANIMATE_HANGBANNER)
+	half vf = dot(screenNormal, toEye);
+	screenNormal *= sign( vf );
+#endif
+	
+	ReturnVal.Effect.xy = 0.5+screenNormal.xy*0.5;
+	//ReturnVal.Effect.a = 0.0f;
+//#endif
+
+#ifndef SHADER_PS1
+#ifdef SSAO_ENABLE
+	//ReturnVal.Depth = Input.ZPos.y;
+	ReturnVal.Depth = length(EYE_POS.xyz-Input.WorldPos.xyz);
+#endif
+#endif
+
+	return ReturnVal;
+}
+
+// the full technique
+technique T1
+{
+    pass P1
+    {
+    
+		
+#ifdef ALPHABLEND
+		ColorWriteEnable = RED|BLUE|GREEN;
+		AlphaBlendEnable = true;
+		SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+#else
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+        AlphaBlendEnable = false;
+#endif
+//#ifdef ALPHATEST
+//#ifdef SHADER_PS1		
+//       AlphaTestEnable = true;
+//        ALPHAREF = 255;
+ //       ALPHAFUNC = NOTEQUAL;
+//#else
+//		AlphaTestEnable = false;
+//#endif
+//#else
+        AlphaTestEnable = false;
+//#endif
+        
+        ZEnable = true;
+// occluders were already rendered to depth in a pre-pass, in the main pass
+// there is no need to write to Z any more
+#ifdef OCCLUDER
+		ZFunc = LessEqual;
+		//DepthBias = -0.001;
+		ZWriteEnable = false;
+		//ZWriteEnable = true;
+#else
+		ZWriteEnable = true;
+#endif
+
+#ifdef DOUBLESIDED
+		CullMode = NONE;
+#else
+        CullMode = CCW;
+#endif
+		
+	
+//#ifdef SHADER_PS1
+//		FogEnable = true;
+//        VertexShader = compile vs_2_0 VS1();
+//        PixelShader  = compile ps_2_0 PS1();
+//#else
+		FogEnable = false;
+        VertexShader = compile vs_3_0 VS1();
+        PixelShader  = compile ps_3_0 PS1();
+//#endif
+    }
+}
+// cache-buster: sky-occlusion enclosure test (snowocclusion.frag) 2026-08-22

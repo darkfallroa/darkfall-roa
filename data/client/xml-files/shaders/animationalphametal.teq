@@ -1,0 +1,161 @@
+
+#include "shaderconfig.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "spenebump.frag"
+#include "planets.frag"
+#include "sampler.frag"
+#include "fog.frag"
+#include "mathconstants.frag"
+#include "atmosphere.frag"
+#include "environment.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "texture.frag"
+#include "sampler.frag"
+#include "time.frag"
+
+// Matrix Pallette
+static const int MAX_MATRICES = 26;
+float4x3    mWorldMatrixArray[MAX_MATRICES] : REAnimWorldMatrixArray;
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+float PowerMaterial : REPGlobalMaterialPower = 0.0f;
+
+
+///////////////////////////////////////////////////////
+
+struct VS_INPUT
+{
+    float4  Pos             : POSITION;
+    float4  BlendWeights    : BLENDWEIGHT;
+    float4  BlendIndices    : BLENDINDICES;
+    float3  Normal          : NORMAL;
+    float3  Tex0            : TEXCOORD0;
+};
+
+
+struct VS_OUTPUT
+{
+    float4  Pos     : POSITION;
+    float4  Diffuse : COLOR0;
+    float2  Tex0    : TEXCOORD0;
+    float3  Reflect : TEXCOORD1;
+	float	Blink   : TEXCOORD2; 
+    float   Fog	    : FOG;
+};
+
+
+
+VS_OUTPUT VShade_2Weight(VS_INPUT i)
+{
+    VS_OUTPUT   o = (VS_OUTPUT)0;
+    float3      Pos = 0.0f;
+    float3      Normal = 0.0f;    
+    float       LastWeight = 0.0f;
+    
+    // Compensate for lack of UBYTE4 on Geforce3
+    int4 IndexVector = D3DCOLORtoUBYTE4(i.BlendIndices);
+
+    // cast the vectors to arrays for use in the for loop below
+    float BlendWeightsArray[4] = (float[4])i.BlendWeights;
+    int   IndexArray[4]        = (int[4])IndexVector;
+    
+    // calculate the pos/normal using the "normal" weights 
+    //        and accumulate the weights to calculate the last weight
+
+    LastWeight = BlendWeightsArray[0];
+        
+    Pos = mul(i.Pos, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+    Normal = mul(i.Normal, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+
+    LastWeight = 1.0f - LastWeight; 
+
+    // Now that we have the calculated weight, add in the final influence
+    Pos += (mul(i.Pos, mWorldMatrixArray[IndexArray[1]]) * LastWeight);
+    Normal += (mul(i.Normal, mWorldMatrixArray[IndexArray[1]]) * LastWeight); 
+    
+    
+    // transform position from world space into view and then projection space
+    o.Pos = mul(float4(Pos.xyz, 1.0f), VIEW_PROJECTION_MATRIX);
+
+    // normalize normals
+    Normal = normalize(Normal);
+	
+    float3 PView = mul(float4(Pos.xyz,1.0f),VIEW_MATRIX);
+    float3 LView = normalize(mul(-PLANET_LIGHTDIR_COMMON, (float3x3)VIEW_MATRIX));
+    float3 NView = normalize(mul(Normal, (float3x3)VIEW_MATRIX));
+    
+    float3 V = -normalize(PView);                            	 // view direction (view space)
+    float3 Reflection = reflect(V,NView);
+    float Dot = dot(Reflection,LView);
+    Dot = pow(Dot,8)*0.6f;
+    
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+    o.Diffuse = saturate((max(0.0f,dot(Normal,L)) * PLANET_LIGHTCOLOR_COMMON) + ATMOSPHERE_AMBIENT);
+    
+    o.Diffuse.w = saturate(Dot) + 1.0f/255.0f; 
+   
+    o.Reflect = normalize(Reflection);
+	
+	o.Blink = abs(sin((TOTAL_TIME + i.Pos.x + i.Pos.z + i.Pos.y)*0.45f));
+	o.Blink *= 0.55f;
+ 
+    o.Tex0  = i.Tex0;
+    
+    o.Fog = CalculateFog(o.Pos.z);
+
+
+    return o;
+}
+
+float4 PShade(VS_OUTPUT Input) : COLOR
+{
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex0);
+	float4 EnvMap = texCUBE(Environment_Sampler, Input.Reflect);
+
+	
+	float LerpFactor = BaseTex.a;
+	
+	
+	Out = BaseTex * EnvMap* 4;
+	Out += Input.Blink*LerpFactor;
+	
+	Out = lerp(BaseTex,Out,LerpFactor);
+	Out *= Input.Diffuse;
+	
+	Out.a = LerpFactor*0.5f;
+	
+	return Out;
+	
+}
+
+
+
+//////////////////////////////////////
+// Techniques specs follow
+//////////////////////////////////////
+technique t0
+{
+    pass p0
+    {
+    	FogEnable = true;
+
+
+        AlphaTestEnable = false;
+        
+        AlphaBlendEnable = false;
+        ZEnable = true;
+		ZWriteEnable = true;
+       	CullMode = CCW;
+        
+    	ColorWriteEnable = ALPHA|RED|BLUE|GREEN; 
+
+    	VertexShader = compile vs_1_1 VShade_2Weight();
+        PixelShader = compile ps_1_1 PShade();
+    }
+}
+

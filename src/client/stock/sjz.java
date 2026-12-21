@@ -1,0 +1,20 @@
+// Decompiled from the shipped class; may need hand fixes to recompile
+/*
+ * Decompiled with CFR 0.152.
+ */
+import spenefett.util.SFDimension;
+import spenefett.util.SFPoint;
+import spenefett.util.SFSize;
+
+class sjz
+extends laz {
+    sjz(sjs sjs2, kbr kbr2, String string, SFPoint sFPoint, SFSize sFSize, lbb lbb2) {
+        super(kbr2, string, sFPoint, sFSize, lbb2);
+    }
+
+    @Override
+    protected int aaa(SFDimension sFDimension) {
+        return sFDimension == SFDimension.VERTICAL ? 22 : super.aaa(sFDimension);
+    }
+}
+

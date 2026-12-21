@@ -3,7 +3,7 @@ param(
     [string]$Jdk21=$env:JAVA21_HOME,
     [string]$Client,
     [string]$Server,
-    [string]$ReleaseTag='v1.0.0-rc16c',
+    [string]$ReleaseTag='v1.0.0-rc17',
     [switch]$Setup
 )
 $ErrorActionPreference='Stop'
@@ -49,9 +49,9 @@ try {
     }
     if($Client){
         if(!$Jdk21){throw 'Set JAVA21_HOME or pass -Jdk21'}
-        python tools/client_compare.py $Jdk21 src/client/ui local/dev/client-api.jar $Client local/recheck-ui
+        python tools/client_compare.py $Jdk21 src/client/patched/ui local/dev/client-api.jar $Client local/recheck-ui
         Confirm-BuildStep 'Client comparison'
-        & "$Jdk21/bin/java.exe" src/server/patch/BarsPatch.java "$Client/ui-overrides/LocalActionBars.class" local/recheck-ui/LocalActionBars.class
+        & "$Jdk21/bin/java.exe" src/server/patched/patch/BarsPatch.java "$Client/ui-overrides/LocalActionBars.class" local/recheck-ui/LocalActionBars.class
         Confirm-BuildStep 'Hotbar patch'
         & "$Jdk21/bin/java.exe" -Xverify:all -cp "local/recheck-ui;$Client/ui-overrides;$Client;local/dev/client-api.jar" tests/BarsProof.java
         Confirm-BuildStep 'Hotbar verification'

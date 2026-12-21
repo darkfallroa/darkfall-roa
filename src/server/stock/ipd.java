@@ -1,0 +1,25 @@
+// Decompiled from the shipped class; may need hand fixes to recompile
+/*
+ * Decompiled with CFR 0.152.
+ */
+import spenefett.gamelogic.framework.object.objectstate.SFObjectStateConstants$ActiveDirectionTypes;
+import spenefett.gamelogic.framework.object.objectstate.SFObjectStateConstants$ControllerTypes;
+
+public class ipd
+extends faz {
+    public ipd(SFObjectStateConstants$ControllerTypes sFObjectStateConstants$ControllerTypes) {
+        super(sFObjectStateConstants$ControllerTypes);
+    }
+
+    @Override
+    public SFObjectStateConstants$ActiveDirectionTypes a(boolean[] blArray) {
+        if (blArray[0] == blArray[1]) {
+            return SFObjectStateConstants$ActiveDirectionTypes.ADT_NONE;
+        }
+        if (blArray[0]) {
+            return SFObjectStateConstants$ActiveDirectionTypes.ADT_FORWARD;
+        }
+        return SFObjectStateConstants$ActiveDirectionTypes.ADT_NONE;
+    }
+}
+

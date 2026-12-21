@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFInteractionTemplate>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFInteraction>
+    <InteractionResourceFile>
+      <SFString Value="r_NPC Human Elder Male"/>
+    </InteractionResourceFile>
+    <InteractionName>
+      <SFString Value="Carrad the Mage"/>
+    </InteractionName>
+    <NPCTypeName>
+      <SFString Value="NPC Robe Wearing 02"/>
+    </NPCTypeName>
+    <InteractionSellAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionSellAdjustValue>
+    <InteractionBuyAdjustValue>
+      <SFFloat Value="1.0"/>
+    </InteractionBuyAdjustValue>
+    <VendorBehaviorList/>
+    <InteractionBuySellInventoryList>
+      <InteractionBuySellInventoryFile>
+        <SFString Value="inv_mage_human_basic.xml"/>
+      </InteractionBuySellInventoryFile>
+    </InteractionBuySellInventoryList>
+    <TrainingList>
+      <TrainingItem>
+        <SFString Value="train_mage_basic.xml"/>
+      </TrainingItem>
+    </TrainingList>
+    <InteractionQuestList>
+      <InteractionQuestFile>
+        <SFString Value="u20_mandrakes_for_sandbrooks_defenders.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="u20_sulfur_for_carrad.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="u20_in_need_of_resin.xml"/>
+      </InteractionQuestFile>
+      <InteractionQuestFile>
+        <SFString Value="u20_magic_in_sandbrook.xml"/>
+      </InteractionQuestFile>
+    </InteractionQuestList>
+    <InteractionType>
+      <SFInteger Value="15"/>
+    </InteractionType>
+  </SFInteraction>
+</SFInteractionTemplate>

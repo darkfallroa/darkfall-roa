@@ -1,0 +1,2654 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<XML>
+  <VersionInformation Incremental="0" Major="0" Minor="3"/>
+  <SFPaperdollItem ResourceName="r_Acolyte_robe_01">
+    <SFMeshItem FileName="hum_f_robe_torso.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_LARGE_ARMOR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_ROBE">
+        <SFMaterialItem TextureName="dds/robe_torso_acolyte.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\robe_arm_acolyte.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\hum_f_robe_arm_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ROBE_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_ROBE">
+        <SFMaterialItem TextureName="dds\robe_torso_acolyte.dds"/>
+        <SFShaderItem ShaderName="ShaderClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\hum_f_robe_arm_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ROBE_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_ROBE">
+        <SFMaterialItem TextureName="dds\robe_torso_acolyte.dds"/>
+        <SFShaderItem ShaderName="ShaderClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_robe_legs.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_ROBE">
+        <SFMaterialItem TextureName="dds/robe_leg_acolyte.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Alfar Male">
+    <SFMeshItem FileName="hum_f_head.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="HEAD_BODY" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a1_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_torso.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_BODY" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_NAKED">
+        <SFMaterialItem TextureName="dds\a1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_NAKED">
+        <SFMaterialItem TextureName="dds\a1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="ARMS_NAKED">
+        <SFMaterialItem TextureName="dds\a1_hum_f_hand.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_legs.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_NAKED">
+        <SFMaterialItem TextureName="dds\a1_hum_f_leg.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="LEGS_NAKED">
+        <SFMaterialItem TextureName="dds\a1_hum_f_foot.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair02.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\a1_hum_f_hair.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Angra Skeleton Bracers">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\mwaw_human_f_skeleton_brazer_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_egyptian_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\mwaw_human_f_skeleton_brazer_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_egyptian_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Angra Skeleton Greaves">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\mwaw_human_f_skeleton_greave_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_egyptian_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\mwaw_human_f_skeleton_greave_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_egyptian_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Angra Skeleton Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\mwaw_human_f_egyptskeleton_helmet_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_egyptian_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Angra Skeleton Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\mwaw_human_f_egyptskeleton_shoulder_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_egyptian_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\mwaw_human_f_egyptskeleton_shoulder_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_egyptian_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Angra Skeleton Torso">
+    <SFMeshItem FileName="hum_f_torso02.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_LARGE_ARMOR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_LARGE_ARMOR">
+        <SFMaterialItem TextureName="dds/skeleton_egyptian_torso_human_f.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Banded Arms">
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\k1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Banded Elbows">
+    <SFMeshItem AttachPointName="AttachPoint_Left Elbow" FileName="waw\hum_f_scale_elbow_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\k1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Elbow" FileName="waw\hum_f_scale_elbow_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\k1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Banded Girdle">
+    <SFMeshItem AttachPointName="AttachPoint_Left Girdle" FileName="waw\hum_f_plate_girdle_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\k1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Girdle" FileName="waw\hum_f_plate_girdle_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\k1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Middle Girdle" FileName="waw\hum_f_scale_girdle_m.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\k1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Banded Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_helmet05.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\k1_hum_u_helmet.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Banded Legs">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\hum_f_scale_greave_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\k1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\hum_f_scale_greave_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\k1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Banded Pants">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\k1_hum_f_leg.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Banded Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\hum_f_plate_shoulder_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\k1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\hum_f_plate_shoulder_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\k1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Banded Torso">
+    <SFMeshItem FileName="hum_f_torso02.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_LARGE_ARMOR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_LARGE_ARMOR">
+        <SFMaterialItem TextureName="dds/k1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Beastman Bracers">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\mwaw_human_f_beastman_brazer_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_beastman_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\mwaw_human_f_beastman_brazer_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_beastman_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Beastman Greaves">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\mwaw_human_f_beastman_greave_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_beastman_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\mwaw_human_f_beastman_greave_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_beastman_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Belows Hood">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\mwaw_human_f_below_hood_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\monster_waw_the_below_01.dds"/>
+        <SFShaderItem ShaderName="ShaderClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Belows Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\mwaw_human_f_below_shoulder_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_the_below_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\mwaw_human_f_below_shoulder_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_the_below_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Black Knight Boots">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoe" FileName="waw\mwaw_human_f_blackknight_boot_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_black_knight_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoe" FileName="waw\mwaw_human_f_blackknight_boot_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_black_knight_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_legs.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_f_foot.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Black Knight Gauntlets">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\mwaw_human_f_blackknight_glove_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_black_knight_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\mwaw_human_f_blackknight_glove_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_black_knight_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_f_hand.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Black Knight Girdle">
+    <SFMeshItem AttachPointName="AttachPoint_Left Girdle" FileName="waw\mwaw_human_f_blackknight_girdle_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_black_knight_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Girdle" FileName="waw\mwaw_human_f_blackknight_girdle_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_black_knight_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Black Knight Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\mwaw_human_f_blackknight_helmet_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\monster_waw_black_knight_01.dds"/>
+        <SFShaderItem ShaderName="ShaderScaleArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Black Knight Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\mwaw_human_f_blackknight_shoulder_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_black_knight_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\mwaw_human_f_blackknight_shoulder_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_black_knight_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Bone Arms">
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\h1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Bone Elbows">
+    <SFMeshItem AttachPointName="AttachPoint_Left Elbow" FileName="waw\hum_f_bone_elbow_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\h1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Elbow" FileName="waw\hum_f_bone_elbow_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\h1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Bone Girdle">
+    <SFMeshItem AttachPointName="AttachPoint_Left Girdle" FileName="waw\hum_f_bone_girdle_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\h1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Girdle" FileName="waw\hum_f_bone_girdle_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\h1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Middle Girdle" FileName="waw\hum_f_bone_girdle_m.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\h1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Bone Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_helmet08.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\h1_hum_u_helmet.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Bone Legs">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\hum_f_bone_greave_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\h1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\hum_f_bone_greave_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\h1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Bone Pants">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\h1_hum_f_leg.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Bone Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\hum_f_bone_shoulder_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\h1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\hum_f_bone_shoulder_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\h1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Bone Torso">
+    <SFMeshItem FileName="hum_f_torso02.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_LARGE_ARMOR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_LARGE_ARMOR">
+        <SFMaterialItem TextureName="dds/h1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Chain Arms">
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\i1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Chain Pants">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\i1_hum_f_leg.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Chain Torso">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_BODY" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\i1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Ciel Fey Boots">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoe" FileName="waw\mwaw_human_f_cielfey_boot_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_ciel_fey_01.dds"/>
+        <SFShaderItem ShaderName="ShaderLeather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoe" FileName="waw\mwaw_human_f_cielfey_boot_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_ciel_fey_01.dds"/>
+        <SFShaderItem ShaderName="ShaderLeather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_legs.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\b1_hum_f_foot.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimLeather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Ciel Fey Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\mwaw_human_f_cielfey_shoulder_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_ciel_fey_01.dds"/>
+        <SFShaderItem ShaderName="ShaderLeather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\mwaw_human_f_cielfey_shoulder_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_ciel_fey_01.dds"/>
+        <SFShaderItem ShaderName="ShaderLeather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Cloth Arms">
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\d1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Cloth Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_helmet01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\d1_hum_u_helmet.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Cloth Pants">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\d1_hum_f_leg.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Cloth Torso">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_BODY" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\d1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Devils Bracers">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\mwaw_human_f_devil_brazer_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_devil_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\mwaw_human_f_devil_brazer_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_devil_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Dragon Footwear">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoe" FileName="waw\hum_f_dragon_boot_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_u_boot.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoe" FileName="waw\hum_f_dragon_boot_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_u_boot.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_legs.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_m_foot.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Left Foot" FileName="waw\hum_f_dragon_boot_l_02.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_u_boot.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Foot" FileName="waw\hum_f_dragon_boot_r_02.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_u_boot.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Dragon Gauntlet">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\hum_f_dragon_glove_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_u_glove.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\hum_f_dragon_glove_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_u_glove.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_hum_f_hand.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Dragon Girdle">
+    <SFMeshItem AttachPointName="AttachPoint_Left Girdle" FileName="waw\hum_f_dragon_girdle_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_u_armour.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Girdle" FileName="waw\hum_f_dragon_girdle_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_u_armour.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Middle Girdle" FileName="waw\hum_f_dragon_girdle_m_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds/n1_hum_m_torso.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Dragon Helmet">
+    <SFMeshItem FileName="hum_f_dragon_armour_fullhelmet.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="HEAD_FULL_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FULL_HELMET">
+        <SFMaterialItem TextureName="dds\n1_u_helmet.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Dragon Legs">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\hum_f_dragon_greave_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\hum_f_dragon_greave_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Dragon Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\hum_f_dragon_shoulder_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_u_armour.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\hum_f_dragon_shoulder_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_u_armour.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Dragon Torso">
+    <SFMeshItem FileName="hum_f_dragon_armour_torso.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_LARGE_ARMOR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_LARGE_ARMOR">
+        <SFMaterialItem TextureName="dds/n1_hum_m_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Full Plate Arms">
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Full Plate Elbows">
+    <SFMeshItem AttachPointName="AttachPoint_Left Elbow" FileName="waw\hum_f_fullplate_elbow_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Elbow" FileName="waw\hum_f_fullplate_elbow_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Full Plate Footwear">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoe" FileName="waw\hum_f_boot_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_u_boot.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoe" FileName="waw\hum_f_boot_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_u_boot.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_legs.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_f_foot.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Full Plate Girdle">
+    <SFMeshItem AttachPointName="AttachPoint_Left Girdle" FileName="waw\hum_f_fullplate_girdle_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Girdle" FileName="waw\hum_f_fullplate_girdle_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Middle Girdle" FileName="waw\hum_f_fullplate_girdle_m.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Full Plate Hands">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\hum_f_glove_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_u_glove.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\hum_f_glove_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_u_glove.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_f_hand.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Full Plate Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_helmet07.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\m1_hum_u_helmet.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Full Plate Legs">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\hum_f_fullplate_greave_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\hum_f_fullplate_greave_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Full Plate Pants">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_f_leg.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Full Plate Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\hum_f_fullplate_shoulder_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\hum_f_fullplate_shoulder_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Full Plate Torso">
+    <SFMeshItem FileName="hum_f_torso02.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_LARGE_ARMOR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_LARGE_ARMOR">
+        <SFMaterialItem TextureName="dds/m1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Gnoll Bracers">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\mwaw_human_f_gnoll_brazer_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_gnoll_01.dds"/>
+        <SFShaderItem ShaderName="ShaderLeather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\mwaw_human_f_gnoll_brazer_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_gnoll_01.dds"/>
+        <SFShaderItem ShaderName="ShaderLeather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Gnoll Greaves">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\mwaw_human_f_gnoll_greave_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_gnoll_01.dds"/>
+        <SFShaderItem ShaderName="ShaderLeather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\mwaw_human_f_gnoll_greave_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_gnoll_01.dds"/>
+        <SFShaderItem ShaderName="ShaderLeather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Grey Ork Elbows">
+    <SFMeshItem AttachPointName="AttachPoint_Left Elbow" FileName="waw\mwaw_human_f_grayork_elbow_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\tex_actor_grayork003_armor.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Elbow" FileName="waw\mwaw_human_f_grayork_elbow_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\tex_actor_grayork003_armor.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Grey Ork Greaves">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\mwaw_human_f_grayork_greave_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\tex_actor_grayork003_armor.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\mwaw_human_f_grayork_greave_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\tex_actor_grayork003_armor.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Grey Ork Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\mwaw_human_f_grayork_helmet_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\tex_actor_grayork003_armor.dds"/>
+        <SFShaderItem ShaderName="ShaderScaleArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Grey Ork Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\mwaw_human_f_grayork_shoulder_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\tex_actor_grayork003_armor.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\mwaw_human_f_grayork_shoulder_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\tex_actor_grayork003_armor.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Hobgoblin Gauntlet">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\mwaw_human_f_hobgoblin_brazer_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_hobgoblin_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\mwaw_human_f_hobgoblin_brazer_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_hobgoblin_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_f_hand.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Hobgoblin Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\mwaw_human_f_hobgoblin_helmet_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\monster_waw_hobgoblin_01.dds"/>
+        <SFShaderItem ShaderName="ShaderScaleArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Hobgoblin Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\mwaw_human_f_hobgoblin_shoulder_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_hobgoblin_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\mwaw_human_f_hobgoblin_shoulder_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_hobgoblin_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Infernal Elbows">
+    <SFMeshItem AttachPointName="AttachPoint_Left Elbow" FileName="waw\hum_f_infernal_elbow_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Elbow" FileName="waw\hum_f_infernal_elbow_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Infernal Footwear">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoe" FileName="waw\hum_f_infernal_boot_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoe" FileName="waw\hum_f_infernal_boot_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_legs.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\m1_hum_f_foot.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Left Foot" FileName="waw\hum_f_infernal_boot_l_02.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Foot" FileName="waw\hum_f_infernal_boot_r_02.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Infernal Gauntlets">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\hum_f_infernal_glove_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\hum_f_infernal_glove_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\n1_hum_f_hand.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Infernal Girdle">
+    <SFMeshItem AttachPointName="AttachPoint_Left Girdle" FileName="waw\hum_f_infernal_girdle_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Girdle" FileName="waw\hum_f_infernal_girdle_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Middle Girdle" FileName="waw\hum_f_infernal_girdle_m_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds/overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Infernal Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_infernal_helmet_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\overlord_armour_helmet_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Infernal Legs">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\hum_f_infernal_greave_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\hum_f_infernal_greave_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Infernal Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\hum_f_infernal_shoulder_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\hum_f_infernal_shoulder_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\overlord_armour_pieces_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Infernal Torso">
+    <SFMeshItem FileName="hum_f_dragon_armour_torso.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_LARGE_ARMOR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_LARGE_ARMOR">
+        <SFMaterialItem TextureName="dds/overlord_armour_torso_01.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimAlphaGlowMetal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Leather Arms">
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Leather Boots">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoe" FileName="waw\hum_f_boot_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_boot.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoe" FileName="waw\hum_f_boot_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_boot.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_legs.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\b1_hum_f_foot.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimLeather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Leather Elbows">
+    <SFMeshItem AttachPointName="AttachPoint_Left Elbow" FileName="waw\hum_f_leather_elbow_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Elbow" FileName="waw\hum_f_leather_elbow_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Leather Girdle">
+    <SFMeshItem AttachPointName="AttachPoint_Left Girdle" FileName="waw\hum_f_leather_girdle_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Girdle" FileName="waw\hum_f_leather_girdle_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Middle Girdle" FileName="waw\hum_f_leather_girdle_m.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Leather Hands">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\hum_f_glove_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_u_glove.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\hum_f_glove_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_u_glove.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_f_hand.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Leather Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_leather_helmet.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\e2_hum_u_helm.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Leather Legs">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\hum_f_leather_greave_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\hum_f_leather_greave_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Leather Pants">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_f_leg.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Leather Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\hum_f_shoulder_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\hum_f_shoulder_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Leather Torso">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_BODY" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\e1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Melechars Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\mwaw_human_f_melechar_shoulder_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_melechar_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\mwaw_human_f_melechar_shoulder_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_melechar_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Minotaur Bracers">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\mwaw_human_f_minotaur_brazer_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_minotaur_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\mwaw_human_f_minotaur_brazer_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_minotaur_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Minotaur Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\mwaw_human_f_minotaur_helmet_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\monster_waw_minotaur_01.dds"/>
+        <SFShaderItem ShaderName="ShaderScaleArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Padded Arms">
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\f1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Padded Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_helmet03.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\f1_hum_u_helmet.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Padded Pants">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\f1_hum_f_leg.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Padded Torso">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_BODY" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\f1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Plate Elbows">
+    <SFMeshItem AttachPointName="AttachPoint_Left Elbow" FileName="waw\hum_f_scale_elbow_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\l1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Elbow" FileName="waw\hum_f_scale_elbow_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\l1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Plate Girdle">
+    <SFMeshItem AttachPointName="AttachPoint_Left Girdle" FileName="waw\hum_f_scale_girdle_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\l1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Girdle" FileName="waw\hum_f_scale_girdle_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\l1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Middle Girdle" FileName="waw\hum_f_scale_girdle_m.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\l1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Plate Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_helmet06.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\l1_hum_u_helmet.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Plate Legs">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\hum_f_scale_greave_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\l1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\hum_f_scale_greave_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\l1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Plate Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\hum_f_scale_shoulder_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\l1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\hum_f_scale_shoulder_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\l1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Plate Torso">
+    <SFMeshItem FileName="hum_f_torso02.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_LARGE_ARMOR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_LARGE_ARMOR">
+        <SFMaterialItem TextureName="dds/l1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Revenants Greaves">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\mwaw_human_f_revenant_greave_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_revenant_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\mwaw_human_f_revenant_greave_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_revenant_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Sadayel Chief Head Piece">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\mwaw_human_f_sadayel_headpiece_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\tex_actor_sadayel_clothes002.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Scale Arms">
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Scale Boots">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoe" FileName="waw\hum_f_boot_scale_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_boot01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoe" FileName="waw\hum_f_boot_scale_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_boot01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_legs.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_f_foot01.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Scale Elbows">
+    <SFMeshItem AttachPointName="AttachPoint_Left Elbow" FileName="waw\hum_f_scale_elbow_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Elbow" FileName="waw\hum_f_scale_elbow_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Scale Girdle">
+    <SFMeshItem AttachPointName="AttachPoint_Left Girdle" FileName="waw\hum_f_scale_girdle_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Girdle" FileName="waw\hum_f_scale_girdle_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Middle Girdle" FileName="waw\hum_f_scale_girdle_m.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Scale Hands">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\hum_f_glove_scale_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_glove01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\hum_f_glove_scale_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_glove01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_f_hand01.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Scale Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_helmet04.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\j1_hum_u_helmet.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Scale Legs">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\hum_f_scale_greave_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\hum_f_scale_greave_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Scale Pants">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_f_leg.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Scale Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\hum_f_scale_shoulder_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\hum_f_scale_shoulder_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\j1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Scale Torso">
+    <SFMeshItem FileName="hum_f_torso02.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_LARGE_ARMOR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_LARGE_ARMOR">
+        <SFMaterialItem TextureName="dds/j1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Servant Girdle">
+    <SFMeshItem AttachPointName="AttachPoint_Left Girdle" FileName="waw\mwaw_human_f_malaut_girdle_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_servant_of_malaut_01.dds"/>
+        <SFShaderItem ShaderName="ShaderBoneArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Girdle" FileName="waw\mwaw_human_f_malaut_girdle_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_servant_of_malaut_01.dds"/>
+        <SFShaderItem ShaderName="ShaderBoneArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Servant Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\mwaw_human_f_malaut_shoulder_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_servant_of_malaut_01.dds"/>
+        <SFShaderItem ShaderName="ShaderBoneArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\mwaw_human_f_malaut_shoulder_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_servant_of_malaut_01.dds"/>
+        <SFShaderItem ShaderName="ShaderBoneArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Severii Centurion Bracers">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\mwaw_human_f_skeleton_brazer_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_severii_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\mwaw_human_f_skeleton_brazer_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_severii_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Severii Centurion Greaves">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\mwaw_human_f_skeleton_greave_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_severii_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\mwaw_human_f_skeleton_greave_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_severii_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Severii Centurion Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\mwaw_helmet_severii_human_f.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\monster_waw_severii_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Severii Centurion Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\mwaw_human_f_severii_shoulder_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_severii_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\mwaw_human_f_severii_shoulder_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_severii_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Severii Centurion Torso">
+    <SFMeshItem FileName="hum_f_torso02.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_LARGE_ARMOR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_LARGE_ARMOR">
+        <SFMaterialItem TextureName="dds/skeleton_wasteland_torso_human_f.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Skeleton Warrior Bracers">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\mwaw_human_f_skeleton_brazer_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_warrior_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\mwaw_human_f_skeleton_brazer_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_warrior_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Skeleton Warrior Greaves">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\mwaw_human_f_skeleton_greave_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_warrior_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\mwaw_human_f_skeleton_greave_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_warrior_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Skeleton Warrior Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\mwaw_human_f_skeleton_helmet_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_warrior_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Skeleton Warrior Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\mwaw_human_f_skeleton_shoulder_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_warrior_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\mwaw_human_f_skeleton_shoulder_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_skeleton_warrior_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Skeleton Warrior Torso">
+    <SFMeshItem FileName="hum_f_torso02.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_LARGE_ARMOR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_LARGE_ARMOR">
+        <SFMaterialItem TextureName="dds/skeleton_torso_human_f.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Studded Arms">
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\g1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Studded Elbows">
+    <SFMeshItem AttachPointName="AttachPoint_Left Elbow" FileName="waw\hum_f_studded_elbow_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\g1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Elbow" FileName="waw\hum_f_studded_elbow_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\g1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Studded Girdle">
+    <SFMeshItem AttachPointName="AttachPoint_Left Girdle" FileName="waw\hum_f_studded_girdle_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\g1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Girdle" FileName="waw\hum_f_studded_girdle_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\g1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Middle Girdle" FileName="waw\hum_f_studded_girdle_m.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\g1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Studded Legs">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\hum_f_studded_greave_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\g1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\hum_f_studded_greave_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\g1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Studded Pants">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\g1_hum_f_leg.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Studded Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\hum_f_studded_shoulder_l.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\g1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\hum_f_studded_shoulder_r.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\g1_hum_u_armour.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Studded Torso">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_BODY" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\g1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Troll Lord Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\mwaw_human_f_trolllord_helmet_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\monster_waw_troll_lord_01.dds"/>
+        <SFShaderItem ShaderName="ShaderScaleArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Vampire Counts Hood">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\mwaw_human_f_vampire_hood_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\monster_waw_vampire_count_01.dds"/>
+        <SFShaderItem ShaderName="ShaderClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Zombie Warrior Bracers">
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\mwaw_human_f_zombie_brazer_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_zombie_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\mwaw_human_f_zombie_brazer_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ARMOR_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_zombie_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Zombie Warrior Greaves">
+    <SFMeshItem AttachPointName="AttachPoint_Left Greave" FileName="waw\mwaw_human_f_zombie_greave_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_zombie_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Greave" FileName="waw\mwaw_human_f_zombie_greave_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="LEGS_ARMOR_GEAR" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_zombie_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Zombie Warrior Helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\mwaw_human_f_zombie_helmet_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\monster_waw_zombie_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Armor Zombie Warrior Shoulders">
+    <SFMeshItem AttachPointName="AttachPoint_Left Shoulderpad" FileName="waw\mwaw_human_f_zombie_shoulder_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_zombie_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Shoulderpad" FileName="waw\mwaw_human_f_zombie_shoulder_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="TORSO_ARMOR_GEAR" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_SMALL_ARMOR">
+        <SFMaterialItem TextureName="dds\monster_waw_zombie_01.dds"/>
+        <SFShaderItem ShaderName="ShaderFullPlate.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Assassins Hood">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_hood02.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\o2_all_hood.dds"/>
+        <SFShaderItem ShaderName="ShaderClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Beastly Columbine">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\festival_mask_human_f_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\festival_mask_01.dds"/>
+        <SFShaderItem ShaderName="shaderpropsckey.xml"/>
+      </SFMaterialShaderPair>
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\hats_var04.dds"/>
+        <SFShaderItem ShaderName="shaderdefault.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Courtly Hennin">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\festival_hat_human_f_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\festival_hat_02.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_01">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_02">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_02.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_03">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_03.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_04">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_04.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_05">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_05.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_06">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_06.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_07">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_07.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_08">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_08.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_09">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_09.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\b1_hum_f_hair_02.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_10">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_10.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\b1_hum_f_hair_02.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_11">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_11.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\b1_hum_f_hair_02.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_12">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_12.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\b1_hum_f_hair_02.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_13">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_13.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\b1_hum_f_hair_02.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Ear Accessory_14">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_ear_14.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\b1_hum_f_hair_02.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_01">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a1_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_02">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a2_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_03">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a3_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_04">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a4_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_05">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a5_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_06">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a6_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_07">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a7_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_08">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a8_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_09">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a9_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_10">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a10_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_11">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a11_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_12">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a12_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_13">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a13_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_14">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a14_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_15">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a15_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_16">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a16_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_17">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a17_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Face_18">
+    <SFMeshItem MeshItemName="DUMMY_MESHITEM" PriorityLevelName="VISUAL_FEATURE" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a18_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Festive Columbine">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\festival_mask_human_f_02.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\festival_mask_02.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\hats_var04.dds"/>
+        <SFShaderItem ShaderName="shaderdefault.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Fine Hood">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_hood01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\o1_all_hood.dds"/>
+        <SFShaderItem ShaderName="ShaderClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Footwear Fine_01">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="LEGS_CLOTHING">
+        <SFMaterialItem TextureName="dds\c1_hum_f_foot.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimClothing.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Footwear Simple_01">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="LEGS_CLOTHING">
+        <SFMaterialItem TextureName="dds\b1_hum_f_foot.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimClothing.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Forehead Accessory_01">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_forehead_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_eyepatch01.dds"/>
+        <SFShaderItem ShaderName="shaderleather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Forehead Accessory_02">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_forehead_02.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_eyepatch01.dds"/>
+        <SFShaderItem ShaderName="shaderleather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Forehead Accessory_03">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_forehead_03.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Forehead Accessory_04">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_forehead_04.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderleather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Forehead Accessory_05">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_forehead_05.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Forehead Accessory_06">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_forehead_06.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\b1_hum_f_hair_02.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Forehead Accessory_07">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_forehead_07.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\b1_hum_f_hair_02.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Forehead Accessory_08">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_forehead_08.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\b1_hum_f_hair_02.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Forehead Accessory_09">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_forehead_09.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\b1_hum_f_hair_02.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Forehead Accessory_10">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_forehead_10.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\b1_hum_f_hair_02.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_01">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\a1_hum_f_hair.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_02">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_02.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\a1_hum_f_hair.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_03">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_03.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\a1_hum_f_hair_collapsed.dds"/>
+        <SFShaderItem ShaderName="ShaderHair_Volume.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_04">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_04.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\a1_hum_f_hair_collapsed.dds"/>
+        <SFShaderItem ShaderName="ShaderHair_Volume.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_05">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_05.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\a1_hum_f_hair_collapsed_1bit.dds"/>
+        <SFShaderItem ShaderName="shaderhair_volumeckey.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_06">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_06.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\a1_hum_f_hair_collapsed.dds"/>
+        <SFShaderItem ShaderName="ShaderHair_Volume.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_07">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_07.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\a1_hum_f_hair_collapsed_1bit.dds"/>
+        <SFShaderItem ShaderName="shaderhair_volumeckey.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_08">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_08.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\a1_hum_f_hair_collapsed_1bit.dds"/>
+        <SFShaderItem ShaderName="shaderhair_volumeckey.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_09">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_09.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\hair_generic_8bit_02.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_10">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_10.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\hair_generic_8bit_01.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_11">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_11.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\mirdain_female_hair4.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_12">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_12.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\mirdain_female_hair10.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_13">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_13.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\mirdain_female_hair3.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_14">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_14.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\mirdain_female_hair6.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_15">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_15.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\mirdain_female_hair11.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_16">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_16.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\mirdain_female_hair1_1bit.dds"/>
+        <SFShaderItem ShaderName="shaderhairckey.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_17">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_17.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\mirdain_female_hair2.dds"/>
+        <SFShaderItem ShaderName="ShaderHair_Volume.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_18">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_18.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\alfar_hair_02.dds"/>
+        <SFShaderItem ShaderName="ShaderHair_Volume.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_19">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_19.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\alfar_hair_12.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hair_20">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_hair_20.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\alfar_hair_07.dds"/>
+        <SFShaderItem ShaderName="shaderhair.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hood Extravagant_01">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_hood01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\o1_extravagant_all_hood.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hood Simple Acolyte_robe_01">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_hood01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\robe_hood_acolyte.dds"/>
+        <SFShaderItem ShaderName="ShaderClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Hood Simple_01">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\hum_f_hood01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\o1_simple_all_hood.dds"/>
+        <SFShaderItem ShaderName="ShaderClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Human Female">
+    <SFMeshItem FileName="hum_f_head.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="HEAD_BODY" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_NAKED">
+        <SFMaterialItem TextureName="dds\a1_hum_f_head.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_torso.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_BODY" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_NAKED">
+        <SFMaterialItem TextureName="dds\a1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_NAKED">
+        <SFMaterialItem TextureName="dds\a1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="ARMS_NAKED">
+        <SFMaterialItem TextureName="dds\a1_hum_f_hand.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_legs.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_NAKED">
+        <SFMaterialItem TextureName="dds\a1_hum_f_leg.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+      <SFMaterialShaderPair MaterialID="1" PriorityLevelName="LEGS_NAKED">
+        <SFMaterialItem TextureName="dds\a1_hum_f_foot.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimFace.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Nose Accessory_01">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_nose_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Nose Accessory_02">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_nose_02.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Nose Accessory_03">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_nose_03.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Nose Accessory_04">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_nose_04.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Nose Accessory_05">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_nose_05.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\b1_hum_f_hair_02.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Nose Accessory_06">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_nose_06.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Nose Accessory_07">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_nose_07.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Nose Accessory_08">
+    <SFMeshItem AttachPointName="AttachPoint_Hair" FileName="waw\hum_f_acc_nose_08.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Pants Fine_01">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_CLOTHING">
+        <SFMaterialItem TextureName="dds\c1_hum_f_leg.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Pants Simple_01">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_BODY" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_CLOTHING">
+        <SFMaterialItem TextureName="dds\b1_hum_f_leg.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Red Festive Cap">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\santa_hat_human_f.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\xmas_props_01.dds"/>
+        <SFShaderItem ShaderName="shaderdefault.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Robe Extravagant_01">
+    <SFMeshItem FileName="hum_f_robe_torso.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_ROBE" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_ROBE">
+        <SFMaterialItem TextureName="dds/o1_extravagant_all_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_ROBE">
+        <SFMaterialItem TextureName="dds\o1_extravagant_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\hum_f_robe_arm_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ROBE_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_ROBE">
+        <SFMaterialItem TextureName="dds\o1_extravagant_all_torso.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\hum_f_robe_arm_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ROBE_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_ROBE">
+        <SFMaterialItem TextureName="dds\o1_extravagant_all_torso.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_robe_legs.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_ROBE" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_ROBE">
+        <SFMaterialItem TextureName="dds/o1_extravagant_all_leg.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Robe Fine_01">
+    <SFMeshItem FileName="hum_f_robe_torso.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_ROBE" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_ROBE">
+        <SFMaterialItem TextureName="dds/o1_all_torso.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_ROBE">
+        <SFMaterialItem TextureName="dds\o1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\hum_f_robe_arm_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ROBE_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_ROBE">
+        <SFMaterialItem TextureName="dds\o1_all_torso.dds"/>
+        <SFShaderItem ShaderName="ShaderClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\hum_f_robe_arm_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ROBE_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_ROBE">
+        <SFMaterialItem TextureName="dds\o1_all_torso.dds"/>
+        <SFShaderItem ShaderName="ShaderClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_robe_legs.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_ROBE" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_ROBE">
+        <SFMaterialItem TextureName="dds/o1_all_leg.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Robe Simple_01">
+    <SFMeshItem FileName="hum_f_robe_torso.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_ROBE" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_ROBE">
+        <SFMaterialItem TextureName="dds/o1_simple_all_torso.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_arms.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_ROBE">
+        <SFMaterialItem TextureName="dds\o1_simple_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Left Glove" FileName="waw\hum_f_robe_arm_l_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ROBE_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_ROBE">
+        <SFMaterialItem TextureName="dds\o1_simple_all_torso.dds"/>
+        <SFShaderItem ShaderName="ShaderClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem AttachPointName="AttachPoint_Right Glove" FileName="waw\hum_f_robe_arm_r_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="ARMS_ROBE_GEAR" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_ROBE">
+        <SFMaterialItem TextureName="dds\o1_simple_all_torso.dds"/>
+        <SFShaderItem ShaderName="ShaderClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="hum_f_robe_legs.sfam" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="LEGS_ROBE" SubsetName="Subset Legs">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="LEGS_ROBE">
+        <SFMaterialItem TextureName="dds/o1_simple_all_leg.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimClothArmor.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Shirt Fine_01">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_BODY" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_CLOTHING">
+        <SFMaterialItem TextureName="dds\c1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_CLOTHING">
+        <SFMaterialItem TextureName="dds\c1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="ShaderAnimClothing.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Shirt Simple_01">
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="TORSO_BODY" SubsetName="Subset Torso">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="TORSO_CLOTHING">
+        <SFMaterialItem TextureName="dds\b1_hum_f_torso.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+    <SFMeshItem FileName="NULL" MeshItemName="SUBSET_MESHITEM" PriorityLevelName="ARMS_BODY" SubsetName="Subset Arms">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="ARMS_CLOTHING">
+        <SFMaterialItem TextureName="dds\b1_hum_f_arm.dds"/>
+        <SFShaderItem ShaderName="shaderanimalphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Tinkling Jester Cap">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\festival_hat_human_f_02.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\festival_hat_01.dds"/>
+        <SFShaderItem ShaderName="shaderprop_alphametal.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Tusk_01">
+    <SFMeshItem AttachPointName="AttachPoint_Jaw" FileName="waw\hum_f_acc_jaw_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Tusk_02">
+    <SFMeshItem AttachPointName="AttachPoint_Jaw" FileName="waw\hum_f_acc_jaw_02.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\b1_hum_f_hair_02.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_Tusk_03">
+    <SFMeshItem AttachPointName="AttachPoint_Jaw" FileName="waw\hum_f_acc_jaw_03.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_UNDER_HELMET">
+        <SFMaterialItem TextureName="dds\PC_hum_accessories01a.dds"/>
+        <SFShaderItem ShaderName="shaderarmoursharp.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+  <SFPaperdollItem ResourceName="r_armor sarlid helmet">
+    <SFMeshItem AttachPointName="AttachPoint_Helmet" FileName="waw\mwaw_human_f_sarlid_helmet_01.xml" MeshItemName="ATTACHED_MESHITEM" PriorityLevelName="HEAD_HALF_HELMET" SubsetName="Subset Head">
+      <SFMaterialShaderPair MaterialID="0" PriorityLevelName="HEAD_FEATURE_WITH_HALF_HELMET">
+        <SFMaterialItem TextureName="dds\tex_actor_sarlid_commander002.dds"/>
+        <SFShaderItem ShaderName="ShaderLeather.xml"/>
+      </SFMaterialShaderPair>
+    </SFMeshItem>
+  </SFPaperdollItem>
+</XML>

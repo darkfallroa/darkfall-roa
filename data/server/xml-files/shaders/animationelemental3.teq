@@ -1,0 +1,175 @@
+
+#include "shaderconfig.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "spenebump.frag"
+#include "planets.frag"
+#include "sampler.frag"
+#include "fog.frag"
+#include "mathconstants.frag"
+#include "atmosphere.frag"
+
+#include "anim.frag"
+#include "stdio.frag"
+#include "motionblur.frag"
+
+#include "texture.frag"
+#include "shadowmap.frag"
+#include "sampler.frag"
+#include "ssao.frag"
+#include "lighting.frag"
+#include "time.frag"
+
+// Matrix Pallette
+float4x3    mWorldMatrixArray[ANIM_MAX_MATRICES] : REAnimWorldMatrixArray;
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+float PowerMaterial : REPGlobalMaterialPower = 0.0f;
+
+
+bool Transparent : REInfoTransparent = true;
+
+///////////////////////////////////////////////////////
+
+
+struct VS_INPUT
+{
+    float4  Pos             : POSITION;
+    float4  BlendWeights    : BLENDWEIGHT;
+    float4  BlendIndices    : BLENDINDICES;
+    float3  Normal          : NORMAL;
+    float3  Tex0            : TEXCOORD0;
+};
+
+
+struct VS_OUTPUT
+{
+    float4  Pos     		: POSITION;
+    float2  Tex0    		: TEXCOORD0;
+    float3 WorldNormal 		: TEXCOORD1;
+    float3 WorldEyeVec 		: TEXCOORD2;
+#ifdef SHADER_SHADOW_ENABLE
+    float4 WorldPos 		: TEXCOORD3;
+#endif	
+#ifdef DEPTH_WRITE_ENABLE
+	float 	ZPos 			: TEXCOORD4;
+#endif	
+
+    float   Fog	    		: FOG;
+};
+
+
+
+VS_OUTPUT VShade_2Weight(VS_INPUT i)
+{
+    VS_OUTPUT   o = (VS_OUTPUT)0;
+    float3      Pos = 0.0f;
+    float3      Normal = 0.0f;    
+    float       LastWeight = 0.0f;
+    
+    // Compensate for lack of UBYTE4 on Geforce3
+    int4 IndexVector = D3DCOLORtoUBYTE4(i.BlendIndices);
+
+    // cast the vectors to arrays for use in the for loop below
+    float BlendWeightsArray[4] = (float[4])i.BlendWeights;
+    int   IndexArray[4]        = (int[4])IndexVector;
+    
+    // calculate the pos/normal using the "normal" weights 
+    //        and accumulate the weights to calculate the last weight
+
+    LastWeight = BlendWeightsArray[0];
+        
+    Pos = mul(i.Pos, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+    Normal = mul(i.Normal, mWorldMatrixArray[IndexArray[0]]) * BlendWeightsArray[0];
+
+    LastWeight = 1.0f - LastWeight; 
+
+    // Now that we have the calculated weight, add in the final influence
+    Pos += (mul(i.Pos, mWorldMatrixArray[IndexArray[1]]) * LastWeight);
+    Normal += (mul(i.Normal, mWorldMatrixArray[IndexArray[1]]) * LastWeight); 
+    
+    
+    // transform position from world space into view and then projection space
+    o.Pos = mul(float4(Pos.xyz, 1.0f), VIEW_PROJECTION_MATRIX);
+#ifdef SHADER_SHADOW_ENABLE
+	o.WorldPos = float4(Pos,1);
+#endif
+#ifdef DEPTH_WRITE_ENABLE
+	o.ZPos = o.Pos.z;
+#endif
+
+    // normalize normals
+    Normal = normalize(Normal);
+
+    // copy the input texture coordinate through
+    o.Tex0.x  = i.Tex0.x;
+	o.Tex0.y = i.Tex0.y + frac(TOTAL_TIME*ELEMENTAL_TEXTURE_ANIM_SPEED);
+	
+	o.WorldNormal = Normal;
+	
+	o.WorldEyeVec  = normalize(EYE_POS - Pos);
+    
+    o.Fog = CalculateFog_3_0(o.Pos.z);
+
+
+    return o;
+}
+
+
+
+STD_PS_OUTPUT_3 PShade(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+	float4 Color = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex0);
+	
+	//Color.xyz = lightPixelSpecular(Input.WorldNormal,Input.WorldEyeVec,BaseTex.xyz,SPECULAR_EXPONENT,SPECULAR_CONTRIBUTION);
+	Color.xyz = lightPixelSpecularDiffuseWrap(Input.WorldNormal,Input.WorldEyeVec,BaseTex.xyz,STANDARD_ANIMATION_SPECULAR_EXPONENT,STANDARD_ANIMATION_DIFFUSE_WRAP,STANDARD_ANIMATION_SPECULAR_CONTRIBUTION);
+
+	Color.xyz = saturate(Color.xyz + ELEMENTAL_MINIMUM_LIGHT_ADDITION);
+	
+#ifdef SHADER_SHADOW_ENABLE
+	float L;
+	L = CalculateCascadedShadowDirLightAnimated(Input.WorldPos,Input.ZPos);
+	Color = GetShadowValue(Color,L);
+#endif	
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+	
+	Color.a = BaseTex.a;
+	Out.Color = Color;
+	Out.Effect = 0.0f;
+#ifdef SSAO_ENABLE
+	Out.Depth = SSAO_getZVal(Input.ZPos);
+#endif
+	return Out;
+}
+
+
+
+//////////////////////////////////////
+// Techniques specs follow
+//////////////////////////////////////
+technique t0
+{
+    pass p0
+    {
+		ColorWriteEnable = RED|BLUE|GREEN;
+    	FogEnable = false;
+
+        AlphaTestEnable = false;
+        
+        AlphaBlendEnable = true;
+        SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+		
+        ZEnable = true;
+		ZWriteEnable = true;
+       	CullMode = CCW;
+        
+    
+    	VertexShader = compile vs_3_0 VShade_2Weight();
+        PixelShader = compile ps_3_0 PShade();
+    }
+}
+

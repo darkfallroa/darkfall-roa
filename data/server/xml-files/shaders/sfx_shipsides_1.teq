@@ -1,0 +1,143 @@
+#include "shaderconfig.frag"
+#include "instancing.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "waves.frag"
+#include "camera.frag"
+#include "environment.frag"
+#include "texturefunctions.frag"
+#include "stdio.frag"
+#include "shadowmap.frag"
+#include "sampler.frag"
+#include "texture.frag"
+#include "wind.frag"
+#include "lighting.frag"
+#include "ssao.frag"
+
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float4 Diff : COLOR0;
+    float2 Tex	: TEXCOORD0;
+};
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+	float4 Spec : COLOR1;
+	
+    float4 Tex0  : TEXCOORD0;
+    float Fog : FOG;
+};
+
+bool Transparent : REInfoTransparent = true;
+
+static const float2 TexDist1 = {0.031f, 0.04f};
+static const float2 TexDist2 = {-0.03f, 0.02f};
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+	
+	float WaveAmplitudeMultiplier = DiffMaterial.r;
+	float WaveTransparancy = DiffMaterial.g;
+	float WaveSpeed = DiffMaterial.b;
+	float BaseTexScrollSpeed = DiffMaterial.a;
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+	float4 MPos = Input.Pos;
+	
+	float HardCodedWaveMovement = Input.Diff.g;
+	float HardCodedTransparancy = 1.0f - Input.Diff.b;
+	
+	float WaveOffset = sin(TOTAL_TIME*10.0f*WaveSpeed + Input.Pos.z + Input.Pos.x)* HardCodedWaveMovement* WaveAmplitudeMultiplier;
+	//WaveOffset = abs(WaveOffset);
+	
+	MPos.y += WaveOffset;
+	
+	float YOffset = sin(TOTAL_TIME*0.2f)*2;
+	float3 NewNorm = abs(normalize(MPos));
+	NewNorm.y = (YOffset);
+	//NewNorm = normalize(NewNorm);
+	
+
+	float4 WorldPos = mul(MPos, WORLD_MATRIX);
+
+    float3 WorldNorm = normalize(mul(NewNorm,(float3x3)WORLD_MATRIX));
+
+    
+    float Diff = saturate(dot(WorldNorm, L));
+    
+    Out.Diff = saturate((Diff * PLANET_LIGHTCOLOR_COMMON * DiffMaterial)  + ATMOSPHERE_AMBIENT);
+	
+	Out.Spec = HardCodedTransparancy * WaveTransparancy;
+
+	Out.Tex0.x = Input.Tex.x;
+	Out.Tex0.y = Input.Tex.y - frac(TOTAL_TIME*BaseTexScrollSpeed);
+
+
+    Out.Pos  = mul(WorldPos, VIEW_PROJECTION_MATRIX);             // position (projected)
+    
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT	Out = (STD_PS_OUTPUT)0;
+	float4 Color = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex0);
+	Color = BaseTex * Input.Diff;
+	Color.a = BaseTex.a * Input.Spec;
+	
+	Out.Color = Color;
+	
+	return Out;
+	
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = RED|BLUE|GREEN;
+
+        AlphaBlendEnable = true;
+        AlphaTestEnable = false;
+        SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+        
+        ZEnable = true;
+		ZWriteEnable = false;
+	
+		FogEnable = true;
+        CullMode = NONE;
+	
+        VertexShader = compile vs_1_1 VS();
+        PixelShader  = compile ps_1_1 PS();
+    }
+}

@@ -1,0 +1,126 @@
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "sampler.frag"
+#include "texture.frag"
+#include "wind.frag"
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+
+#include "instancing.frag"
+#include "shadowmap.frag"
+
+#include "ssao.frag"
+#include "lighting.frag"
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  			: POSITION;
+    float2 Tex  	   		: TEXCOORD0;
+    float3 WorldNormal 		: TEXCOORD1;
+    float3 WorldEyeVec 		: TEXCOORD2;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+	float4 Diff : COLOR0;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    float3 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+	
+	float WaveFactor = 1.0f - Input.Diff.r;
+	float VertexOffset = Input.Pos.x + Input.Pos.y + Input.Pos.z;
+	float3 WP = getObjectMatrixSummary();
+	float OtherOffset = (frac(WP.x) + frac(WP.y) + frac(WP.z))*1.0f;
+
+	float Dot = abs(dot(WIND_DIR,WorldNorm));
+	
+	float SinVal = sin((TOTAL_TIME * VertexOffset * 0.3f) + OtherOffset );
+	
+	WorldPos += WorldNorm * SinVal * WaveFactor * 3.0f * Dot * WIND_SPEED;
+
+
+    Out.Pos  = mul(float4(WorldPos,1), VIEW_PROJECTION_MATRIX);             // position (projected)
+	
+	WorldNorm = normalize(WorldNorm + (SinVal*frac(VertexOffset)*0.1f));
+
+	Out.WorldNormal = WorldNorm;
+	Out.WorldEyeVec = normalize(EYE_POS - WorldPos);
+
+
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT ReturnVal = (STD_PS_OUTPUT)0;
+	
+	float4 Out = (float4)0;
+	float4 SurfaceColor = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	
+	Out.xyz = lightPixelSpecularDiffuseWrap(Input.WorldNormal,Input.WorldEyeVec,SurfaceColor.xyz,STANDARD_PROP_SPECULAR_EXPONENT,STANDARD_PROP_DIFFUSE_WRAP,STANDARD_PROP_SPECULAR_CONTRIBUTION);
+	
+	Out.w = getAlphaTestValHDR_One(SurfaceColor.a);
+	
+	ReturnVal.Color = Out;
+	
+	
+	return ReturnVal;
+}
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaBlendEnable = false;
+        AlphaTestEnable = true;
+        ALPHAREF = 255;
+        ALPHAFUNC = NOTEQUAL;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+    }
+}

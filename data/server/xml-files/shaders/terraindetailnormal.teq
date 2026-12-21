@@ -1,0 +1,197 @@
+//Terrain VS 1.1 & PS 1.1 Required Shader
+
+#include "shaderconfig.frag"
+
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "atmosphere.frag"
+#include "noise.frag"
+#include "fadevalues.frag"
+#include "SHPRTUtils.frag"
+#include "SHPRTVertexNoSpectral.frag"
+#include "camera.frag"
+#include "terrain.frag"
+#include "texture.frag"
+#include "HDRLUtils.frag"
+#include "light_constants.frag"
+
+texture Noise : REPTexture1;
+
+sampler NoiseSampler = sampler_state
+{
+    texture = <Noise>;
+    AddressU = WRAP;
+    AddressV = WRAP;
+    AddressW = WRAP;
+    //MAXANISOTROPY = 1;
+    MaxMipLevel = 0;
+    
+#ifdef SET_SAMPLERSTATE
+    //MipFilter = ANISOTROPIC;
+    //MinFilter = ANISOTROPIC;
+    //MagFilter = ANISOTROPIC;
+    MipFilter = LINEAR;
+    MinFilter = LINEAR;
+    MagFilter = LINEAR;
+#endif
+};
+
+
+struct VS_OUTPUT_TERR
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float4 Lerper : COLOR1;
+    float2 Tex  : TEXCOORD0;
+    float2 Tex2 : TEXCOORD1;
+    float2 Tex3 : TEXCOORD2;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos					: POSITION;
+    float3 Norm					: NORMAL;
+    float4 DetailUV	    		: BLENDINDICES;
+    float2 Tex				    : TEXCOORD0;
+};
+
+
+
+const float AtlasSize : REBAtlasSize;
+const float NumPerRow : REBDetailPerAtlasRow;
+
+VS_OUTPUT_TERR VS(VS_INPUT Input)
+{
+    VS_OUTPUT_TERR Out = (VS_OUTPUT_TERR)0;
+
+    int4 IndexVector = D3DCOLORtoUBYTE4(Input.DetailUV);
+    
+
+    SFMatrix WVP = mul(WORLD_MATRIX,VIEW_PROJECTION_MATRIX);
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+    Out.Pos  = mul(Input.Pos, WVP);             // position (projected)
+    
+    float DetailFader = DetailLookup[IndexVector.w];
+    //float Shadow = saturate(IndexVector.w - 1.0f);
+    DetailFader = saturate(DetailFader);
+        
+
+    float3 NewPos = mul(Input.Pos,(float4x3)WORLD_MATRIX);
+    float EyeLength = abs(length(NewPos-EYE_POS));
+
+    float FadeMultiplier = saturate((EyeLength - DetailFadeStart)/(DetailFadeEnd - DetailFadeStart) + (DetailFader));
+    
+    
+    float TerrainShine = 0.0f;
+    
+
+    float4 Diffuse = (float4)0; 
+    Diffuse = saturate(dot(Input.Norm,-PLANET_LIGHTDIR_COMMON));
+    
+
+    Diffuse = saturate( ((Diffuse)  * PLANET_LIGHTCOLOR_COMMON) + ATMOSPHERE_AMBIENT );
+    Out.Diff = Diffuse;
+    Out.Diff.a = TerrainShine;
+//    Out.Diff = 1.0f - FadeMultiplier;
+    
+    //Prepare the fade
+    //
+    float DetailMult = saturate((MaxDetail - FadeMultiplier));    
+    float TerrMult = saturate((FadeMultiplier  + (1.0f - MaxDetail)));
+    float NoiseMult = saturate(TerrMult - 0.6f);
+    TerrMult -= NoiseMult;
+    NoiseMult *= 0.5f;
+    
+    
+    Out.Lerper.x = DetailMult;
+    Out.Lerper.y = TerrMult;
+    Out.Lerper.z = NoiseMult;
+    
+    
+    
+    Out.Tex  = Input.Tex;
+    
+    float TextureFactor = 1.0f/NumPerRow;
+    
+    float TexIndex = IndexVector.x;
+    
+    float tY = floor(TexIndex/NumPerRow);
+    float tX = TexIndex - (tY * NumPerRow);
+
+	float OffsetPixel = 2.0f/AtlasSize;
+
+	float OffsetX = (IndexVector.y * -2 * OffsetPixel) + OffsetPixel;
+	float OffsetY = (IndexVector.z * -2 * OffsetPixel) + OffsetPixel;
+
+	Out.Tex2.x = tX * TextureFactor + IndexVector.y* TextureFactor + OffsetX;
+	Out.Tex2.y = tY * TextureFactor + IndexVector.z* TextureFactor + OffsetY;
+    
+    
+    Out.Tex3 = Out.Tex2*TERRAIN_NOISE_TEXTURE_MULTIPLIER;
+    
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+float4 PS(VS_OUTPUT_TERR Input) : COLOR
+{
+	
+	float4 Color;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	float4 DetailTex = tex2D(DETAILTEXTURE_SAMPLER,Input.Tex2);
+	float4 Noise = tex2D(NoiseSampler,Input.Tex3);
+	
+	Color = (DetailTex * Input.Lerper.x) + (BaseTex * Input.Lerper.y);
+
+	//float LerpLevel = saturate(saturate(BaseTex.b - 0.9f)*10.0f);
+	//float NoiseLerp = 1.0f -  LerpLevel;
+	//float4 SnowColor = Color * 1.7f;
+	
+	
+	Color *= Input.Diff * Noise * 2;
+
+	//Color = Color*NoiseLerp + SnowColor*LerpLevel;
+	
+	Color.a = Input.Diff.a;
+
+	return Color;
+}
+
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+   
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN; 
+        AlphaTestEnable = false;
+        AlphaBlendEnable = FALSE;
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+	
+		FogEnable = TRUE;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_1_1 VS();
+        PixelShader  = compile ps_1_1 PS();
+
+    }
+}

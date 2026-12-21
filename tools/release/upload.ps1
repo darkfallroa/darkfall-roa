@@ -4,12 +4,12 @@ $repo='darkfallroa/darkfall-roa'
 $files=@()
 $lines=@()
 foreach($role in 'Client','Server'){
-    $folder=Join-Path $Packages "RC16c $role"
+    $folder=Join-Path $Packages "RC17 $role"
     $manifest=Get-Content -Raw -LiteralPath "$folder/$role.json"|ConvertFrom-Json
     if($manifest.role -ne $role -or $manifest.url -ne "https://github.com/$repo/releases/download/$Tag/"){throw 'Release mismatch'}
     $names=@("DarkfallRoa-$role-Setup.exe","$role.json")
     foreach($part in $manifest.parts){
-        if($part.name -notmatch "^DarkfallRoa-$role-RC16\.part[0-9]+\.bin$"){throw 'Unexpected part'}
+        if($part.name -notmatch "^DarkfallRoa-$role-RC17\.part[0-9]+\.bin$"){throw 'Unexpected part'}
         $names+=$part.name
     }
     $sums=Get-Content -LiteralPath "$folder/SHA256SUMS.txt"

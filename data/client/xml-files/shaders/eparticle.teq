@@ -1,0 +1,212 @@
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "time.frag"
+#include "mathfunctions.frag"
+#include "camera.frag"
+#include "physics.frag"
+#include "wind.frag"
+#include "alphaHDRL.frag"
+
+texture Tex0 : REPTextureDirect;
+
+//Input params for VS
+const float3 ParticlePosition;
+const float ParticleLifeTime;
+const int NumTextures;
+const float StartScale;
+const float EndScale;
+const float StartRotation;
+const float EndRotation;
+const float StartTime;
+const float4 StartColor;
+const float4 EndColor;
+
+struct PARTICLE_VS_INPUT
+{
+   float3 Pos	: POSITION;
+   float2 Tex		: TEXCOORD0;
+};
+
+
+struct PARTICLE_VS_OUTPUT
+{
+   float4 Pos 	: POSITION;
+   float2 Tex	: TEXCOORD0;
+   // Frame blending (2026-08-30): the flipbook is a floor() of the animation phase, so a particle
+   // holds one atlas cell until the index ticks over. At the authored rates (fire = 16 frames over
+   // 1.5s = 10.7 fps) that reads as "the effect runs at low FPS" while the scene renders at 200.
+   float2 TexNext	: TEXCOORD1;
+   float  Blend	: TEXCOORD2;
+   float4 Diff	: COLOR0;
+   float  Fog	: FOG;
+};
+
+
+PARTICLE_VS_OUTPUT Particle_VS(PARTICLE_VS_INPUT Input)
+{
+    PARTICLE_VS_OUTPUT Out = (PARTICLE_VS_OUTPUT)0;
+    
+    float3 NewPos = Input.Pos;
+    
+    float LifeScale = (TOTAL_TIME_ACCURATE - StartTime)/ParticleLifeTime;    
+	
+	LifeScale = saturate(LifeScale);
+	if (LifeScale >= 1.0f)
+		LifeScale = 0.99999f;
+	float Expo = LifeScale*LifeScale*LifeScale;
+	//LifeScale = LifeScale*LifeScale;//*LifeScale*LifeScale;
+	
+	
+
+    float Scale = lerp(StartScale, EndScale, LifeScale);
+    float Rotation = lerp(StartRotation,EndRotation, LifeScale);
+    float4 Color = lerp(StartColor,EndColor, Expo );
+
+    NewPos = SFVectorRotateZ(NewPos,Rotation);
+    NewPos = mul(NewPos,(float3x3)VIEW_MATRIX_TRANSPOSE);    
+    NewPos *= Scale;
+	NewPos += ParticlePosition;
+
+	
+    
+    
+    //Time ta do da texture 
+    float TextureFactor = 1.0f/NumTextures;
+    
+    int RealNumTextures = NumTextures * NumTextures;
+   
+    float TexPhase = RealNumTextures * LifeScale;
+    float CurrentTex = floor(TexPhase);
+    float BlendFrac  = TexPhase - CurrentTex;
+    float NextTex = CurrentTex + 1.0f;
+    NextTex = (NextTex >= RealNumTextures) ? 0.0f : NextTex;
+    //find out where we are
+    float Y = floor(CurrentTex/NumTextures);
+    float X = CurrentTex - (Y * NumTextures);
+    float YN = floor(NextTex/NumTextures);
+    float XN = NextTex - (YN * NumTextures);
+    
+    float2 TexOut;
+    TexOut.x = X * TextureFactor + Input.Tex.x * TextureFactor;
+    TexOut.y = Y * TextureFactor + Input.Tex.y * TextureFactor;
+    float2 TexOutNext;
+    TexOutNext.x = XN * TextureFactor + Input.Tex.x * TextureFactor;
+    TexOutNext.y = YN * TextureFactor + Input.Tex.y * TextureFactor;
+    
+    
+    
+    
+    Out.Pos = mul(float4(NewPos,1.0f),VIEW_PROJECTION_MATRIX);
+    Out.Tex = TexOut;
+    Out.TexNext = TexOutNext;
+    Out.Blend = BlendFrac;
+    Out.Diff = Color;
+    
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    
+    return Out;
+}
+
+
+float4 Particle_PS(PARTICLE_VS_OUTPUT Input) : COLOR
+{
+
+	float4 Tex1 = tex2D(DEFAULT_SAMPLER,Input.Tex);
+	float4 Tex2 = tex2D(DEFAULT_SAMPLER,Input.TexNext);
+	Tex1 = lerp(Tex1, Tex2, saturate(Input.Blend));
+	//Tex1.a = getAlphaTestValHDR(Tex1.a);	
+	return Tex1*Input.Diff;
+	//return Input.Diff;
+}
+
+
+
+//-0
+// 
+//
+
+technique T0
+{
+    pass P0
+    {
+    
+    	Texture[0] = <Tex0>;
+    	
+	TexCoordIndex[0] = 0;
+	TexCoordIndex[1] = 1;
+//	TexCoordIndex[2] = 2;
+
+        Lighting       = false;
+        SpecularEnable = false;
+        Shademode      = Gouraud;
+        FillMode       = Solid;
+
+	
+        AlphaTestEnable = false;
+        AlphaBlendEnable = TRUE;
+        ZEnable = TRUE;
+		ZWriteEnable = FALSE;
+
+        ALPHAREF = 0x0f;
+        ALPHAFUNC = NOTEQUAL;
+
+   	AlphablendEnable = TRUE;
+   	SRCBlend = SRCALPHA;
+   	DestBlend = INVSRCALPHA;
+	
+	Lighting = FALSE;
+	FogEnable = TRUE;
+        CullMode = CCW;
+	
+	ColorWriteEnable = RED|BLUE|GREEN;
+        VertexShader = compile vs_2_0 Particle_VS();
+        PixelShader  = compile ps_2_0 Particle_PS();
+        
+
+    }
+}
+
+
+technique T1
+{
+    pass P0
+    {
+    
+    	Texture[0] = <Tex0>;
+    	
+	TexCoordIndex[0] = 0;
+	TexCoordIndex[1] = 1;
+//	TexCoordIndex[2] = 2;
+
+        Lighting       = false;
+        SpecularEnable = false;
+        Shademode      = Gouraud;
+        FillMode       = Solid;
+
+	
+        AlphaTestEnable = true;
+        AlphaBlendEnable = TRUE;
+        ZEnable = TRUE;
+		ZWriteEnable = FALSE;
+
+        ALPHAREF = 0x0f;
+        ALPHAFUNC = NOTEQUAL;
+
+   	AlphablendEnable = True;
+   	SRCBlend = SRCALPHA;
+   	DestBlend = INVSRCALPHA;
+	
+	Lighting = FALSE;
+	FogEnable = TRUE;
+        CullMode = CCW;
+	
+	ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+        VertexShader = compile vs_2_0 Particle_VS();
+        PixelShader  = compile ps_2_0 Particle_PS();
+        
+
+    }
+}

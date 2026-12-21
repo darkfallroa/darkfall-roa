@@ -1,0 +1,12 @@
+
+#define NORMALMAP
+// armor tinting with color mask
+#define TINTCOLOR
+
+#define TINT_BLEND float4(0,1,0,1)
+//#define TINT_BLEND float4(0.5,0,1,0)
+
+#define SMOOTH_RANGE float2(0.4, 0.8)
+#define METAL_RANGE float2(0.8, 1)
+
+#include "roa_1ps_alphaglowmetal.teq"

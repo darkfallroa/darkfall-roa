@@ -1,0 +1,179 @@
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+
+#include "alphaHDRL.frag"
+#include "HDRLUtils.frag"
+#include "object.frag"
+#include "mathconstants.frag"
+#include "sampler.frag"
+#include "texture.frag"
+
+
+
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+static const float RetractStart = 0.85f;
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+
+    float3 ObjectSize = getBBScale();
+    
+    float3 MinValues;
+	
+    float3 NewPos = Input.Pos;
+	
+	float3 NewNorm = Input.Norm;
+    
+    //First retract in X if necessary
+    float RetractVal = saturate(RetractStart + WIND_SPEED);
+    //NewPos.x = abs(NewPos.x)*RetractVal;
+    
+    //float ZPlus = Input.Pos.y/ObjectSize.y * (max(0,Input.Pos.x)/ObjectSize.x);
+    //NewPos.z += sin(max(0,Input.Pos.x)*SF_PI) * (1.0 - WIND_SPEED) * ObjectSize.x * 0.5f;
+    //NewPos.z +=ZPlus * (ObjectSize.y/4.0f);
+
+    //Then move down if necessary
+    float RetractVal2 = saturate(1.0f - (WIND_SPEED+RetractStart)) * ObjectSize.y*0.01f;
+    //NewPos.y -= max(0,NewPos.x) * RetractVal2;
+
+    //Then add a wave 
+    //float SinWave = GUIDRand
+    
+    //float SFGetPeriodicSinTimeValue(float Base, float Amplitude, float Frequency, float Phase)
+    
+    MinValues.x = getXMin(NewPos.x);
+    MinValues.y = getXMin(NewPos.y);
+
+    float WindStr = saturate(WIND_SPEED + 0.3f);
+    float WindSpd = saturate(0.5f*WIND_SPEED + 0.1f);
+
+    //float SFGetPeriodicSinTimeValue(float Base, float Amplitude, float Frequency, float Phase)
+
+
+    float ScaleVal = 0.19f + WIND_SPEED*0.15f;
+    float ScaleValY = 0.13f + WIND_SPEED*0.11f;
+	
+	float3 WorldTranslation = SFMatrixDecomposeTranslation(WORLD_MATRIX);
+	float3 RandSeed = SFMatrixNonTranslationSummary(WORLD_MATRIX);
+	
+	float RandVal = frac(RandSeed.x + RandSeed.y + RandSeed.z);
+	
+
+    float WaveVal1 = SFGetPeriodicSinTimeValue( 0.0f , MinValues.x * WindStr * (ObjectSize.x*ScaleVal),   -WindSpd * 8.0f , RandVal + MinValues.x);
+    float WaveVal2 = SFGetPeriodicSinTimeValue( 0.0f , MinValues.x * WindStr * (ObjectSize.y*ScaleVal),   -WindSpd * 13.0f , RandVal + MinValues.y);
+    float WaveVal3 = SFGetPeriodicSinTimeValue( 0.0f , MinValues.x * WindStr * (ObjectSize.y*ScaleValY),   -WindSpd * 7.0f, RandVal + MinValues.x);
+    
+
+    float ScaledWav1 = WaveVal1/(MinValues.x * WindStr * (ObjectSize.x*ScaleVal));
+    
+	float3 PrevNewPos = NewPos;
+	
+    NewPos.z += WaveVal1 + WaveVal2;
+    NewPos.y += WaveVal3;
+	
+	
+    NewPos = SFVectorRotateY(NewPos,WIND_ROTATION.y);
+
+	float3 WorldNorm = normalize(SFVectorRotateY(NewNorm,WIND_ROTATION.y));	
+	float3 NewPosNorm = (NewPos - PrevNewPos) + WorldNorm;
+	NewPosNorm.y += (abs(NewPosNorm.x) + abs(NewPosNorm.z))/2;
+	NewPosNorm = normalize(NewPosNorm);
+    
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+    
+	//Ignore rotation from worldmatrix, since we only rotate with the winddir
+	NewPos += WorldTranslation;
+   
+    //SFMatrix WVP = mul(WORLD_MATRIX,VIEW_PROJECTION_MATRIX);
+   
+    Out.Pos  = mul(float4(NewPos,1.0f), VIEW_PROJECTION_MATRIX);             // position (projected)
+
+
+    
+    float Diff1 = abs(dot(WorldNorm, L));
+    float Diff2 = abs(dot(NewPosNorm, L));
+	float Diff = Diff2 + Diff2/4;//saturate(Diff2+Diff1);
+    //float Diff = Diff1 + (ScaledWav1*0.4f);
+    //Diff = saturate(Diff)*0.4f;
+    //Diff = (Diff + 0.2f) * 0.4f;
+    
+    Out.Diff = saturate((Diff * PLANET_LIGHTCOLOR_COMMON)  + ATMOSPHERE_AMBIENT);
+	//Out.Diff = Diff;
+    Out.Diff.w = 1.0f;
+    
+    //float3 LDir = CalculateSpeneBumpLightQuat(WorldNorm,L);
+
+    Out.Tex  = Input.Tex;
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+	
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	Out = BaseTex;
+	Out *= Input.Diff;
+	
+	Out.w = getAlphaTestValHDR_One(BaseTex.a);
+	return Out;
+}
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+    
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaBlendEnable = false;
+        AlphaTestEnable = true;
+        ALPHAREF = 255;
+        ALPHAFUNC = NOTEQUAL;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = true;
+        CullMode = CCW;
+	
+        VertexShader = compile vs_1_1 VS();
+        PixelShader  = compile ps_1_1 PS();
+    }
+}

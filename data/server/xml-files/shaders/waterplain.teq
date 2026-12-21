@@ -1,0 +1,679 @@
+//-----------------------------------------------------------------------------
+// Global variables
+//-----------------------------------------------------------------------------
+
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+
+#include "SHPRTUtils.frag"
+#include "SHPRTVertexNoSpectral.frag"
+#include "camera.frag"
+ 
+#include "HDRLUtils.frag"
+
+
+
+float4 MaterialDiffuseColor     = { 1.0f, 1.0f, 1.0f, 1.0f };    
+float4 MaterialAmbientColor     = { 0.3f, 0.3f, 0.3f, 1.0f };    
+
+
+//texture BaseTex: REPTexture0 = NULL;
+texture BaseTex: REPTextureDirect = NULL;
+texture BumpTex: REPTexture1 = NULL;
+texture EnvMap: REEnvGlobalEnvironmentMap = NULL;
+
+
+#include "fog.frag"
+
+
+
+//float4 WHeight	= { 0.004f, 0.005f, 0.0025f, 0.0025f };
+float4 WHeight	= { 0.4f, 0.5f, 0.025f, 0.025f };
+//float4 WHeight	= { 0.8f, 1.13f, 0.055f, 0.053f };
+//float4 WHeight	= { 20.0f, 30.0f, 15.5f, 12.5f };
+float4 WOffset 	= {  0.0f, 0.0f, 0.0f, 0.00f };
+float4 WSpeed  	= { 0.2f, 0.15f, 0.4f, 0.4f };
+//float4 WSpeed  	= { 3.2f, 7.15f, 8.4f, 5.4f };
+float4 WDirX 	= { 0.25f, 0.0f, -0.7f, -0.8f};
+float4 WDirY	= { 0.0f, 0.15f, -0.7f, 0.1f};
+//float4 TexDist  = { 0.031f, 0.04f, -0.03f, 0.02f};
+float4 TexDist  = { 0.31f, 0.4f, -0.3f, 0.2f};
+
+//float4 HighlightColor = { 0.8f, 0.8f, 0.5f, 0.2f };
+//float4 HighlightColor = { 0.0f, 0.4f, 0.8f, 1.0f };
+float4 HighlightColor = { 0.3f, 0.3f, 0.3f, 1.0f };
+//float4 HighlightColor = { 0.9f, 0.9f, 0.2f, 1.0f };
+
+
+sampler Sampler = sampler_state
+{
+//    Texture   = (Tex0);
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+sampler SamplerBump = sampler_state
+{
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+
+//-----------------------------------------------------------------------------
+// Vertex shader output structure
+//-----------------------------------------------------------------------------
+struct VS_OUTPUT
+{
+    float4 Position  	: POSITION;    // position of the vertex
+    float4 Diffuse   	: COLOR0;      // diffuse color of the vertex
+    float4 Spec		: COLOR1;	//Test
+    float2 Tex  	: TEXCOORD0;   // texcoord of the vertex
+    float2 Tex2  	: TEXCOORD1;   // texcoord of the vertex
+};
+
+struct VS_OUTPUT_2
+{
+    float4 Position  	: POSITION;    // position of the vertex
+    float2 Tex  	: TEXCOORD0;   // texcoord of the vertex
+    float2 Tex2  	: TEXCOORD1;   // texcoord of the vertex
+    float4 View		: TEXCOORD2;
+    float4 BNorm	: TEXCOORD3;
+    float4 Tangent	: TEXCOORD4;
+    float4 Normal	: TEXCOORD5;
+    
+};
+
+
+
+//-----------------------------------------------------------------------------
+// Type: Vertex shader                                      
+// Desc: 
+//-----------------------------------------------------------------------------
+/*
+VS_OUTPUT SimpleLightingVS( float4 Pos : POSITION, 
+                            float3 Normal : NORMAL,
+                            float2 Tex: TEXCOORD0 )
+{
+    VS_OUTPUT Output = (VS_OUTPUT)0;
+    
+    // Output the vetrex position in projection space
+    Output.Position = mul(Pos, mWorldViewProjection);    
+    Output.Diffuse = 1.0f;
+
+    float YDiff = Pos.y - BBMin.y;
+    float XDiff = Pos.x - BBMin.x;
+    float WeightY = (((YDiff))/(BBMax.y - BBMin.y));
+//    float WeightY = 1.0 - ((BBMax.y - Pos.y)/(BBMax.y - BBMin.y));
+    float WeightX = ((XDiff)/(BBMax.x - BBMin.x));
+    
+    //float Sigmoidal = 1.0f/(1.0f + exp(-0.25f*(WeightY-0.5f)));
+    WeightY += (frac(TotalTime));//*(1.0f-WeightY)*0.2f;
+    //WeightX += sin( (1.0f - WeightY)*TotalTime)*0.1f;
+              
+    
+//    Output.Tex.x = WeightX;
+//    Output.Tex.y = WeightY;
+//    Output.Tex.x = Tex.x* (Tex.x*sin(TotalTime));
+//    Output.Tex.y = (1.0f - Tex.y) + frac(TotalTime);
+//    Output.Tex2.x = ((1.0f -  Tex.x)* ((Tex.x)*sin(TotalTime)));
+//    Output.Tex2.y = (1.0f - Tex.y) + frac(TotalTime);
+		
+	Output.Tex.xy = Tex.xy;
+	Output.Tex2.xy = Tex.xy;
+	Output.Spec.x = 0.0f;
+	Output.Spec.y = 1.0f;
+	Output.Spec.z = 0.0f;
+	Output.Spec.w = 1.0f;
+
+    return Output;
+}
+*/
+
+
+VS_OUTPUT_2 PlainWaterShaderVS( float4 Pos : POSITION, 
+                            float3 Normal : NORMAL,
+                            float2 Tex: TEXCOORD0 )
+{
+
+    	VS_OUTPUT_2 Output = (VS_OUTPUT_2)0;
+
+	const float4 WDirX = float4(0.25,0.0,-0.7,-0.8);
+	const float4 WDirY = float4(0.0,0.15,-0.7,0.1);
+	const float4 WSpeed = float4(0.2,0.15,0.4,0.4f);
+	const float4 WOffset = float4(0.0,0.2,0.0,0.0);
+	const float4 Fix = float4( 1.0f, -1.0f/6.0f,  1.0f/120.0f, -1.0f/5040.0f);
+	const float4 Fix2 = float4(1.0f/2.0f, -1.0f/24.0f, 1.0f/720.0f, -1.0f/40320.0f);
+//	const float4 WHeight	= ( 0.004f, 0.005f, 0.0025f, 0.0025f );
+	const float4 WHeight	= (  80.0, 100.0, 5.0, 5.0 );
+	const float4 TexDist  = ( 0.031f, 0.04f, -0.03f, 0.02f);
+	
+	float4 SWarp = WDirX*Tex.xxxx;
+	SWarp += WDirY*Tex.y;
+	SWarp += TOTAL_TIME*WSpeed;
+	SWarp += WOffset;
+	
+	SWarp.xy = frac(SWarp);
+	SWarp.zw = frac(SWarp.zw);
+	
+	//fixup the tailor series
+	SWarp *= 1.02f;
+	SWarp -= 0.5f;
+	
+	SWarp *= 2*3.141592653589;
+	
+	float4 W_2 = SWarp* SWarp;
+	float4 W_3 = W_2 * SWarp;
+	float4 W_4 = W_3 * SWarp;
+	float4 W_5 = W_4 * SWarp;
+	float4 W_6 = W_5 * SWarp;
+	float4 W_7 = W_6 * SWarp;
+	float4 W_8 = W_7 * SWarp;
+	
+	float4 Temp = (W_3 * Fix.y) + SWarp;
+	Temp  += W_5 * Fix.z;
+	Temp  += W_7 * Fix.w;
+	
+	float4 Temp2 = (W_2 * Fix2.x) + 1.0.xxxx;
+	Temp2 += W_4 * Fix2.y;
+	Temp2 += W_6 * Fix2.z;
+	Temp2 += W_8 * Fix2.w;
+	
+	SWarp = 1.0f - 0.5f;
+	
+	Temp  *= SWarp;
+	Temp2 *= SWarp;
+	
+	
+	SWarp = dot(Temp,WHeight);
+	SWarp.xyz = Normal*SWarp;
+	SWarp.xyz = SWarp + Pos;
+	SWarp.w = 1.0f;
+	
+	Output.Position = mul(SWarp,WORLD_VIEW_PROJ_MATRIX);
+	
+	float4 Temp3 = Temp2 * WHeight;
+	
+	float4 Temp4;
+	Temp4.x =dot(-W_3,WDirX);
+	Temp4.yzw = dot(-W_3,WDirY);
+	
+	Temp2.xyz = Normal;
+	Temp2.w = 1.0f;
+	Temp2.xy += Temp4 * 0.1f;
+	
+	//Tangent
+	Temp = float4(0.0,1.0,0.0,1.0);
+	
+	Temp.z += (-W_3.x)*0.1f;
+	
+	//Transform normal into Worldspace
+	Temp2.xyz = mul(Temp2, (float4x3)WORLD_MATRIX);
+	Temp2.w = 1.0f;
+	Temp2 = normalize(Temp2);
+	//Now tangent
+	Temp.xyz = mul(Temp,(float4x3)WORLD_MATRIX);
+	Temp.w = 1.0f;
+	Temp = normalize(Temp);
+	
+	float4 BiNormal = Temp.yzxw*Temp2.yzxw;
+	BiNormal += Temp.zxyw * (-Temp2.yzxw);
+	
+	float4 EyeDist = float4(EYE_POS,1.0f) - Output.Position;
+	
+	EyeDist = normalize(EyeDist);
+	
+	//now texcoords
+	
+	
+	Output.Tex.xy = Tex.xy + ( frac(TOTAL_TIME.xx*TexDist.xy) );
+	Output.Tex2.xy = Tex.xy + ( frac(TOTAL_TIME.xx*TexDist.zw) );
+	
+	Output.View = EyeDist;
+	Output.BNorm = BiNormal;
+	Output.Tangent = Temp;
+	Output.Normal = Temp2;
+	
+	return Output;
+
+
+}
+                          
+
+VertexShader WaterVS = asm
+{
+// v0    - Vertex Position
+// v3    - Vertex Normal
+// v7    - Vertex Texture Data u,v 
+// v8    - Vertex Tangent (v direction)
+// v5    - Wave Height Scale
+
+   vs.1.1
+//   dcl_position v0
+//   dcl_normal v3
+//   dcl_float3
+   dcl_position v0 	//pos
+   dcl_normal v3 	//norm
+   dcl_texcoord v7	//texcoord
+//   dcl_tangent v5	//Tangent
+//   dcl_position1 v8	//Heightscale
+   
+mul r0, c14, v7.x       // use tex coords as inputs to sinusoidal warp 
+mad r0, c15, v7.y, r0   // use tex coords as inputs to sinusoidal warp 
+
+mov r1, c16.x           //time...
+mad r0, r1, c13, r0     // add scaled time to move bumps according to frequency
+add r0, r0, c12         // starting time offset
+frc r0.xy, r0           // take frac of all 4 components
+frc r1.xy, r0.zwzw      //
+mov r0.zw, r1.xyxy      //
+
+mul r0, r0, c10.x       // multiply by fixup factor (due to inaccuracy)
+sub r0, r0, c0.y        // subtract .5
+mul r0, r0, c1.w        // mult tex coords by 2pi  coords range from(-pi to pi)
+
+mul r5, r0, r0          // (wave vec)^2
+mul r1, r5, r0          // (wave vec)^3 
+mul r6, r1, r0          // (wave vec)^4 
+mul r2, r6, r0          // (wave vec)^5
+mul r7, r2, r0          // (wave vec)^6
+mul r3, r7, r0          // (wave vec)^7 
+mul r8, r3, r0          // (wave vec)^8
+
+mad r4, r1, c2.y, r0    //(wave vec) - ((wave vec)^3)/3! 
+mad r4, r2, c2.z, r4    //  + ((wave vec)^5)/5! 
+mad r4, r3, c2.w, r4    //  - ((wave vec)^7)/7! 
+
+mov r0, c0.z            //1
+mad r5, r5, c3.x ,r0    //-(wave vec)^2/2!
+mad r5, r6, c3.y, r5    //+(wave vec)^4/4!
+mad r5, r7, c3.z, r5    //-(wave vec)^6/6!
+mad r5, r8, c3.w, r5    //+(wave vec)^8/8!
+
+//sub r0, c0.z, v5.x      //... 1-wave scale
+//sub r0, c0.z, c22.x      //... 1-wave scale
+mov r0, c0.z;     //... 1-wave scale
+sub r0, r0.z,c16.y
+mul r4, r4, r0          // scale sin 
+mul r5, r5, r0          // scale cos
+dp4 r0, r4, c11         //multiply wave heights by waves
+
+mul r0.xyz, v3, r0      //multiply wave magnitude at this vertex by normal 
+add r0.xyz, r0, v0      //add to position
+mov r0.w, c0.z          //homogenous component
+
+//m4x4    oPos, r0, c4    // OutPos = ObjSpacePos * World-View-Projection Matrix
+m4x4    r1, r0, c4    // OutPos = ObjSpacePos * World-View-Projection Matrix
+
+//FOG
+mov	r9, c24
+sub     r9.w, r1.z, c24.x
+mul	r9.x, r9.w,c24.w
+mul	r9.x, r9.x, c24.z
+sub	r9.x, c0.z, r9.x
+mov	oFog, r9.x
+mov 	oPos, r1
+
+
+mul     r1, r5, c11               //cos* waveheight
+dp4     r9.x, -r1, c14            //normal x offset
+dp4     r9.yzw, -r1, c15          //normal y offset and tangent offset
+
+mov     r5, v3                    //starting normal
+mad     r5.xy, r9, c10.y, r5      //warped normal move nx, ny according to 
+                                  //cos*wavedir*waveeheight
+
+//mov     r4, v8                    //tangent
+mov     r4, c16.xyxy                    //tangent
+mad     r4.z, -r9.x, c10.y, r4.z  //warped tangent vector  
+ 
+mov     r10, r5
+m3x3    r5, r10, c18       // transform normal
+dp3     r10.x, r5, r5
+rsq     r10.y, r10.x
+mul     r5, r5, r10.y             //normalize normal
+
+mov     r10, r4
+m3x3    r4, r10, c18       // transform tangent
+dp3     r10.x, r4, r4
+rsq     r10.y, r10.x
+mul     r4, r4, r10.y             //normalize tangent
+
+mul     r3, r4.yzxw, r5.zxyw
+mad     r3, r4.zxyw, -r5.yzxw, r3 //xprod to find binormal
+
+mov     r10, r0
+m4x4    r0, r10, c18       // transform vertex position
+
+sub     r2, c8,  r0                //view vector
+dp3     r10.x, r2, r2
+rsq     r10.y, r10.x
+mul     r2, r2, r10.y             //normalized view vector          
+
+mov     r0, c16.x
+
+mul     r0, r0, c17.xyxy
+frc     r0.xy, r0             //frc of incoming time
+//mul	r0.xy, r0.xy, c16.ww
+//add     r0, v7, r0            //add time to tex coords
+//hack
+mad 	r0,v7,c16.zzzz,r0
+
+mov     oT0, r0               //distorted tex coord 0
+
+mov     r0, c16.x
+
+mul     r0, r0, c17.zwzw
+frc     r0.xy, r0             //frc of incoming time         
+//mul	r0.xy, r0.xy, c16.ww
+//add     r0, v7, r0            //add time to tex coords
+//hack
+mad 	r0,v7,c16.zzzz,r0
+
+mov     oT1, r0.yxzw          //distorted tex coord 1
+
+mov     oT2, r2               //pass in view vector (worldspace)
+mov     oT3, r3               //binormal
+mov     oT4, r4               //tangent
+mov     oT5, r5               //normal
+
+  
+};
+
+
+
+PixelShader WaterPS = asm
+{
+  ps.1.4
+  
+texld r0, t0		    //bump map 0
+texld r1, t1	        //sample bump map 1
+texcrd r2.rgb, t2       //View vector
+texcrd r3.rgb, t3       //Binormal
+texcrd r4.rgb, t4       //Tangent
+texcrd r5.rgb, t5       //Normal
+
+
+    add_d2  r0.xy, r0, r1  //Scaled Average of 2 bumpmaps xy offsets
+    mul r1.rgb, r0.x, r3
+    mad r1.rgb, r0.y, r4, r1
+    mad r1.rgb, r0.z, r5, r1       //Put bumpmap normal into world space
+
+    dp3 r0.rgb, r1, r2             //V.N 
+    mad r2.rgb, r1, r0_x2, -r2     //R = 2N(V.N)-V
+
+    mov_sat r1, r0_x2              //2 * V.N  (sample over range of 1d map!)
+
+phase
+texld r2, r2                   //cubic env map   
+texld r3, r1                   //Index fresnel map using 2*V.N
+
+    mul r2.rgb, r2, r2             //Square the environment map
+    +mul r2.a, r2.g, r2.g           //use green channel of env map as specular          
+
+    mul r2.rgb, r2, 1-r0.r         //Fresnel Term 
+//    +mul r2.a, r2.a, r2.a          //Specular highlight ^4
+
+    add_d4_sat r2.rgb, r2, r3_x2   //+= Water color
+    +mul r2.a, r2.a, r2.a          //Specular highlight ^8
+
+    mad_sat r0, r2.a, c1, r2       //+= Specular highlight * highlight color
+};
+
+PixelShader WaterPS_Simple = asm
+{
+  ps.1.4
+  
+texld r0, t0		    //bump map 0
+texld r1, t1	        //sample bump map 1
+texcrd r2.rgb, t2       //View vector
+texcrd r3.rgb, t3       //Binormal
+texcrd r4.rgb, t4       //Tangent
+texcrd r5.rgb, t5       //Normal
+
+    add_d2  r0.xy, r0, r1  //Scaled Average of 2 bumpmaps xy offsets
+//    mov  r0.xy, r0 //Scaled Average of 2 bumpmaps xy offsets
+    mul r1.rgb, r0.x, r3
+    mad r1.rgb, r0.y, r4, r1
+    mad r1.rgb, r0.z, r5, r1       //Put bumpmap normal into world space
+//    mul r1.rgb, r0, r5       //Put bumpmap normal into world space
+
+    dp3 r0.rgb, r1, r2             //V.N 
+    mad r2.rgb, r1, r0_x2, -r2     //R = 2N(V.N)-V
+
+    mov_sat r1, r0_x2              //2 * V.N  (sample over range of 1d map!)
+//    mov r0.a, c0.y
+
+phase
+texld r2, r2                   //cubic env map   
+texld r3, r1                   //Index fresnel map using 2*V.N
+
+    mul r2.rgb, r2, c0.x             //Square the environment map
+    //mov r2.rgb, r2             //Square the environment map
+    +mul r2.a, r2.g, r2.g           //use green channel of env map as specular          
+
+    mul r2.rgb, r2, 1-r0.r         //Fresnel Term 
+    +mul r2.a, r2.a, r2.a          //Specular highlight ^4
+
+//    add_d4_sat r2.rgb, r2, r3_x2   //+= Water color
+    add_d2_sat r2.rgb, r2, r3_x2   //+= Water color
+    +mul r2.a, r2.a, r2.a          //Specular highlight ^8
+
+    //mul_sat r2.rgb , r2 , c0.x  //0.5
+
+//   mov r0, r2
+    mad_sat r0, r2.a, c1, r2       //+= Specular highlight * highlight color
+    mov r0.a,c0.y
+};
+
+
+
+
+
+//-----------------------------------------------------------------------------
+// Pixel shader output structure
+//-----------------------------------------------------------------------------
+struct PS_OUTPUT
+{   
+    float4 RGBColor : COLOR0;  // Pixel color    
+};
+
+
+//-----------------------------------------------------------------------------
+// Name: SHIPixelShader
+// Type: Pixel shader
+// Desc: 
+//-----------------------------------------------------------------------------
+PS_OUTPUT WPS( VS_OUTPUT_2 In)
+{
+    PS_OUTPUT Output;
+	//use one bump
+	float4 Base = tex2D(Sampler,In.Tex);
+	float4 Bump = tex2D(Sampler,In.Tex2);
+	
+	float4 Temp = (float4)0;
+	Temp.xyz = Bump.x * In.BNorm;
+	Temp.xyz += Bump.y * In.Tangent;
+	Temp.xyz += Bump.z *In.Normal;
+
+	Temp.xyz = saturate(dot(Temp.xyz,In.View.xyz));
+	
+
+	Output.RGBColor = Temp*Base;
+	
+	return Output;	
+	
+
+
+}
+
+
+//-----------------------------------------------------------------------------
+// Name: SHIPixelShader
+// Type: Pixel shader
+// Desc: 
+//-----------------------------------------------------------------------------
+PS_OUTPUT StandardPS( VS_OUTPUT In ) 
+{ 
+    PS_OUTPUT Output;
+    
+    float4 BumpNormal = 2*(tex2D(SamplerBump,In.Tex2) - 0.5f);
+    float4 LightVector = 2*(In.Spec - 0.5f);
+    float4 dotter = saturate(dot(LightVector.xyz,BumpNormal.xyz));
+        
+
+    float4 temp = tex2D(Sampler, In.Tex)* In.Diffuse + dotter;
+//    clamp(temp, 0.5f, 0.9f);
+    Output.RGBColor = temp;
+
+    return Output;
+}
+
+
+
+
+//-----------------------------------------------------------------------------
+// Name: SimpleLighting
+// Type: Technique                                     
+// Desc: 
+//-----------------------------------------------------------------------------
+technique T0
+{
+    pass P0
+    {      
+    	Texture[0] = (BaseTex);
+    	Texture[1] = (BumpTex);
+    	Texture[2] = (EnvMap);
+    	Texture[3] = (BaseTex);
+	TexCoordIndex[0] = 0;
+	TexCoordIndex[1] = 1;
+	TexCoordIndex[2] = 2;
+	TexCoordIndex[3] = 3;
+	TexCoordIndex[4] = 4;
+	TexCoordIndex[5] = 5;
+	TexCoordIndex[6] = 6;
+	ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+
+        AlphaTestEnable = false;
+        AlphaBlendEnable = FALSE;
+        ZEnable = TRUE;
+	ZWriteEnable = TRUE;
+       	CullMode = CCW;
+        Shademode      = Gouraud;
+        FillMode       = Solid;
+	ADDRESSU[0] = Wrap;
+	ADDRESSV[0] = Wrap;
+
+
+    	FogEnable = FALSE;
+    	Lighting = FALSE;
+    	CULLMODE = NONE;
+    	FillMode = Solid;
+        AlphaBlendEnable = FALSE;
+        //SrcBlend = SrcAlpha;
+        //DestBlend = InvSrcAlpha;
+        //VertexShader = compile vs_1_1 SimpleLightingVS();
+        //PixelShader  = compile ps_1_1 StandardPS();
+        VertexShader = compile vs_1_1 PlainWaterShaderVS();
+        PixelShader  = compile ps_1_4 WPS();
+        //VertexShader = NULL;
+        //PixelShader = NULL;
+    }
+}
+
+
+//-----------------------------------------------------------------------------
+// Name: PrecomputedSHLighting
+// Type: Technique                                     
+// Desc: 
+//-----------------------------------------------------------------------------
+
+technique T1
+{
+    pass P0
+    {
+    	Texture[0] = (BumpTex);
+    	Texture[1] = (BumpTex);
+    	Texture[2] = (EnvMap);
+    	Texture[3] = (BaseTex);
+	TexCoordIndex[0] = 0;
+	TexCoordIndex[1] = 1;
+	TexCoordIndex[2] = 2;
+	TexCoordIndex[3] = 3;
+	TexCoordIndex[4] = 4;
+	TexCoordIndex[5] = 5;
+	TexCoordIndex[6] = 6;
+
+	ColorWriteEnable = RED|BLUE|GREEN;
+
+    	FogEnable = TRUE;
+    	Lighting = FALSE;
+//    	CULLMODE = NONE;
+    	FillMode = Solid;
+        AlphaBlendEnable = true;
+        SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+//        SrcBlend = SrcColor;
+//        DestBlend = InvSrcColor;
+        
+        
+        AlphaTestEnable = false;
+        //AlphaBlendEnable = FALSE;
+        ZEnable = TRUE;
+	ZWriteEnable = TRUE;
+       	CullMode = CCW;
+        Shademode      = Gouraud;
+        FillMode       = Solid;
+	ADDRESSU[0] = Wrap;
+	ADDRESSV[0] = Wrap;
+        
+       	VertexShader = (WaterVS);
+       	
+       	VertexShaderConstantF[0] 		= float4(0.0f,0.5f,1.0f,2.0f);
+       	VertexShaderConstantF[1] 		= float4( 4.0f, 1.57079632f, 3.14159265f, 6.28318530f);
+       	VertexShaderConstantF[2]		= float4( 1.0f,      -1.0f/6.0f,  1.0f/120.0f, -1.0f/5040.0f);
+       	VertexShaderConstantF[3]		= float4( 1.0f/2.0f, -1.0f/24.0f, 1.0f/720.0f, -1.0f/40320.0f);
+//       	VertexShaderConstantF[4]		= (mWorldViewProjection);
+       	VertexShaderConstantF[4]		= (mul(WORLD_MATRIX,ViewProjMatrix));
+       	VertexShaderConstantF[8]		= (EYE_POS);
+       	VertexShaderConstantF[9]		= (EYE_POS);
+       	VertexShaderConstantF[10]		= float4(1.02f, 0.1f, 0.0f, 0.0f);
+       	VertexShaderConstantF[11]		= (WHeight);
+       	VertexShaderConstantF[12]		= (WOffset);
+       	VertexShaderConstantF[13]		= (WSpeed);
+       	VertexShaderConstantF[14]		= (WDirX);
+       	VertexShaderConstantF[15] 		= (WDirY);
+       	VertexShaderConstantF[16]		= float4(TOTAL_TIME*0.5f,SIN_TIME,1.0f,0.2f);
+       	VertexShaderConstantF[17] 		= (TexDist);
+       	VertexShaderConstantF[18] 		= (WORLD_MATRIX);
+       	VertexShaderConstantF[22] 		= float4(0.0f,1.0f,0.0f,1.0f); //Tangent
+       	VertexShaderConstantF[23] 		= float4(0.0f,1.0f,0.0f,1.0f); //HeightScale
+       	VertexShaderConstantF[24]		= float4(FogParams.x,FogParams.y,FogParams.z,1.0/(FogParams.y-FogParams.x));
+       	
+        
+       	PixelShader = (WaterPS_Simple);
+       	
+       	PixelShaderConstantF[0]			= float4(0.5f, 0.85f, 1.0f, 0.25f);
+       	PixelShaderConstantF[1]			= (HighlightColor);
+
+//	PixelShader = compile ps_1_4 WPS(); 
+    
+    
+    }
+}
+
+

@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<SFEffectModifierInfoList>
+    <VersionInformation Incremental="0" Major="0" Minor="1"/>
+    <!-- Siege obelisk bonus -->
+    <EffectModifierInfo Id="1"
+                        ModifierSourceObject="CauseObject"
+                        Type="MagnitudeModifierMultiplier"> <!-- Other supported type: MagnitudeModifierFlat -->
+        <!-- ModifierSourceObject can be CauseObject or TargetObject. If it's CauseObject, then this is a "caster" or offensive
+        modifier, while if it is TargetObject it is a "victim" or defensive modifier. -->
+        <EffectModifierSource Type="Attribute" AttributeTypeName="Demolition Bonus"/>
+        <!-- Will return 1% of the input value, with a min result of 0 and a max of 0.25 -->
+        <EffectModifierValueCalculator Min="0.0"
+                                       Max="0.25"
+                                       Type="Multiply"
+                                       Multiplier="0.01"/>
+        <!-- MUST be present. If there are no sub-items, any skill will match. Subitems can be any number
+       of skill matchers, if any of them pass the effect is applied. -->
+        <SkillMatchers>
+            <!-- One or more skill names required. Matches only exact skills. -->
+            <!--            <SkillMatcher Type="ExactOnly">-->
+            <!--                <SkillName Value="s_Cursed Bolt"/>-->
+            <!--                <SkillName Value="s_Sacred Missile"/>-->
+            <!--            </SkillMatcher>-->
+            <!-- One or more skill names required. Matches skill and its descendents. -->
+            <SkillMatcher Type="IncludingDescendents">
+                <SkillName Value="s_Fire Cannon"/>
+                <SkillName Value="s_Throwing"/>
+                <SkillName Value="s_Siege Hammer"/>
+            </SkillMatcher>
+        </SkillMatchers>
+        <CauseObject>
+            <ResourceTypeMatchers>
+<!--                <ResourceTypeMatcher Type="IsPlayer"/>--> <!-- Since fire cannon is special, the cause resource type isn't
+a player... it's "Cannon" -->
+            </ResourceTypeMatchers>
+        </CauseObject>
+        <TargetObject>
+            <ResourceTypeMatchers>
+                <ResourceTypeMatcher Type="IsDescendent">
+                    <ResourceName Value="r_Clan Structures"/>
+                    <ResourceName Value="r_Clan Stationary Guns"/>
+                </ResourceTypeMatcher>
+            </ResourceTypeMatchers>
+        </TargetObject>
+    </EffectModifierInfo>
+    <!--
+        It uses village count + 1 for the current region the player's in as the input value, if they own at least 1 village.
+        This input value is computed in the TerritoryBonusManager.
+    -->
+    <EffectModifierInfo Id="2"
+                        ModifierSourceObject="TargetObject"
+                        Type="MagnitudeModifierMultiplier">
+        <EffectModifierSource Type="ClanTerritorySystem" TerritoryResourceType="LawlessVillage"/>
+
+        <EffectModifierValueCalculator Min="-0.225"
+                                       Max="0.0"
+                                       Type="Multiply"
+                                       Multiplier="-0.064"/>
+        <SkillMatchers>
+            <!-- All skills-->
+        </SkillMatchers>
+        <CauseObject>
+            <ResourceTypeMatchers>
+                <ResourceTypeMatcher Type="IsMonster"/>
+            </ResourceTypeMatchers>
+        </CauseObject>
+        <TargetObject>
+            <ResourceTypeMatchers>
+                <ResourceTypeMatcher Type="IsPlayer"/>
+            </ResourceTypeMatchers>
+        </TargetObject>
+    </EffectModifierInfo>
+    <!--
+        It uses village count + 1 for the current region the player's in as the input value, if they own at least 1 village.
+        This input value is computed in the TerritoryBonusManager.
+     -->
+    <EffectModifierInfo Id="3"
+                        ModifierSourceObject="CauseObject"
+                        Type="MagnitudeModifierMultiplier">
+        <EffectModifierSource Type="ClanTerritorySystem" TerritoryResourceType="LawlessVillage"/>
+
+        <EffectModifierValueCalculator Min="0.0"
+                                       Max="0.315"
+                                       Type="Multiply"
+                                       Multiplier="0.09"/>
+        <SkillMatchers>
+            <SkillMatcher Type="IncludingDescendents">
+                <SkillName Value="s_Ball Lightning"/>
+                <SkillName Value="s_Firebolt"/>
+                <SkillName Value="s_Chant Bolt"/>
+                <SkillName Value="s_Witch Bolt"/>
+                <SkillName Value="s_Greater Bolt"/>
+                <SkillName Value="s_Acid Arrow"/>
+                <SkillName Value="s_Icicle"/>
+                <SkillName Value="s_Cursed Bolt"/>
+                <SkillName Value="s_Sacred Missile"/>
+                <SkillName Value="s_Melee Skills"/>
+                <SkillName Value="s_Archery Skills"/>
+            </SkillMatcher>
+        </SkillMatchers>
+        <CauseObject>
+            <ResourceTypeMatchers>
+                <ResourceTypeMatcher Type="IsPlayer"/>
+            </ResourceTypeMatchers>
+        </CauseObject>
+        <TargetObject>
+            <ResourceTypeMatchers>
+                <ResourceTypeMatcher Type="IsMonster"/>
+            </ResourceTypeMatchers>
+        </TargetObject>
+    </EffectModifierInfo>
+    <!--
+        It uses village count for the current region the player's in as the input value.
+        This input value is computed in the TerritoryBonusManager.
+    -->
+    <EffectModifierInfo Id="4"
+                        ModifierSourceObject="TargetObject"
+                        Type="MagnitudeModifierMultiplier">
+        <EffectModifierSource Type="ClanTerritorySystem" TerritoryResourceType="SeaVillage"/>
+
+        <EffectModifierValueCalculator Min="-0.25"
+                                       Max="0.0"
+                                       Type="Multiply"
+                                       Multiplier="-0.05"/>
+        <SkillMatchers>
+            <!-- All skills-->
+        </SkillMatchers>
+        <CauseObject>
+            <ResourceTypeMatchers>
+                <ResourceTypeMatcher Type="IsMonster"/>
+            </ResourceTypeMatchers>
+        </CauseObject>
+        <TargetObject>
+            <ResourceTypeMatchers>
+                <ResourceTypeMatcher Type="IsPlayer"/>
+            </ResourceTypeMatchers>
+        </TargetObject>
+    </EffectModifierInfo>
+    <!--
+        It uses village count for the current region the player's in as the input value.
+        This input value is computed in the TerritoryBonusManager.
+     -->
+    <EffectModifierInfo Id="5"
+                        ModifierSourceObject="CauseObject"
+                        Type="MagnitudeModifierMultiplier">
+        <EffectModifierSource Type="ClanTerritorySystem" TerritoryResourceType="SeaVillage"/>
+
+        <EffectModifierValueCalculator Min="0.0"
+                                       Max="0.375"
+                                       Type="Multiply"
+                                       Multiplier="0.075"/>
+        <SkillMatchers>
+            <SkillMatcher Type="IncludingDescendents">
+                <SkillName Value="s_Ball Lightning"/>
+                <SkillName Value="s_Firebolt"/>
+                <SkillName Value="s_Chant Bolt"/>
+                <SkillName Value="s_Witch Bolt"/>
+                <SkillName Value="s_Greater Bolt"/>
+                <SkillName Value="s_Acid Arrow"/>
+                <SkillName Value="s_Icicle"/>
+                <SkillName Value="s_Cursed Bolt"/>
+                <SkillName Value="s_Sacred Missile"/>
+                <SkillName Value="s_Melee Skills"/>
+                <SkillName Value="s_Archery Skills"/>
+                <SkillName Value="s_Fire Cannon"/>
+            </SkillMatcher>
+        </SkillMatchers>
+        <CauseObject>
+            <ResourceTypeMatchers>
+                <!--                <ResourceTypeMatcher Type="IsPlayer"/>--> <!-- Since fire cannon is special, the cause resource type isn't
+a player... it's "Cannon" -->
+            </ResourceTypeMatchers>
+        </CauseObject>
+        <TargetObject>
+            <ResourceTypeMatchers>
+                <ResourceTypeMatcher Type="IsMonster"/>
+            </ResourceTypeMatchers>
+        </TargetObject>
+    </EffectModifierInfo>
+    <!--
+    It uses village count for the current region the player's in as the input value.
+    This input value is computed in the TerritoryBonusManager.
+ -->
+    <EffectModifierInfo Id="6"
+                        ModifierSourceObject="CauseObject"
+                        Type="MagnitudeModifierFlat">
+        <EffectModifierSource Type="ClanTerritorySystem" TerritoryResourceType="SeaVillage"/>
+
+        <EffectModifierValueCalculator Min="0.0"
+                                       Max="7.5"
+                                       Type="Multiply"
+                                       Multiplier="1.5"/>
+        <SkillMatchers>
+            <SkillMatcher Type="IncludingDescendents">
+                <SkillName Value="s_Fire Cannon"/>
+            </SkillMatcher>
+        </SkillMatchers>
+        <CauseObject>
+            <ResourceTypeMatchers>
+                <!--                <ResourceTypeMatcher Type="IsPlayer"/>--> <!-- Since fire cannon is special, the cause resource type isn't
+a player... it's "Cannon" -->
+            </ResourceTypeMatchers>
+        </CauseObject>
+        <TargetObject>
+            <ResourceTypeMatchers>
+                <ResourceTypeMatcher Type="IsDescendent">
+                    <ResourceName Value="r_Clan Structures"/>
+                    <ResourceName Value="r_Sea Fortress Main"/>
+                </ResourceTypeMatcher>
+            </ResourceTypeMatchers>
+        </TargetObject>
+    </EffectModifierInfo>
+	<EffectModifierInfo Id="109" ModifierSourceObject="TargetObject" Type="MagnitudeModifierMultiplier">
+		<EffectModifierSource Type="Attribute" AttributeTypeName="PvE Mastery Capstone Vanguard"/>
+		<EffectModifierValueCalculator Min="-0.75" Max="0.0" Type="Multiply" Multiplier="-1.0"/>
+		<SkillMatchers> </SkillMatchers>
+		<CauseObject>
+			<ResourceTypeMatchers>
+				<ResourceTypeMatcher Type="IsMonster"/>
+			</ResourceTypeMatchers>
+		</CauseObject>
+		<TargetObject>
+			<ResourceTypeMatchers>
+				<ResourceTypeMatcher Type="IsPlayer"/>
+			</ResourceTypeMatchers>
+		</TargetObject>
+	</EffectModifierInfo>
+	<EffectModifierInfo Id="110" ModifierSourceObject="TargetObject" Type="MagnitudeModifierMultiplier">
+		<EffectModifierSource Type="Attribute" AttributeTypeName="PvE Aura Vanguard"/>
+		<EffectModifierValueCalculator Min="-0.10" Max="0.0" Type="Multiply" Multiplier="-0.002"/>
+		<SkillMatchers> </SkillMatchers>
+		<CauseObject>
+			<ResourceTypeMatchers>
+				<ResourceTypeMatcher Type="IsMonster"/>
+			</ResourceTypeMatchers>
+		</CauseObject>
+		<TargetObject>
+			<ResourceTypeMatchers>
+				<ResourceTypeMatcher Type="IsPlayer"/>
+			</ResourceTypeMatchers>
+		</TargetObject>
+	</EffectModifierInfo>
+</SFEffectModifierInfoList>

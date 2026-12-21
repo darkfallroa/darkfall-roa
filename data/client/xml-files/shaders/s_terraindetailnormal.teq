@@ -1,0 +1,58 @@
+// #296 B: depth-only terrain caster for the cascaded shadow atlas.
+// Loaded natively by SFMeshRenderManager::renderTerrainObjectsShadow (via
+// shader_s_terraindetailnormal.xml) and drawn once per updating split, after the
+// mesh/instanced/animated casters, with that split's viewport and light matrices.
+//
+// Position-only transform: terrain has no alpha-test and needs no animation, so the
+// vertex stream only has to supply POSITION. Depth is written as z/w to the color
+// target exactly like the other casters (ShadowMapPSNoTexture, shadowmap.frag).
+//
+// The legacy version of this file pushed vertices a hardcoded 1m along the light
+// direction as an acne bias; that bias is now applied natively (tunable
+// TerrainShadowDepthBias on SFShadowMapRenderManager, folded into the shadow
+// projection around the terrain draws), so the shader stays a pure transform and can
+// be reused unbiased for zenith/top-down depth passes.
+
+#include "shaderconfig.frag"
+#include "objectmatrix.frag"
+#include "shadowmap.frag"
+
+
+struct VS_INPUT
+{
+    float4 Pos					: POSITION;
+};
+
+
+VS_SHADOWMAP_OUTPUT_NO_TEXTURE VS(VS_INPUT Input)
+{
+    VS_SHADOWMAP_OUTPUT_NO_TEXTURE Out = (VS_SHADOWMAP_OUTPUT_NO_TEXTURE)0;
+
+    float4x4 WVP = mul(WORLD_MATRIX, SHADOW_VIEW_PROJECTION_MATRIX);
+    Out.Pos = mul(Input.Pos, WVP);             // position (projected)
+    Out.ScreenPos = Out.Pos;
+
+    return Out;
+}
+
+
+technique T0
+{
+    pass P0
+    {
+		ColorWriteEnable = ALPHA|RED|BLUE|GREEN;
+        AlphaTestEnable = FALSE;
+        AlphaBlendEnable = FALSE;
+        ZEnable = TRUE;
+		ZWriteEnable = TRUE;
+
+		FogEnable = FALSE;
+		// Terrain is an open heightfield: the main pass culls CCW, so its visible faces
+		// are exactly the ones the shadow map must contain -- a CW cull here (what the
+		// legacy file and roa_shadow.teq use for closed props) would cull the very faces
+		// that receive the shadows. None keeps every face regardless of tile winding.
+        CullMode = None;
+        VertexShader = compile vs_3_0 VS();
+        PixelShader  = compile ps_3_0 ShadowMapPSNoTexture();
+    }
+}

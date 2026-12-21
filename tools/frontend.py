@@ -4,7 +4,7 @@ from pathlib import Path
 
 def build(jdk,root,classes,output):
     output.mkdir(exist_ok=True,parents=True)
-    source=Path(__file__).resolve().parents[1]/'src'/'server'
+    source=Path(__file__).resolve().parents[1]/'src'/'server'/'patched'
     subprocess.run([jdk/'bin/javac.exe','-g:none','-encoding','UTF-8','-proc:none',
                     '-cp',str(output)+';'+str(classes)+';'+str(root/'test1048.jar'),'-d',output,
                     source/'DfDiscordChat.java',source/'TicketBridge.java',source/'frontend/GmCommand.java',source/'frontend/AccountStore.java',

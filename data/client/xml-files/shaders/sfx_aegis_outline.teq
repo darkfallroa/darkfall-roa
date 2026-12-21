@@ -1,0 +1,86 @@
+// The Aegis ward rune outline (Tools/aegis_fx.py): a shield's own outline drawn in light just outside it, unlit,
+// ADDITIVE, never writing depth, drawn from both sides, with glints of light running round the edge.
+//
+// The mastery ring's shader (sfx_mastery_ring.teq) with three changes:
+//   * the blend is additive (SrcAlpha, One): a ward is light, and alpha blending laid a flat teal sheet over the
+//     shield art in the ward glow's own tries (sfx_ward_glow.teq, attempt 2);
+//   * CullMode NONE: the player sees his own shield from behind, and the outline stands out round it;
+//   * the glint: the texture's red and green hold where along the shield's edge a texel lies (0.5 + 0.5 cos/sin of
+//     the turn, so the turn has no seam); GLINT_COUNT glints run round it at GLINT_SPEED turns a second, lifting
+//     the colour from GLINT_BASE by up to GLINT_GAIN. Only where the texture's blue is 0: the stock double ring
+//     (white) the fallback catch draws through this shader gets plain light.
+// STD_VS_INPUT, never a hand-rolled struct: sfx_ward_glow.teq's first version declared one and lost its normals.
+#define GLINT_SPEED  0.22
+#define GLINT_COUNT  2.0
+#define GLINT_WIDTH  0.06
+#define GLINT_GAIN   1.4
+#define GLINT_BASE   0.75
+
+#include "shaderconfig.frag"
+#include "stdio.frag"
+#include "time.frag"
+#include "light_constants.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+
+float4 DiffMaterial : REPGlobalMaterialDiffuse = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+// Tell the engine this one is transparent: transparent pass, no depth pre-pass.
+bool Transparent : REInfoTransparent = true;
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+    float  Fog  : FOG;
+};
+
+VS_OUTPUT VS(STD_VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+    Out.Pos  = mul(Input.Pos, OBJECT_WVP);
+    // The effect's mesh colour (SFMeshStartColor) is the whole tint; the texture's alpha is the light.
+    Out.Diff = DiffMaterial;
+    Out.Tex  = Input.Tex;
+    Out.Fog  = CalculateFog(Out.Pos.z);
+    return Out;
+}
+
+float4 PS(VS_OUTPUT Input) : COLOR
+{
+    float4 BaseTex = tex2D(DEFAULT_SAMPLER_2, Input.Tex);
+    float Turn  = atan2(BaseTex.g - 0.5f, BaseTex.r - 0.5f) / 6.2831853f;
+    float Phase = frac((Turn - TOTAL_TIME * GLINT_SPEED) * GLINT_COUNT);
+    float Glint = saturate(1.0f - min(Phase, 1.0f - Phase) / GLINT_WIDTH);
+    float Lift  = lerp(1.0f, GLINT_BASE + GLINT_GAIN * Glint * Glint, step(BaseTex.b, 0.5f));
+    return float4(Input.Diff.rgb * Lift, Input.Diff.a * BaseTex.a);
+}
+
+technique T0
+{
+    pass P0
+    {
+        ColorWriteEnable = RED|BLUE|GREEN;
+        AlphaBlendEnable = true;
+        AlphaTestEnable  = false;
+        SrcBlend  = SrcAlpha;
+        DestBlend = One;
+        ZEnable      = true;
+        ZWriteEnable = false;
+        FogEnable = true;
+        CullMode  = NONE;
+        VertexShader = compile vs_2_0 VS();
+        PixelShader  = compile ps_2_0 PS();
+    }
+}

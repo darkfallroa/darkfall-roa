@@ -1,0 +1,21 @@
+<XML>
+    <VersionInformation Incremental="0" Major="0" Minor="3"/>
+
+ 	<SFRecipe ResourceName="r_wood" Quantity="2" Difficulty="0.05" DurationMultiplier="1.0" RequiredResourceName="r_living creatures">
+		<SFIngredient ResourceName="r_timber" Quantity="5" FractionLoss="10.0" />
+		<SFRequiredSkill SkillName="s_woodcutting" SkillLevel="1.0" InheritancePortion="1.0" UseInCraftingCheck="TRUE" />
+	</SFRecipe>
+	
+
+
+	<SFRecipe Difficulty="-0.1" DurationMultiplier="4.0" Quantity="1"
+        RequiredResourceName="r_living creatures" ResourceName="r_figurine raft_01">
+        <SFIngredient FractionLoss="0.0" Quantity="1000" ResourceName="r_gold"/>
+        <SFIngredient FractionLoss="1.0" Quantity="100" ResourceName="r_wood"/>
+        <SFIngredient FractionLoss="1.0" Quantity="20" ResourceName="r_iron ingot"/>
+        <SFIngredient FractionLoss="1.0" Quantity="10" ResourceName="r_cloth"/>
+        <SFRequiredSkill InheritancePortion="4.0" SkillLevel="75.0"
+            SkillName="s_woodcutting" UseInCraftingCheck="true"/>
+    </SFRecipe>
+
+</XML>

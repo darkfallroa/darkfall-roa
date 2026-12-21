@@ -1,0 +1,171 @@
+//Lava Shader
+
+
+
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "mathfunctions.frag"
+#include "sampler.frag"
+#include "texture.frag"
+#include "waves.frag"
+#include "environment.frag"
+
+//Tell that this one is transparent
+bool Transparent : REInfoTransparent = true;
+
+texture Texture0 : REPTexture0 = NULL;
+texture Texture1 : REPTexture1 = NULL;
+texture Texture2 : REPTexture2 = NULL;
+texture Texture3 : REPTexture3 = NULL;
+
+sampler NormalSampler = sampler_state
+{
+	texture = (Texture1);
+#ifdef SET_SAMPLERSTATE
+    MipFilter = DEFAULT_MIPFILTER;
+    MinFilter = DEFAULT_MIN_TEXTUREFILTER;
+    MagFilter = DEFAULT_MAG_TEXTUREFILTER;
+#endif	
+};
+
+static const float4 LavaColor1 = {0.8f, 0.8f, 0.4f, 1.0f};
+static const float4 LavaColor2 = {1.0f, 1.0f, 0.5f, 0.0f};
+
+
+struct VS_OUTPUT_TERR
+{
+    float4 Pos  : POSITION;
+    float4 Diff : COLOR0;
+    float2 Tex  : TEXCOORD0;
+	float2 Tex2 : TEXCOORD1;
+	float2 Tex3 : TEXCOORD2;
+    float Fog : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float3 Norm : Normal;
+	float4 Diff : COLOR0;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+VS_OUTPUT_TERR PropVS1_1(VS_INPUT Input)
+{
+    VS_OUTPUT_TERR Out = (VS_OUTPUT_TERR)0;
+
+
+    float3 L = -PLANET_LIGHTDIR_COMMON;
+
+    float3 WorldNorm = normalize(mul(Input.Norm,(float3x3)WORLD_MATRIX));
+    float3 WorldPos = mul(Input.Pos,WORLD_MATRIX);
+
+	float POffset = 0;
+	calculateTarWave(POffset,Input.Pos.xyz,1.0f);
+	WorldPos.y += POffset;
+	
+	Out.Pos = mul(float4(WorldPos,1),VIEW_PROJECTION_MATRIX);
+    
+    float Diff = saturate(dot(WorldNorm, L));
+    
+    Out.Diff = saturate(Diff  + ATMOSPHERE_AMBIENT);
+	Out.Diff.w = saturate(Input.Diff.r+0.3f);
+	//Out.Diff.w = 1.0f;
+
+	float2 PT = PlanarMapTexture(Input.Pos,1.0f);
+	float2 OutTex = frac(PT) - 0.5f;
+	OutTex *= 2;
+	OutTex *= sin(TOTAL_TIME*0.003f);
+    Out.Tex  = OutTex;// + TOTAL_TIME*0.01f;
+	Out.Tex2 = Input.Pos.xz*0.0005f;
+	Out.Tex3 = Out.Tex2;
+	
+	Out.Tex2 += TOTAL_TIME*0.00023f;
+	Out.Tex3 -= TOTAL_TIME*0.0017f;
+
+    Out.Fog = CalculateFog(Out.Pos.z);
+
+    return Out;
+}
+
+
+
+
+float4 LavaPS(VS_OUTPUT_TERR Input) : COLOR
+{
+	float4 Out = (float4)0;
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	
+	float rnd = 0.0f;
+	float f = 1.0f;
+	float2 TexCOORD = Input.Tex2;//  + TOTAL_TIME*0.00023f;
+	float2 TexCOORD2 = Input.Tex3;// - TOTAL_TIME*0.0017f;
+	for (int i=0; i < 2; i++)
+	{
+		float4 Noise = tex2D(NormalSampler,TexCOORD * f);
+		//Noise -= 0.5f;
+		//Noise *= 4;
+		float N = (Noise.x + Noise.y + Noise.z)/3;
+		rnd += N/f;
+		//rnd += ((Noise.x + Noise.y + Noise.z)/3)/f;
+		//rnd += frac(RANDOM_VALUE);
+		//f += frac(RANDOM_VALUE);
+		f *= 4.7f;
+		//f *= Noise.x*Noise.y;
+	}
+	
+	TexCOORD = Input.Tex2;
+	TexCOORD *= (rnd+1.0f);//* 0.5f;
+	float4 Tex = tex2D(DEFAULT_SAMPLER_2,TexCOORD);
+	float4 Noise2 = tex2D(DEFAULT_SAMPLER_2,TexCOORD2*rnd*0.5f);
+	//float4 Local_Reflection = texCUBE(Environment_Sampler,BaseTex.xyz);
+
+	Out = BaseTex;
+	float4 Lava = Tex * (rnd + 0.5f) * 2.0f * Noise2;
+	Out = Lava * Input.Diff;
+	Out.a = Input.Diff.w;
+	return Out;
+}
+
+
+//
+//
+
+technique T0
+{
+    pass P0
+    {
+   
+    
+		ColorWriteEnable = RED|BLUE|GREEN;
+		TexCoordIndex[0] = 0;
+		TexCoordIndex[1] = 1;
+
+        AlphaBlendEnable = true;
+        AlphaTestEnable = false;
+        SrcBlend = SrcAlpha;
+        DestBlend = InvSrcAlpha;
+        
+        ZEnable = true;
+		ZWriteEnable = true;
+	
+		FogEnable = TRUE;
+        CullMode = NONE;
+	
+        VertexShader = compile vs_1_1 PropVS1_1();
+        //PixelShader  = compile ps_1_1 PropPS1_1();
+        PixelShader  = compile ps_2_0 LavaPS();
+
+    }
+}

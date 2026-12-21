@@ -93,13 +93,22 @@ assets/       Logo and screenshots
 
 ## Work on it
 
+[Contributor instructions](AGENTS.md) · [Project guide](docs/AGENT-GUIDE.md) · [Java development](docs/DEVELOPING.md) · [Administration](docs/ADMIN.md) · [Compiler results](docs/DECOMPILE-STATUS.md) · [Dependencies](docs/THIRD-PARTY.md)
+
 Darkfall Roa is open source so the community can keep improving both the client and the server.
 
+- **All game data:** every XML, translation, shader source and level is in [data/](data/); textures, models, animations, sounds, terrain and collision are zipped by type on each release. See [docs/ASSETS.md](docs/ASSETS.md).
+- **Source code:** decompiled Java for the whole client and server in [src/](src/), with build and install tools: [docs/DEVELOPING.md](docs/DEVELOPING.md), [docs/AGENT-GUIDE.md](docs/AGENT-GUIDE.md).
 - **Game files:** the archive format, the encryption keys and a tool to list, extract and replace files are in [docs/ARCHIVES.md](docs/ARCHIVES.md) and [tools/archive](tools/archive/).
-- **Ready-made prompts** for fixing bugs, adding creatures and items, balance changes, launcher features and reviews, alone or with an AI coding assistant: [docs/COMMUNITY-PROMPTS.md](docs/COMMUNITY-PROMPTS.md).
+- **Ready-made prompts** for fixing bugs, adding creatures and items, balance changes, launcher features and reviews: [docs/COMMUNITY-PROMPTS.md](docs/COMMUNITY-PROMPTS.md).
 - **Set up a dev environment:** [docs/BUILDING.md](docs/BUILDING.md).
 
 Bug reports and pull requests are welcome at [github.com/darkfallroa/darkfall-roa](https://github.com/darkfallroa/darkfall-roa). Please read [CONTRIBUTING.md](CONTRIBUTING.md) first, and report security problems as described in [SECURITY.md](SECURITY.md).
+
+## Credits
+
+Darkfall Roa builds on the work of the **Darkfall Infinite** project: [github.com/DFInfiniteOfficial/DFInfinite](https://github.com/DFInfiniteOfficial/DFInfinite). Thank you to everyone who worked on it.
+
 
 ## License
 

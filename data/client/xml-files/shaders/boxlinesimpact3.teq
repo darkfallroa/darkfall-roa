@@ -1,0 +1,114 @@
+//Box Lines Impact Shader
+
+
+#include "shaderconfig.frag"
+#include "fog.frag"
+#include "sampler.frag"
+#include "matrix.frag"
+#include "objectmatrix.frag"
+#include "planets.frag"
+#include "objectbounding.frag"
+#include "cloudground.frag"
+#include "spenebump.frag"
+#include "windswing.frag"
+#include "atmosphere.frag"
+#include "camera.frag"
+#include "lights.frag"
+#include "mathfunctions.frag"
+#include "texture.frag"
+
+#include "stdio.frag"
+#include "instancing.frag"
+#include "shadowmap.frag"
+// #286 weather: per-splash occlusion, matching the falling-drop fade in boxlines3.teq. Impact quads
+// spawn wherever a drop's line reaches ground height -- the CPU spawn does not know about roofs, so
+// without this the splash rings keep playing inside caves after the drops themselves are occluded.
+#include "snowocclusion.frag"
+
+struct VS_OUTPUT
+{
+    float4 Pos  : POSITION;
+    float2 Tex	: TEXCOORD0;
+    float3 WorldRel : TEXCOORD1;   // eye-relative world pos of this splash, for snowOcclusion()
+    float4 Color: COLOR0;
+    float  Fog  : FOG;
+};
+
+
+struct VS_INPUT
+{
+    float4 Pos	: POSITION;
+    float4 Color: COLOR0;
+    float2 Tex	: TEXCOORD0;
+};
+
+
+
+
+VS_OUTPUT VS(VS_INPUT Input)
+{
+    VS_OUTPUT Out = (VS_OUTPUT)0;
+
+    Out.Pos = mul(Input.Pos,VIEW_PROJECTION_MATRIX);
+
+    Out.Tex = Input.Tex;
+    Out.Color = Input.Color;
+    // Input.Pos is ALREADY eye-relative (fillLines builds ImpactPoint = worldPoint - CameraPosition),
+    // which is exactly the convention snowOcclusion() wants -- pass it straight through.
+    Out.WorldRel = Input.Pos.xyz;
+
+    Out.Fog = CalculateFog_3_0(Out.Pos.z);
+
+    return Out;
+}
+
+
+STD_PS_OUTPUT_3 PS(VS_OUTPUT Input)
+{
+	STD_PS_OUTPUT_3 Out = (STD_PS_OUTPUT_3)0;
+
+	float4 BaseTex = tex2D(DEFAULT_SAMPLER_2,Input.Tex);
+	float4 Color = BaseTex * Input.Color;
+
+	Color.xyz = lerp(Color.xyz,FOG_COLOR.xyz,Input.Fog);
+
+	// Fade the splash out where a roof/ceiling/terrain is above it (occ 1 = fully under cover), same
+	// alpha-driven dissolve as the falling drops in boxlines3.teq.
+	Color.a *= saturate(1.0 - snowOcclusion(Input.WorldRel));
+
+	Out.Color = Color;
+	float2 MBlur;
+	MBlur.x = Input.Tex.x*Input.Tex.y*BaseTex.r;
+	MBlur.y = Input.Tex.x*Input.Tex.y*BaseTex.g;
+	Out.Effect = float4(MBlur,0.0f,0.0f);
+#ifdef SSAO_ENABLE
+	Out.Depth = 0.0f;
+#endif
+	return Out;
+}
+
+
+
+technique T0
+{
+    pass P0
+    {
+    	FogEnable = false;
+
+        
+        ZEnable = true;
+		ZWriteEnable = false;
+       	CullMode = NONE;
+        
+        AlphaBlendEnable = true;
+        SrcBlend = SRCALPHA;
+        DestBlend = INVSRCALPHA;
+		ColorWriteEnable = RED|BLUE|GREEN; 
+        
+    	VertexShader = compile vs_3_0 VS();
+        PixelShader = compile ps_3_0 PS();
+    }    
+    
+}
+
+

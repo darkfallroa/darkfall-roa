@@ -1,0 +1,44 @@
+<XML>
+    <VersionInformation Major="0" Minor="1" Incremental="0"/>
+    <SFItemDurabilityConfiguration>
+        <EffectivenessScalingEnabled value="false"/>
+        <!-- Power scaling: default + per-resource-type overrides, first resource-tree
+             descendant match wins. Weapons burn durability fastest, tuned separately. -->
+        <MaxPowerReduction value="0.5"/>
+        <MaxPowerReduction resourceTypeName="r_Melee Weapons" value="0.5"/>
+        <MaxPowerReduction resourceTypeName="r_Bows"          value="0.5"/>
+        <MaxPowerReduction resourceTypeName="r_Magic Staffs"  value="0.5"/>
+        <MaxPowerReduction resourceTypeName="r_Shields"       value="0.3"/>
+        <MaxPowerReduction resourceTypeName="r_Armor"         value="0.3"/>
+        <!-- Scaling starts only after this fraction of durability is LOST (grace band). -->
+        <ScalingStartLossFraction value="0.30"/>
+        <!-- Per-tier repair factor, multiplied on top of RepairCostMultiplier. Matches by
+             resource-tree descendant, so the tier node covers every piece in the set. Tiers
+             with no entry cost 1.0. r_Armor Plate and r_Armor Full Plate are siblings under
+             r_Armor, so neither entry bleeds onto the other's pieces. -->
+        <RepairCostTierMultiplier resourceTypeName="r_Armor Plate"      value="1.5"/>
+        <RepairCostTierMultiplier resourceTypeName="r_Armor Full Plate" value="2.0"/>
+        <RepairServiceEnabled value="true"/>
+        <RepairWearEnabled value="true"/>
+        <RepairCostMultiplier value="2.5"/>
+        <RepairRateLimitSeconds value="1.0"/>
+        <MinimumRepairCost value="1"/>
+        <RepairWearFraction value="0.10"/>
+        <WornOutFloorFraction value="0.20"/>
+        <RankCostMultiplier minRank="0"  value="1.0"/>
+        <RankCostMultiplier minRank="50" value="1.25"/>
+        <RankCostMultiplier minRank="60" value="1.5"/>
+        <RankCostMultiplier minRank="70" value="1.0"/>
+        <RankCostMultiplier minRank="80" value="1.5"/>
+        <!-- Enchanting materials in a repaired item (its transmutation and each enchantment: 15 regular
+             materials each, the rare ingredient not counted) add their value to the base value,
+             outside the rank multiplier. One material's gold value by quality; a looted enchantment
+             without an ingredient list counts as 15 materials of the quality its strength matches. -->
+        <EnchantMaterialValue minQuality="1" value="10"/>
+        <EnchantMaterialValue minQuality="2" value="25"/>
+        <EnchantMaterialValue minQuality="3" value="50"/>
+        <EnchantMaterialValue minQuality="4" value="125"/>
+        <EnchantMaterialValue minQuality="5" value="250"/>
+        <EnchantMaterialValue minQuality="6" value="500"/>
+    </SFItemDurabilityConfiguration>
+</XML>
